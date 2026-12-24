@@ -1,0 +1,21 @@
+case_id,reference,predicted,confidence,reasons
+C001,Verify Further,Proceed,,
+C004,Verify Further,Avoid,,keywords: charge
+C005,Proceed,Avoid,,"keywords: fee, pay"
+C006,Proceed,Avoid,,keywords: selected
+C011,Avoid,Avoid,,"keywords: congratulations, fee, pay, payment, selected, within 24 hours"
+C013,Avoid,Avoid,,"keywords: fee, pay, seats left"
+C015,Proceed,Avoid,,keywords: selected
+C020,Avoid,Avoid,,"keywords: fee, guaranteed, last date"
+C024,Avoid,Avoid,,keywords: pay
+C030,Avoid,Avoid,,keywords: selected
+C032,Verify Further,Avoid,,"keywords: fee, pay, within 48 hours"
+C033,Verify Further,Avoid,,keywords: fee
+C040,Avoid,Avoid,,"keywords: fee, guaranteed, pay, tonight"
+C041,Proceed,Avoid,,"keywords: fee, pay"
+C042,Verify Further,Avoid,,keywords: fees
+C044,Avoid,Proceed,,
+C047,Avoid,Avoid,,keywords: won
+C050,Proceed,Proceed,,
+C052,Proceed,Avoid,,keywords: fee
+C056,Proceed,Avoid,,keywords: fee

@@ -1,0 +1,93 @@
+"""Fee and payee extraction: how much is asked, and who would receive it."""
+
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass
+
+from .domains import check_domain
+
+# UPI handles: name@bank-suffix. Excludes ordinary email domains (which contain a dot).
+UPI_RE = re.compile(r"\b[\w.\-]{2,}@(?:ok[a-z]+|ybl|ibl|axl|paytm|upi|apl|icici|hdfc|sbi|okhdfc|okicici|okaxis|oksbi)\b", re.I)
+AMOUNT_RE = re.compile(r"(?:₹|rs\.?|inr)\s*([\d,]+(?:\.\d+)?)|([\d,]+)\s*(?:rs|rupees)\b", re.I)
+FEE_WORDS = re.compile(
+    r"\b(fee|fees|charge|charges|deposit|pay|paid|payment|payable|registration|processing|tax|gst|"
+    r"licen[cs]e|kit|apc|booking|purchase|ui?pi)\b", re.I)
+QR_RE = re.compile(r"\bqr\b", re.I)
+BANK_RE = re.compile(r"\b(a/c|account (?:no|number|name)|ifsc)\b", re.I)
+NO_FEE_RE = re.compile(r"\b(no (?:application |registration |processing )?fees?|no fees? (?:at all|of any kind)|"
+                       r"free of charge|koi (?:application )?fee nahi|there is no fee|never charges?)\b", re.I)
+
+
+@dataclass
+class Payment:
+    amount: float | None
+    payee_type: str     # personal_upi | qr_code | bank_transfer | official_channel | unofficial_link | school | unspecified
+    detail: str
+    line: int           # 1-based line in the source text
+
+
+def parse_amount(s: str) -> float:
+    return float(s.replace(",", ""))
+
+
+INCOME_WORDS = re.compile(r"\b(stipend|prize|prizes|grant|scholarship|worth|earn|award|salary|"
+                          r"reimburs\w*|support|milega|was)\b", re.I)
+
+
+def payable_amounts(line: str) -> list[float]:
+    """Amounts the student would PAY. Skips amounts the student would receive (stipends, prizes,
+    grants) and crossed-out prices ("was Rs 15,000"), judged from the words just before each amount."""
+    out = []
+    for m in AMOUNT_RE.finditer(line):
+        raw = m.group(1) or m.group(2)
+        if not raw or not raw.strip(","):
+            continue
+        before = line[max(0, m.start() - 30):m.start()]
+        if INCOME_WORDS.search(before) and not FEE_WORDS.search(before.split(",")[-1]):
+            continue
+        out.append(parse_amount(raw))
+    return out
+
+
+LINK_RE = re.compile(r"\b[\w\-.]+\.(?:in|com|org|io|co|online|net)(?:/[\w\-/]*)?", re.I)
+
+
+def find_payments(text: str) -> list[Payment]:
+    """Payment requests found line by line. A line counts if it names a fee word and a payable
+    amount or a payee. The payee may be on the same line or the next one ("Fee Rs 1,299" /
+    "Pay via the QR code in our bio")."""
+    out = []
+    lines = text.splitlines()
+    for i, line in enumerate(lines, start=1):
+        amounts = payable_amounts(line)
+        if NO_FEE_RE.search(line) and not amounts:
+            continue
+        upi = UPI_RE.search(line)
+        has_fee_word = bool(FEE_WORDS.search(line))
+        if not (has_fee_word and (amounts or upi)):
+            continue
+        amount = amounts[0] if amounts else None
+        nxt = lines[i] if i < len(lines) else ""
+        upi = upi or (UPI_RE.search(nxt) if not LINK_RE.search(line) else None)
+        if upi:
+            out.append(Payment(amount, "personal_upi", f"pay to UPI ID {upi.group(0)}", i))
+        elif QR_RE.search(line) or QR_RE.search(nxt):
+            out.append(Payment(amount, "qr_code", "pay by QR code", i))
+        elif BANK_RE.search(line) or BANK_RE.search(nxt) or "bank transfer" in line.lower():
+            out.append(Payment(amount, "bank_transfer", "pay by bank transfer to an account", i))
+        elif "school" in line.lower():
+            out.append(Payment(amount, "school", "paid through the school", i))
+        else:
+            link = LINK_RE.search(line) or LINK_RE.search(nxt)
+            if link:
+                dc = check_domain(link.group(0))
+                kind = "official_channel" if dc.status == "official" else "unofficial_link"
+                out.append(Payment(amount, kind, f"pay at {link.group(0)} ({dc.status})", i))
+            else:
+                out.append(Payment(amount, "unspecified", "payment requested, channel not stated", i))
+    return out
+
+
+def says_no_fee(text: str) -> bool:
+    return bool(NO_FEE_RE.search(text))

@@ -36,3 +36,16 @@ Entry format:
 - Why: The brief names "websites, notices and registration documents" as the evidence and describes one student receiving five adverts. Both were implicit; now they are explicit and checkable.
 - Result: No case file or test label changed; the freeze test still passes. Saurabh approved the Gate 1 sample on the condition that the cases follow the brief.
 - Next: Mentor approval of the dataset (pending); Phase 2.
+
+## 2026-12-24 · Keyword baseline on dev (Phase 2)
+- Change: `keyword-baseline-v1`: Avoid if the message mentions money or pressure words, otherwise Proceed. Never says Verify Further and ignores the sender.
+- Setup: dev split (20 cases), run `logs/runs/20261224-192121_keyword-baseline-v1_dev`.
+- Result: accuracy 0.40, macro-F1 0.25; it labelled 6 of the 7 genuine offers Avoid (false-alarm rate 86%); 87.5% of fakes were not waved through.
+- Reading: the baseline fails exactly where the brief says a good system must not: it treats every fee, urgency or "congratulations" as fraud.
+- Next: a second, stronger baseline (one LLM prompt with no tools or reviewer) so the comparison also shows what the multi-agent design adds over a single chatbot.
+
+## 2026-12-24 · Deterministic tools (Phase 2)
+- Change: tools for registry lookup, domains (official, one-character lookalike, other ending, hyphen, lookalike characters, subdomain trick), sender type, payments and payee type, logo-to-sender match, deadline conflicts, sensitive data requests, citation checking.
+- Failures found on the dev sanity check and fixed: (1) stipends and prizes were read as fees ("Stipend Rs 5,000. No fees."); (2) a crossed-out price was taken as the fee; (3) a payee on the line after the fee ("Pay via the QR code") was missed; (4) no detection of Aadhaar, bank-detail or OTP requests.
+- Result: 34 tests pass. Tool unit tests use their own made-up inputs, not frozen test cases.
+- Blocked: classifier training waits for the public CSV (Kaggle file storage host still blocked).
