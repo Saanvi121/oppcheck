@@ -1,0 +1,124 @@
+"""Agent 4: Evidence Reviewer (the critic).
+
+1. Checks every LLM-made evidence row's citation; rows whose citation fails carry no risk, and the
+   responsible agent is sent back to re-check them (at most `max_send_backs` rounds).
+2. Adds cross-source conflicts (e.g. two deadlines).
+3. Scores risk with a transparent rule, applies hard rules, sets confidence and human review.
+4. Asks the LLM only to explain the result in plain words, from the evidence table alone.
+"""
+
+from __future__ import annotations
+
+from ..llm import LLM
+from ..tools.conflicts import deadline_conflicts
+from .common import llm_json, render_prompt
+from .state import Evidence, RunState, SendBack, Verdict
+
+BASE_RISK = 25
+PERSONAL_PAY = {"personal_payment"}
+IMITATION = {"sender_lookalike", "sender_homoglyph", "sender_subdomain_trick",
+             "link_lookalike", "link_homoglyph", "link_subdomain_trick"}
+
+NEXT_STEPS = {
+    "Proceed": ["Apply only through the official link shown in the evidence table.",
+                "Keep a copy of the message and any receipt.",
+                "Tell a parent or teacher before paying any fee, even a small official one."],
+    "Verify Further": ["Do not pay or share documents yet.",
+                       "Open the organisation's official website yourself (type the address, don't click) and check the details.",
+                       "Ask a teacher, parent or school counsellor to look at the evidence with you."],
+    "Avoid": ["Do not pay, reply with personal details, or click the links.",
+              "Show the message to a parent or teacher.",
+              "If the message uses a real organisation's name, you can tell that organisation through its official website."],
+}
+
+
+def review(state: RunState, config: dict, llm: LLM | None = None) -> RunState:
+    """Citation check and send-back decision. Returns state; caller routes on state.send_backs[-1]."""
+    max_rounds = int(config["pipeline"]["max_send_backs"])
+    bad_verifier, bad_fees = [], []
+    for e in state.evidence:
+        if e.citation_ok is False and e.risk == 0:
+            (bad_verifier if e.agent == "verifier" else bad_fees).append(e.claim_id)
+
+    # conflicts between supplied sources (added once)
+    if not any(e.indicator == "sources_disagree" for e in state.evidence):
+        for a, b in deadline_conflicts(state.case.documents()):
+            state.evidence.append(Evidence(
+                claim_id=f"{a.source}:L{a.line}", claim=f"deadline {a.when} vs {b.when}",
+                source=f"{a.source} L{a.line} / {b.source} L{b.line}", status="conflict", risk=15,
+                indicator="sources_disagree", agent="reviewer",
+                explanation=f"{a.source} says {a.when:%d %b %Y} but {b.source} says {b.when:%d %b %Y}"))
+            break
+
+    if state.rounds < max_rounds and (bad_verifier or bad_fees):
+        state.rounds += 1
+        sb = (SendBack(to="verifier", reason="registry citations did not match the cited lines", claim_ids=bad_verifier)
+              if bad_verifier else
+              SendBack(to="fees", reason="quoted words were not on the cited lines", claim_ids=bad_fees))
+        state.send_backs.append(sb)
+        state.log("reviewer", f"send back #{state.rounds} to {sb.to}: {sb.reason} ({', '.join(sb.claim_ids)})")
+        return state
+
+    state.verdict = decide(state, config, llm)
+    v = state.verdict
+    state.log("reviewer", f"verdict {v.label} (risk {v.risk_score}, confidence {v.confidence:.2f})"
+              + (f"; human review: {'; '.join(v.human_review_reasons)}" if v.human_review else ""))
+    return state
+
+
+def decide(state: RunState, config: dict, llm: LLM | None = None) -> Verdict:
+    s = config["scoring"]
+    lo, hi = int(s["proceed_below"]), int(s["avoid_above"])
+    counted = [e for e in state.evidence if e.citation_ok is not False]
+    score = max(0, min(100, BASE_RISK + sum(e.risk for e in counted)))
+    inds = {e.indicator for e in counted}
+
+    label = "Proceed" if score < lo else "Avoid" if score > hi else "Verify Further"
+    hard: list[str] = []
+    sender_official = "official_sender" in inds
+    if inds & PERSONAL_PAY and not sender_official:
+        hard.append("payment to a personal account from an unofficial sender")
+    if inds & IMITATION:
+        hard.append("an address imitates a registered organisation")
+    if "sensitive_data_unsafe_channel" in inds:
+        hard.append("identity or bank details requested through an unsafe channel")
+    if hard:
+        label = "Avoid"
+    elif label == "Avoid" and sender_official and not any(e.status == "contradicted" for e in counted):
+        label = "Verify Further"
+        hard.append("a verified organisation cannot be rated Avoid on fees or tone alone")
+
+    # confidence: distance from the nearest threshold, raised by hard rules
+    d = min(abs(score - lo), abs(score - hi))
+    conf = 0.5 + 0.5 * min(d, 30) / 30
+    if hard and label == "Avoid":
+        conf = max(conf, 0.9)
+    conf = round(conf, 2)
+
+    review_reasons = []
+    if conf < float(config["pipeline"]["human_review_confidence"]):
+        review_reasons.append("low confidence")
+    if label == "Avoid" and sender_official:
+        review_reasons.append("Avoid on a message from a registered organisation's own address")
+    if any(e.indicator == "sources_disagree" for e in counted):
+        review_reasons.append("supplied sources disagree")
+    if "manipulation_attempt" in inds:
+        review_reasons.append("the message tries to manipulate AI checkers")
+
+    reasons, steps = _explain(state, label, score, conf, counted, llm)
+    return Verdict(label=label, risk_score=score, confidence=conf, reasons=reasons, next_steps=steps,
+                   human_review=bool(review_reasons), human_review_reasons=review_reasons, hard_rules=hard)
+
+
+def _explain(state, label, score, conf, counted, llm):
+    top = sorted(counted, key=lambda e: -abs(e.risk))
+    table = "\n".join(f"- [{e.status}] {e.indicator} ({e.risk:+d}): {e.explanation}"
+                      + (f" [registry {e.registry_ref}]" if e.registry_ref else "") for e in top)
+    out = llm_json(llm, render_prompt("reviewer", label=label, score=str(score), confidence=f"{conf:.2f}",
+                                      evidence=table), tier="strong", tag="reviewer")
+    reasons = [str(r) for r in out.get("reasons", [])][:4] if isinstance(out, dict) else []
+    steps = [str(r) for r in out.get("next_steps", [])][:3] if isinstance(out, dict) else []
+    if not reasons:  # deterministic fallback: the strongest indicators, in plain words
+        reasons = [e.explanation[0].upper() + e.explanation[1:] for e in top if e.risk != 0][:3] \
+                  or ["No risk indicators were found and the sender matches the registry."]
+    return reasons, steps or NEXT_STEPS[label]

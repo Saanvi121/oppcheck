@@ -8,9 +8,9 @@ Built for the National AI Olympiad (NAIO) 2026 Stage 2, Project 2: Fake Internsh
 
 ## Status
 
-Phase 0 (setup) in progress. See `docs/problem.md` for the problem definition and success criteria, and `logs/experiment_log.md` for progress.
+Phase 3 (agents) built; live LLM evaluation in progress. See `docs/problem.md` for the problem and targets, `logs/experiment_log.md` for every run and change, and `docs/RUNNING.md` to run it with a free Gemini key.
 
-## How it works (planned)
+## How it works
 
 Four agents with deterministic tools, coordinated as a state machine:
 

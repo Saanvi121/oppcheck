@@ -13,8 +13,8 @@ venv/
 data/public/*
 !data/public/README.md
 
-# LLM response cache (rebuildable; demo cache is committed separately under logs/demo_cache)
-logs/cache/
+# LLM response cache IS committed: it holds only responses about fictional data, makes every run
+# reproducible, and lets the demo run offline.
 
 # OS / editor
 .DS_Store

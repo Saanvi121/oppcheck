@@ -72,6 +72,26 @@ def get_system(name: str) -> tuple[str, Callable[[Case], dict]]:
     if name == "baseline":
         from ..baseline import keyword_rule
         return keyword_rule.NAME, keyword_rule.predict
+    if name in {"tools", "agents"}:
+        from ..agents.graph import investigate
+        from ..config import load_config
+        from ..llm import LLM
+        cfg = load_config()
+        llm = None
+        if name == "agents":
+            log = RUNS / "llm_calls.jsonl"
+            llm = LLM(cfg, call_log=log)
+        sys_name = "oppcheck-tools-only" if name == "tools" else f"oppcheck-agents-{cfg['llm']['provider']}"
+
+        def predict(case):
+            r = investigate(case, cfg, llm)
+            v = r.verdict
+            return {"label": v.label, "confidence": v.confidence,
+                    "reasons": [f"risk {v.risk_score}"] + v.hard_rules + [e.indicator for e in r.evidence if e.risk]}
+        return sys_name, predict
+    if name == "single-llm":
+        from .single_llm import make_predict
+        return make_predict()
     raise ValueError(f"unknown system {name}")
 
 

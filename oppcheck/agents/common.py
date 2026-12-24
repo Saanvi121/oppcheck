@@ -1,0 +1,61 @@
+"""Helpers shared by agents: prompt loading, numbered text for citation, safe LLM JSON calls."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+from ..llm import LLM
+from ..schema import Case
+from ..tools.registry import REGISTRY_DIR, org_by_slug
+
+PROMPTS = Path(__file__).resolve().parents[2] / "prompts"
+PROMPT_VERSION = "v1"
+
+
+def render_prompt(name: str, **values: str) -> str:
+    """Fill {placeholders} by plain replacement (prompts contain JSON braces, so no str.format)."""
+    text = (PROMPTS / f"{name}_{PROMPT_VERSION}.md").read_text(encoding="utf-8")
+    for k, v in values.items():
+        text = text.replace("{" + k + "}", v)
+    return text
+
+
+def numbered_offer(case: Case) -> str:
+    head = [f"[meta] channel: {case.channel}; received: {case.received}; "
+            f"from: {case.sender.name} <{case.sender.address}>"]
+    if case.subject:
+        head.append(f"[meta] subject: {case.subject}")
+    if case.links:
+        head.append(f"[meta] links: {', '.join(case.links)}")
+    if case.logos:
+        head.append(f"[meta] logos shown: {', '.join(case.logos)}")
+    body = []
+    for src, text in case.documents().items():
+        for i, line in enumerate(text.splitlines(), start=1):
+            body.append(f"[{src} L{i}] {line}")
+    return "\n".join(head + body)
+
+
+def registry_files(slug: str) -> list[str]:
+    org = org_by_slug(slug)
+    return [org.page, *org.documents] if org else []
+
+
+def numbered_registry(slugs: list[str]) -> str:
+    out = []
+    for slug in slugs:
+        for rel in registry_files(slug):
+            for i, line in enumerate((REGISTRY_DIR / rel).read_text(encoding="utf-8").splitlines(), start=1):
+                out.append(f"[{rel} L{i}] {line}")
+    return "\n".join(out)
+
+
+def llm_json(llm: LLM | None, prompt: str, *, tier: str = "fast", tag: str = "") -> dict:
+    """Call the LLM for JSON. Any failure returns {} so the deterministic pipeline still produces a verdict."""
+    if llm is None:
+        return {}
+    try:
+        return llm.complete(prompt, tier=tier, json_mode=True, tag=tag).json() or {}
+    except (json.JSONDecodeError, ValueError, KeyError):
+        return {}

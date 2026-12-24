@@ -56,3 +56,12 @@ Entry format:
 - Result on OUR dev cases: ROC-AUC 0.50 for Avoid vs Proceed. Mean p(fraud) is about 0.13-0.14 for every label. The signal does not transfer: the model learned the style of long US job adverts, not short Indian student messages.
 - Decision: keep it as one documented indicator with a low weight in the risk score; the deterministic tools and agents carry the decision. Phase 4 ablation ("no classifier") will show its real contribution, and the report states this limitation plainly.
 - Lesson for the write-up: high accuracy on a public benchmark says little about a different population. This is the domain-shift risk the datasheet flagged.
+
+## 2026-12-24 · Agent pipeline v1, tools-only run on dev (Phase 3)
+- Change: four agents with structured hand-offs (Claim, Evidence, SendBack, Verdict) in a LangGraph state machine: extract -> verify -> fees -> review, with the reviewer able to send work back to the verifier or fee analyst (max 2 rounds). Prompts v1 for each agent plus a single-prompt baseline.
+- Scoring rule v1: base 25 + evidence points, clamped 0-100; Proceed < 30, Avoid > 65. Hard rules: personal payment from an unofficial sender, imitation domains, and ID/bank details by unsafe channel force Avoid; a verified organisation cannot be rated Avoid on fees or tone alone.
+- Design choice: deterministic tools produce a complete verdict even if the LLM fails or is offline; the LLM adds claims, registry comparisons, terms judgements and plain-language reasons. Any LLM finding whose citation does not hold carries no points and triggers a send-back.
+- Result (tools only, no LLM, dev 20): accuracy 0.85, macro-F1 0.80, false alarms on genuine offers 0%, fakes not waved through 100%. Versus keyword baseline: macro-F1 0.25 -> 0.80; false alarms 86% -> 0%. Run: `logs/runs/20261224-195320_oppcheck-tools-only_dev`.
+- Errors: 3 Verify Further cases predicted Proceed (pay-to-publish journal C004; 48-hour payment demand that contradicts the registry's 7-day window C032; coaching centre charging to fill a free application C001). All need reading judgement; left for the LLM layer rather than adding case-specific rules.
+- Tests: 41 pass, including a mock-LLM send-back loop (bad citation -> send back -> corrected -> verdict) and the cap on send-backs.
+- Next: live Gemini runs on dev (agents and single-LLM baseline) on Saurabh's machine, see docs/RUNNING.md.
