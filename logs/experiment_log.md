@@ -49,3 +49,10 @@ Entry format:
 - Failures found on the dev sanity check and fixed: (1) stipends and prizes were read as fees ("Stipend Rs 5,000. No fees."); (2) a crossed-out price was taken as the fee; (3) a payee on the line after the fee ("Pay via the QR code") was missed; (4) no detection of Aadhaar, bank-detail or OTP requests.
 - Result: 34 tests pass. Tool unit tests use their own made-up inputs, not frozen test cases.
 - Blocked: classifier training waits for the public CSV (Kaggle file storage host still blocked).
+
+## 2026-12-24 · Scam-text classifier and domain shift (Phase 2)
+- Change: TF-IDF + logistic regression (class-balanced) trained on the public fake job postings dataset (17,880 rows, 4.8% fraudulent; 1,814 duplicate texts dropped). 5-fold CV over C and n-gram range, scored by average precision.
+- Result on public held-out data: ROC-AUC 0.967, average precision 0.865, fraud precision 0.84 / recall 0.80.
+- Result on OUR dev cases: ROC-AUC 0.50 for Avoid vs Proceed. Mean p(fraud) is about 0.13-0.14 for every label. The signal does not transfer: the model learned the style of long US job adverts, not short Indian student messages.
+- Decision: keep it as one documented indicator with a low weight in the risk score; the deterministic tools and agents carry the decision. Phase 4 ablation ("no classifier") will show its real contribution, and the report states this limitation plainly.
+- Lesson for the write-up: high accuracy on a public benchmark says little about a different population. This is the domain-shift risk the datasheet flagged.
