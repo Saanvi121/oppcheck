@@ -20,7 +20,7 @@
 
 - key: A02
   label: Verify Further
-  tags: [prestige_programme, expensive]
+  tags: [hidden_fee, prestige_programme, expensive]
   rationale: Real private summit from official domain; very expensive, "nomination" framing, weak refund terms. Not fraud, but value unclear.
   case:
     channel: email

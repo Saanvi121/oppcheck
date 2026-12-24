@@ -30,3 +30,9 @@ Entry format:
 - Failure noted: the reference labels were softer than the guide on intermediaries that contradict the registry. Checked C001 for consistency; kept as Verify Further (service, not impersonation or a false guarantee).
 - Blocked: Kaggle and Hugging Face are not reachable from the build workspace; the public classifier dataset moves to Phase 2 and is downloaded on Saurabh's machine.
 - Next: Gate 1 review of 10 random cases by Saurabh, then Phase 2 (baseline, tools, classifier).
+
+## 2026-12-24 · Dataset aligned with the brief (Gate 1)
+- Change: Added registration documents for 4 organisations (forms, applicant guide, programme terms); added the brief's five-advert scenario for one fictional student; tagged hidden-fee cases.
+- Why: The brief names "websites, notices and registration documents" as the evidence and describes one student receiving five adverts. Both were implicit; now they are explicit and checkable.
+- Result: No case file or test label changed; the freeze test still passes. Saurabh approved the Gate 1 sample on the condition that the cases follow the brief.
+- Next: Mentor approval of the dataset (pending); Phase 2.

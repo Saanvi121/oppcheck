@@ -13,7 +13,9 @@ Everything is fictional. Any resemblance to a real organisation, domain, phone n
 | Part | Location | Notes |
 | --- | --- | --- |
 | Registry index | `data/registry/index.yaml` | Machine-readable: names, aliases, official domains, email domains, social handles, logo ids, payment channels |
-| Registry pages | `data/registry/<slug>.md` | Human-readable profile, programmes and notices; agents cite them by line |
+| Registry pages | `data/registry/<slug>.md` | Human-readable profile ("website"), programmes and notices; agents cite them by line |
+| Registration documents | `data/registry/documents/*.md` | Registration forms, applicant guides and programme terms for 4 organisations |
+| Brief scenario | `data/scenarios/brief_five.yaml` | One fictional student's inbox of five adverts (email, WhatsApp, Instagram), as described in the brief |
 | Cases | `data/cases/C001.yaml` … `C060.yaml` | Label-free, shuffled with a fixed seed; ids reveal nothing |
 | Reference labels | `data/labels.csv` | `case_id, label, split, authoring_key, tags, rationale` |
 | Test freeze | `data/test_manifest.sha256` | SHA-256 of every test case file and of the test labels |
@@ -45,7 +47,11 @@ Everything is fictional. Any resemblance to a real organisation, domain, phone n
 
 Channels: email 40, WhatsApp 8, Instagram 7, SMS 2, Telegram 2, LinkedIn 1. Messages average 43 words (max 75). Two cases are in Hinglish.
 
+**Brief scenario:** five adverts to one fictional student across email, WhatsApp and Instagram: two genuine, three using a misleading logo, fake urgency and a hidden fee.
+
 **Brief challenges covered:** genuine programmes with a small fee (2 cases), a copied trusted logo (3), a domain differing by one character (2, plus a lookalike-character domain and a subdomain trick), two sources disagreeing about a deadline (1).
+
+**Brief patterns:** fake urgency, hidden fees (a fee revealed only in the offer letter; costs excluded from a headline price), misleading logos and impossible claims are all present and tagged.
 
 **Other patterns:** personal UPI payments, "release" fees and prize "taxes", OTP and ID-document requests, task scams, government-scheme impersonation, a prompt-injection attempt, informal but genuine messages, urgent but genuine discounts, expensive but transparent programmes, intermediaries reselling real programmes, and organisations with similar names.
 
@@ -59,6 +65,10 @@ Channels: email 40, WhatsApp 8, Instagram 7, SMS 2, Telegram 2, LinkedIn 1. Mess
 ## Independent check
 
 A **separate AI model instance**, given only the labelling guide, the registry and 20 sampled cases (no reference labels, prompts or project context), labelled the sample blind. Agreement before adjudication was 19 of 20 (Cohen's kappa 0.92); the one disagreement led to a relabel. Details in `docs/label_agreement.md`. This is an AI second labeller, not a human; a human second labeller can be added later and reported alongside.
+
+## Approval
+
+The brief asks for a teacher-approved dataset. **Status: pending.** The mentor should review this datasheet, the registry and a sample of cases, and the approval date should be recorded here.
 
 ## Limitations
 

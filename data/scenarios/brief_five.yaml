@@ -1,0 +1,21 @@
+# The brief's core scenario: one fictional student receives five opportunity adverts
+# through email, messaging apps and social media. Some are genuine; others use fake urgency,
+# hidden fees, misleading logos or impossible claims.
+# Used as the opening of the live demo. All cases come from the main pack (labels in data/labels.csv).
+
+student:
+  name: Ananya (fictional)
+  profile: Class 11, science stream, Bengaluru; interested in coding and biology
+  note: No personal data is stored; the persona exists only to frame the demo.
+
+inbox:
+  - case: C003   # email · genuine lab programme with a small ₹200 application fee
+    pattern: small fee, genuine
+  - case: C017   # Instagram · genuine olympiad from the official handle
+    pattern: genuine social post
+  - case: C011   # email · copied Nexora logo from a Gmail sender, fee to personal UPI
+    pattern: misleading logo
+  - case: C048   # WhatsApp · lookalike olympiad domain, "last 2 seats", 10x fee
+    pattern: fake urgency
+  - case: C035   # email · lookalike-character domain; the fee is hidden inside the offer letter
+    pattern: hidden fee

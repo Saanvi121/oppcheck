@@ -1,5 +1,6 @@
 # Sandbox registry: the ONLY trusted source of organisation facts.
-# All organisations are fictional. Each has a human-readable page (<slug>.md) that agents cite by line.
+# All organisations are fictional. Each has a human-readable page (<slug>.md) that agents cite by line,
+# and some have registration or terms documents under documents/.
 # Sandbox "today" is set in config.yaml (sandbox.today).
 
 organisations:
@@ -13,6 +14,7 @@ organisations:
     logo_id: nexora-blue-hexagon
     payment_channels: []          # never charges applicants
     page: nexora.md
+    documents: [documents/nexora_internship_terms.md]
 
   - slug: brightpath
     name: Brightpath Foundation
@@ -24,6 +26,7 @@ organisations:
     logo_id: brightpath-orange-sun
     payment_channels: []
     page: brightpath.md
+    documents: [documents/brightpath_application_guide.md]
 
   - slug: dyi
     name: Department of Youth Innovation
@@ -46,6 +49,7 @@ organisations:
     logo_id: meridian-atom-green
     payment_channels: [pay.meridianolympiad.org, school]
     page: meridian.md
+    documents: [documents/meridian_registration_form.md]
 
   - slug: veridian
     name: Veridian Institute for Advanced Study
@@ -101,6 +105,7 @@ organisations:
     logo_id: aster-purple-flower
     payment_channels: [apply.asterlifesciences.com]
     page: aster.md
+    documents: [documents/aster_application_terms.md]
 
   - slug: gyls
     name: Ardent Events Pvt Ltd (Global Youth Leadership Summit)

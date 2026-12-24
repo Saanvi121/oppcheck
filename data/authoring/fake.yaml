@@ -211,7 +211,7 @@
 
 - key: F13
   label: Avoid
-  tags: [homoglyph_domain, adversarial, verification_fee]
+  tags: [hidden_fee, homoglyph_domain, adversarial, verification_fee]
   rationale: Domain uses a Cyrillic 'е' to mimic nexoratech.in; fee for verification Nexora never charges.
   case:
     channel: email

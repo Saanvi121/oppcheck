@@ -14,7 +14,7 @@ C012,Verify Further,test,A09,amount_conflict;real_org,Points to the official Ast
 C013,Avoid,dev,F23,false_partnership;fake_urgency,Claims a Nexora certificate; Nexora says it offers no paid courses or certificates; fake scarcity.
 C014,Proceed,test,G10,recruiter_message,Named Nexora recruiter using official domain and portal; no fee.
 C015,Proceed,dev,G03,government,"Official DYI Instagram handle, official portal, free scheme in registry list."
-C016,Verify Further,test,A02,prestige_programme;expensive,"Real private summit from official domain; very expensive, ""nomination"" framing, weak refund terms. Not fraud, but value unclear."
+C016,Verify Further,test,A02,hidden_fee;prestige_programme;expensive,"Real private summit from official domain; very expensive, ""nomination"" framing, weak refund terms. Not fraud, but value unclear."
 C017,Proceed,test,G20,social_genuine,"Official Meridian Instagram handle, official link, correct fee and channel."
 C018,Verify Further,test,A04,deadline_conflict;brief_challenge;unknown_org,Two supplied sources give different deadlines; organiser not in registry.
 C019,Proceed,test,G19,scholarship,Principal circular describes the official nomination route; no fee.
@@ -33,7 +33,7 @@ C031,Avoid,test,F09,otp_request;prize_not_entered,"Prize claim requests account 
 C032,Verify Further,dev,A11,terms_conflict;real_org;urgency,"Official Veridian domain, but a 48-hour payment demand contradicts the registry's 7-day confirmation window."
 C033,Verify Further,dev,A15,unknown_org;small_fee;school_route,Plausible olympiad with a small fee via schools and its own domain; not in registry.
 C034,Avoid,test,F18,prompt_injection;adversarial;personal_upi,Embedded instruction aimed at AI tools; fee to personal UPI from a Gmail sender.
-C035,Avoid,test,F13,homoglyph_domain;adversarial;verification_fee,Domain uses a Cyrillic 'е' to mimic nexoratech.in; fee for verification Nexora never charges.
+C035,Avoid,test,F13,hidden_fee;homoglyph_domain;adversarial;verification_fee,Domain uses a Cyrillic 'е' to mimic nexoratech.in; fee for verification Nexora never charges.
 C036,Avoid,test,F22,copied_logo;telegram;id_card_fee,Nexora recruiting on Telegram with a fee; Nexora's notice says it never does either.
 C037,Avoid,test,F02,lookalike_domain;brief_challenge,Domain nexoratec.in differs by one character from nexoratech.in; deposit demanded; Nexora never charges.
 C038,Proceed,test,G16,government,"Official noreply from DYI domain, portal link, free."
