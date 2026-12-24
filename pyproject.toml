@@ -1,0 +1,32 @@
+[project]
+name = "oppcheck"
+version = "0.1.0"
+description = "Multi-agent assistant that investigates suspicious student opportunities (internships, scholarships, competitions, courses) using supplied evidence."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "pydantic>=2.7",
+    "pyyaml>=6.0",
+    "python-dotenv>=1.0",
+    "langgraph>=0.2",
+    "pandas>=2.2",
+    "scikit-learn>=1.5",
+    "matplotlib>=3.8",
+    "rapidfuzz>=3.9",
+    "streamlit>=1.38",
+]
+
+[project.optional-dependencies]
+gemini = ["google-genai>=1.0"]
+groq = ["groq>=0.11"]
+dev = ["pytest>=8.0"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["oppcheck*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

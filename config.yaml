@@ -1,0 +1,29 @@
+# Central settings. Every run logs a copy of this file, so results can be traced to settings.
+
+llm:
+  # mock | gemini | groq
+  provider: mock
+  # Check exact model IDs in Google AI Studio; names change often.
+  models:
+    gemini:
+      fast: gemini-flash-lite-latest   # extractor, fee analyst
+      strong: gemini-flash-latest      # evidence reviewer
+    groq:
+      fast: openai/gpt-oss-20b
+      strong: openai/gpt-oss-120b
+  temperature: 0
+  # Free tiers allow roughly 5-15 requests/min. Stay under the limit.
+  requests_per_minute: 8
+  max_retries: 3
+  cache_dir: logs/cache
+  # When true, a cache miss raises instead of calling the API (used for the offline demo).
+  offline: false
+
+pipeline:
+  max_send_backs: 2
+  human_review_confidence: 0.6
+
+scoring:
+  # Risk score 0-100. Thresholds are tested in the sensitivity analysis (Phase 4).
+  proceed_below: 30
+  avoid_above: 65

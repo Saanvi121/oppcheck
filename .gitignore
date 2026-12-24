@@ -1,0 +1,22 @@
+# Secrets: never commit API keys
+.env
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+
+# Large or licensed downloads (fetched by script, not committed)
+data/public/*
+!data/public/README.md
+
+# LLM response cache (rebuildable; demo cache is committed separately under logs/demo_cache)
+logs/cache/
+
+# OS / editor
+.DS_Store
+.vscode/
+.idea/

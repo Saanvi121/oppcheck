@@ -1,1 +1,47 @@
-# oppcheck
+# OppCheck
+
+A multi-agent assistant that investigates suspicious internships, scholarships, competitions and courses for school students, and recommends **Proceed**, **Verify Further** or **Avoid**, with a confidence level and a cited evidence table.
+
+Built for the National AI Olympiad (NAIO) 2026 Stage 2, Project 2: Fake Internship and Opportunity Detector.
+
+> **Sandbox notice.** Every organisation, website, offer and person in this repository is fictional. Links are inactive. The system reads only supplied local files; it never contacts an organisation, moves money or submits documents.
+
+## Status
+
+Phase 0 (setup) in progress. See `docs/problem.md` for the problem definition and success criteria, and `logs/experiment_log.md` for progress.
+
+## How it works (planned)
+
+Four agents with deterministic tools, coordinated as a state machine:
+
+1. **Claim Extractor**: pulls claims (organisation, fee, payee, deadline, contacts, logos, promises) with their source lines.
+2. **Org Verifier**: checks claims against the sandbox registry; detects lookalike domains and logo/sender mismatches.
+3. **Fee & Terms Analyst**: judges fees, payees and terms; adds a text classifier's score.
+4. **Evidence Reviewer**: rejects uncited claims, finds conflicts, scores risk, and either sends work back (max 2 times), issues a verdict, or escalates to a human.
+
+## Setup
+
+```bash
+python -m venv .venv && source .venv/bin/activate
+pip install -e ".[dev,gemini]"
+cp .env.example .env   # then add your free Gemini key
+pytest -q              # tests use a mock LLM: no key or network needed
+```
+
+Set `llm.provider` in `config.yaml` to `gemini` (or `groq`) for live runs.
+
+## Repository layout
+
+```
+oppcheck/      Python package: llm client, agents/, tools/, baseline/, eval/
+app/           Streamlit demo
+prompts/       Versioned agent prompts
+data/          cases/ (fictional offers), registry/ (fictional organisations), public/ (classifier data, not committed)
+logs/          experiment_log.md and run records
+docs/          problem definition, architecture, specs, responsible AI
+tests/         unit and safety tests
+```
+
+## Responsible use
+
+OppCheck reports **risk indicators**, not accusations. It is a decision aid for students, parents and teachers, not a substitute for checking with a trusted adult before paying or sharing documents. AI assistance was used to build this project and is disclosed throughout.
