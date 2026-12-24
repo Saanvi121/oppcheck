@@ -1,0 +1,16 @@
+id: C047
+channel: email
+received: 2027-01-15
+sender:
+  name: Horizon Bank Rewards
+  address: rewards@horizonbank-rewards.com
+subject: Claim your Rs 50,000 Money Smart prize
+message: |
+  Dear Winner,
+  You have won Rs 50,000 in the Horizon Money Smart Challenge 2027.
+  A processing tax of Rs 1,200 must be paid at horizonbank-rewards.com/claim before the prize is released.
+  Horizon Bank
+links:
+- horizonbank-rewards.com/claim
+logos:
+- horizon-teal-arc

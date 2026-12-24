@@ -1,0 +1,15 @@
+id: C051
+channel: email
+received: 2027-01-12
+sender:
+  name: CodeSpark Careers
+  address: bootcamp@codespark.in
+subject: Job-guaranteed coding bootcamp for students
+message: |
+  Hi,
+  Join the CodeSpark 12-week Full Stack Bootcamp with a 100% job guarantee.
+  Fee Rs 14,999. Enrol at codespark.in/bootcamp.
+links:
+- codespark.in/bootcamp
+logos:
+- codespark-yellow-bolt

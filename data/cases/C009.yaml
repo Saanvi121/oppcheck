@@ -1,0 +1,16 @@
+id: C009
+channel: email
+received: 2027-01-15
+sender:
+  name: Department of Youth Innovation
+  address: alerts@youthinnovation.gov.in.verify-portal.com
+subject: Action required - NYIS application incomplete
+message: |
+  Dear Applicant,
+  Your NYIS 2027 application is incomplete and will be rejected.
+  Log in at youthinnovation.gov.in.verify-portal.com/login with your email password to complete verification.
+  Department of Youth Innovation
+links:
+- youthinnovation.gov.in.verify-portal.com/login
+logos:
+- dyi-emblem

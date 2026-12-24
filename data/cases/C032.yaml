@@ -1,0 +1,15 @@
+id: C032
+channel: email
+received: 2027-01-15
+sender:
+  name: Veridian Admissions Office
+  address: offers@veridian.ac.in
+subject: Offer - Summer Research Scholars Programme 2027
+message: |
+  Dear student,
+  You have been offered a place in the Summer Research Scholars Programme 2027.
+  Pay the full fee of Rs 45,000 at apply.veridian.ac.in within 48 hours, or your seat will be released.
+links:
+- apply.veridian.ac.in
+logos:
+- veridian-tower-navy

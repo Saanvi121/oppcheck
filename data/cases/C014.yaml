@@ -1,0 +1,16 @@
+id: C014
+channel: linkedin
+received: 2027-01-13
+sender:
+  name: Ritika Menon
+  Campus Recruiter at Nexora Technologies: null
+  address: ritika.menon@nexoratech.in
+subject: Young Coders Internship
+message: |
+  Hi! I saw your project on the school robotics showcase page.
+  We have opened applications for the Nexora Young Coders Winter Internship (remote, 6 weeks, Rs 8,000/month).
+  If you're interested, please apply through careers.nexoratech.in/young-coders before 15 Feb.
+  Selection is a coding test and a video interview. Feel free to email me at ritika.menon@nexoratech.in with questions.
+links:
+- careers.nexoratech.in/young-coders
+logos: []

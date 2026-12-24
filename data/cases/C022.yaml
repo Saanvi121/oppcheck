@@ -1,0 +1,25 @@
+id: C022
+channel: email
+received: 2027-01-13
+sender:
+  name: GreenLeaf HR
+  address: hr@greenleafmedia.co.in
+subject: Offer letter - Student Content Writing Internship
+message: |
+  Hi,
+  Thank you for the call yesterday. Please find your offer letter attached.
+  Reply to this email to accept by 20 January.
+  GreenLeaf Media HR
+links: []
+logos:
+- greenleaf-leaf-green
+attachments:
+- name: GreenLeaf_offer_letter.pdf
+  text: |
+    GreenLeaf Media LLP, Kochi
+    Offer of Internship
+    Role: Student Content Writing Intern (remote)
+    Duration: 4 weeks from 1 February 2027, about 8 hours per week
+    Stipend: Rs 3,000 for the full internship, paid by bank transfer at the end
+    There is no fee or deposit of any kind.
+    Signed: Meera Thomas, HR Lead, hr@greenleafmedia.co.in

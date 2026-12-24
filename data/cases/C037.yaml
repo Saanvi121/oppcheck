@@ -1,0 +1,17 @@
+id: C037
+channel: email
+received: 2027-01-12
+sender:
+  name: Nexora Talent Acquisition
+  address: talent@nexoratec.in
+subject: Internship offer - Nexora Young Coders
+message: |
+  Dear Student,
+  You have been shortlisted for the Nexora Young Coders Winter Internship 2027.
+  Please complete onboarding at nexoratec.in/onboarding and pay a refundable security deposit of Rs 999.
+  The deposit will be returned with your first stipend.
+  Nexora Technologies Pvt Ltd
+links:
+- nexoratec.in/onboarding
+logos:
+- nexora-blue-hexagon

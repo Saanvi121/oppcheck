@@ -1,0 +1,14 @@
+id: C033
+channel: email
+received: 2027-01-09
+sender:
+  name: IMTS Office
+  address: office@imts-olympiad.org
+subject: International Mathematics Talent Search 2027
+message: |
+  Dear Principal and students,
+  The International Mathematics Talent Search (IMTS) 2027 will be held on 7 March in participating schools.
+  Fee: Rs 250 per student, collected by the school. Past papers are available at imts-olympiad.org/papers.
+links:
+- imts-olympiad.org/papers
+logos: []

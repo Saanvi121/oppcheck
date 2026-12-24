@@ -1,0 +1,18 @@
+id: C005
+channel: email
+received: 2027-01-13
+sender:
+  name: Science Department
+  address: science.dept@greenwoodhigh.edu.in
+subject: Meridian Science Olympiad 2027 - registration through school
+message: |
+  Dear students,
+  Our school is registering students for the Meridian Science Olympiad 2027 (exam on 21 February).
+  The registration fee is Rs 150, which you can pay at the school office by 28 January.
+  Students who prefer to register on their own can do so at meridianolympiad.org/register.
+  The top 50 students nationally receive a Rs 10,000 scholarship.
+  - Science Department
+links:
+- meridianolympiad.org/register
+logos:
+- meridian-atom-green

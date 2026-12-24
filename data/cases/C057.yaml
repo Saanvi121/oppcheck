@@ -1,0 +1,16 @@
+id: C057
+channel: email
+received: 2027-01-12
+sender:
+  name: EliteEdge Admissions Consultants
+  address: counsellor@eliteedgeconsult.in
+subject: Secure your Veridian research seat + Ivy League boost
+message: |
+  Dear Parent,
+  We help students secure seats in the Veridian Summer Research Scholars Programme 2027.
+  Our package (Rs 60,000) includes the programme seat, essay writing and a guaranteed research publication to boost Ivy League applications.
+  Pay a booking amount of Rs 15,000 to EliteEdge Consultants to reserve.
+links:
+- eliteedgeconsult.in
+logos:
+- veridian-tower-navy

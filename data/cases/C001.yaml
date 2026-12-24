@@ -1,0 +1,14 @@
+id: C001
+channel: whatsapp
+received: 2027-01-12
+sender:
+  name: Toppers Coaching Centre
+  address: +91 94480 6xxxx
+subject: ''
+message: |
+  NYIS 2027 grant (Rs 25,000) applications are open on nyis.youthinnovation.gov.in!
+  Not sure how to write the proposal? Toppers Coaching will fill and submit your application for Rs 1,000.
+  Call us today.
+links:
+- nyis.youthinnovation.gov.in
+logos: []

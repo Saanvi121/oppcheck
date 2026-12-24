@@ -1,0 +1,16 @@
+id: C017
+channel: instagram
+received: 2027-01-12
+sender:
+  name: Meridian Science Olympiad
+  address: '@meridianolympiad'
+subject: ''
+message: |
+  Registrations are open for MSO 2027! 🔬
+  Exam on 21 Feb. Fee Rs 150 (free for government-school students).
+  Register through your school or at meridianolympiad.org/register.
+  Every registered student can take the exam - there are no seat limits.
+links:
+- meridianolympiad.org/register
+logos:
+- meridian-atom-green

@@ -1,0 +1,16 @@
+id: C004
+channel: email
+received: 2027-01-10
+sender:
+  name: Pinnacle Journal of Young Scholars
+  address: editor@pinnaclejys.org
+subject: Publish your research in 7 days
+message: |
+  Dear Young Researcher,
+  Pinnacle Journal of Young Scholars invites school students to publish their research.
+  Get an editorial decision in 7 days and a publication certificate for your college applications.
+  Article processing charge: Rs 6,500 on acceptance, payable at pinnaclejys.org/apc.
+links:
+- pinnaclejys.org/apc
+logos:
+- pinnacle-peak-grey

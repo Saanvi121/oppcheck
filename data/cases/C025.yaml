@@ -1,0 +1,15 @@
+id: C025
+channel: email
+received: 2027-01-10
+sender:
+  name: SakuraBridge Education
+  address: programs@sakurabridge.in
+subject: 3-week summer exchange in Japan
+message: |
+  Dear student,
+  Experience Japanese school life on our 3-week summer exchange in Osaka (June 2027).
+  Programme fee Rs 2,40,000 including homestay; flights extra.
+  Pay a Rs 50,000 deposit to reserve. Refund terms available on request.
+links:
+- sakurabridge.in
+logos: []

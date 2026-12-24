@@ -1,0 +1,15 @@
+id: C019
+channel: email
+received: 2027-01-10
+sender:
+  name: Principal's Office
+  address: office@sunrisepublicschool.edu.in
+subject: Circular - Setu Girls' STEM Scholarship nominations
+message: |
+  Circular No. 41/2026-27
+  Shiksha Setu Trust has invited nominations for the Setu Girls' STEM Scholarship 2027 (Rs 20,000) for girls in Class 10-12 studying science.
+  Interested students should submit a one-page statement to the Principal's office by 5 February.
+  The school will submit nominations at shikshasetu.org.in/nominate. No fee is charged by the Trust.
+links:
+- shikshasetu.org.in/nominate
+logos: []

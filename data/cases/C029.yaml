@@ -1,0 +1,19 @@
+id: C029
+channel: email
+received: 2027-01-14
+sender:
+  name: Brightpath Foundation Careers
+  address: careers@brightpathfoundation-careers.org
+subject: Paid research internship - next steps
+message: |
+  Dear Student,
+  Thank you for your interest in the Brightpath Foundation Paid Research Internship (stipend Rs 12,000/month).
+  There is no fee to apply. To set up your stipend account before the interview, please reply with clear photos of:
+  1. Aadhaar card (front and back)
+  2. PAN card
+  3. Bank passbook first page
+  We look forward to speaking with you.
+  Talent Team, Brightpath Foundation
+links: []
+logos:
+- brightpath-orange-sun

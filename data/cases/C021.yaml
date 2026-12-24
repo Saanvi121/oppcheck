@@ -1,0 +1,15 @@
+id: C021
+channel: email
+received: 2027-01-13
+sender:
+  name: Young Scientist Awards Committee
+  address: committee@youngscientistaward2027.com
+subject: You have been nominated - Young Scientist Award 2027
+message: |
+  Dear Nominee,
+  Congratulations! You have been selected for the prestigious Young Scientist Award 2027, approved by the Ministry.
+  Please pay the award ceremony and trophy fee of Rs 3,000 at youngscientistaward2027.com/confirm to accept.
+  Winners will be featured in national newspapers.
+links:
+- youngscientistaward2027.com/confirm
+logos: []

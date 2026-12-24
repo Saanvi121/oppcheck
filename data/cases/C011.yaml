@@ -1,0 +1,18 @@
+id: C011
+channel: email
+received: 2027-01-13
+sender:
+  name: Nexora HR Team
+  address: nexora.careers.hr@gmail.com
+subject: Congratulations! Selected for Nexora Internship 2027
+message: |
+  Dear Candidate,
+  Congratulations! Based on your profile you have been directly selected for the Nexora Technologies Winter Internship 2027.
+  Stipend: Rs 15,000 per month. Work from home.
+  To confirm your seat, pay the one-time training kit fee of Rs 1,499 to UPI ID nexorahr@okaxis within 24 hours.
+  Send the payment screenshot to this email to receive your offer letter.
+  Regards,
+  HR Department, Nexora Technologies
+links: []
+logos:
+- nexora-blue-hexagon

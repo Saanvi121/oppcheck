@@ -1,0 +1,24 @@
+id: C035
+channel: email
+received: 2027-01-15
+sender:
+  name: Nexora Offers
+  address: offers@nexoratеch.in
+subject: Offer Letter - Young Coders Internship
+message: |
+  Dear Candidate,
+  Please find your offer letter for the Nexora Young Coders Winter Internship attached.
+  As mentioned in the letter, complete background verification by paying Rs 2,499 at nexoratеch.in/verify.
+links:
+- nexoratеch.in/verify
+logos:
+- nexora-blue-hexagon
+attachments:
+- name: Nexora_Offer_Letter.pdf
+  text: |
+    NEXORA TECHNOLOGIES PVT LTD
+    Offer Letter
+    Position: Young Coders Intern (Remote), 6 weeks
+    Stipend: Rs 8,000 per month
+    Condition: Background verification fee of Rs 2,499, payable before joining.
+    Authorised signatory, HR

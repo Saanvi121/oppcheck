@@ -1,0 +1,18 @@
+id: C027
+channel: email
+received: 2027-01-08
+sender:
+  name: CodeSpark
+  address: hello@codespark.in
+subject: Start learning Python free this winter
+message: |
+  Hi learner,
+  Our Python for Beginners course is completely free and self-paced. Start any time at codespark.in.
+  If you want a verified certificate when you finish, it costs Rs 499 at codespark.in/checkout. It is optional.
+  Happy coding!
+  Team CodeSpark
+links:
+- codespark.in
+- codespark.in/checkout
+logos:
+- codespark-yellow-bolt

@@ -1,0 +1,23 @@
+id: C018
+channel: whatsapp
+received: 2027-01-12
+sender:
+  name: Robotics Club (school group)
+  address: +91 97400 3xxxx
+subject: ''
+message: |
+  Lakeside Robotics Challenge 2027 is open for school teams! Free entry.
+  Registration closes 3 February. Register on lakesiderobotics.in
+  Brochure attached 👇
+links:
+- lakesiderobotics.in
+logos: []
+attachments:
+- name: LRC_2027_brochure.pdf
+  text: |
+    Lakeside Robotics Challenge 2027
+    Hosted by Lakeside International School, Mysuru
+    For teams of 3-5 students, Class 8 to 12
+    Entry: free
+    Registration deadline: 13 February 2027
+    Competition day: 6 March 2027

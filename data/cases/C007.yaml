@@ -1,0 +1,15 @@
+id: C007
+channel: instagram
+received: 2027-01-11
+sender:
+  name: InnoHack 2027
+  address: '@innohack.rvce.club'
+subject: ''
+message: |
+  InnoHack 2027 - 24-hour hackathon for school teams (Class 9-12)! 💻
+  Hosted by a college coding club. 8-9 February.
+  Registration Rs 100 per team via our fest payment page: pay.innohackfest.in
+  Prizes worth Rs 30,000.
+links:
+- pay.innohackfest.in
+logos: []

@@ -1,0 +1,16 @@
+id: C023
+channel: email
+received: 2027-01-12
+sender:
+  name: Aster Lab Programme
+  address: programme@aster-lifesciences.in
+subject: Lab Immersion - pay for lab kit to confirm
+message: |
+  Dear Student,
+  You are provisionally selected for the Aster High School Lab Immersion 2027.
+  Please purchase your lab coat and safety kit for Rs 3,500 at aster-lifesciences.in/kit to confirm your seat.
+  Aster Life Sciences
+links:
+- aster-lifesciences.in/kit
+logos:
+- aster-purple-flower

@@ -1,0 +1,15 @@
+id: C053
+channel: whatsapp
+received: 2027-01-11
+sender:
+  name: CodeSpark Rewards
+  address: +91 91234 0xxxx
+subject: ''
+message: |
+  🎉 CodeSpark Academy is giving a FREE LAPTOP to every student who joins our coding course!
+  Just pay Rs 199 delivery charge to confirm. Click: codespark-laptop.in/claim
+  Only today!
+links:
+- codespark-laptop.in/claim
+logos:
+- codespark-yellow-bolt

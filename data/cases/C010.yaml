@@ -1,0 +1,18 @@
+id: C010
+channel: email
+received: 2027-01-14
+sender:
+  name: GreenLeaf HR
+  address: hr@greenleafmedia.co.in
+subject: internship opening!! apply fast
+message: |
+  hii,
+  we r looking for student content writers for our 4 week remote internship, around 8 hrs per week.
+  stipend is 3000 rs for the 4 weeks. no fees at all.
+  pls send a short writing sample (300 words on any topic) to this email asap, seats r limited this month!!
+  we will call shortlisted ppl for a quick chat.
+  thanks
+  GreenLeaf Media HR
+links:
+- greenleafmedia.co.in
+logos: []

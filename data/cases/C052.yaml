@@ -1,0 +1,20 @@
+id: C052
+channel: email
+received: 2027-01-12
+sender:
+  name: Nexora Careers
+  address: careers@nexoratech.in
+subject: Applications open - Young Coders Winter Internship 2027
+message: |
+  Hi there,
+  Nexora Technologies is inviting Class 11 and 12 students to apply for the Young Coders Winter Internship 2027.
+  It is a 6-week remote internship starting 1 March 2027, with a stipend of Rs 8,000 per month.
+  Apply at careers.nexoratech.in/young-coders before 15 February 2027.
+  Shortlisted students will take an online coding test followed by a video interview.
+  There is no fee at any stage.
+  Regards,
+  Campus Team, Nexora Technologies
+links:
+- careers.nexoratech.in/young-coders
+logos:
+- nexora-blue-hexagon

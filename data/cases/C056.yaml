@@ -1,0 +1,19 @@
+id: C056
+channel: email
+received: 2027-01-09
+sender:
+  name: Mrs. Anjali Rao (Principal)
+  address: principal@greenwoodhigh.edu.in
+subject: Fwd - Brightpath Merit Scholarship for Class 11
+message: |
+  Dear Class 11 students and parents,
+  Please see the scholarship below. Eligible students should apply themselves on the official website.
+  ---------- Forwarded message ----------
+  From: Brightpath Foundation <scholarships@brightpathfoundation.org>
+  Brightpath Merit Scholarship 2027: Rs 50,000 per year for two years.
+  Open to Class 11 students with family income below Rs 6 lakh per year.
+  Apply at brightpathfoundation.org/apply by 1 March 2027. There is no application fee.
+links:
+- brightpathfoundation.org/apply
+logos:
+- brightpath-orange-sun

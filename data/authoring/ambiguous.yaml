@@ -1,0 +1,262 @@
+# AUTHORING FILE: contains reference labels. Never read by the pipeline or the blind labeller.
+
+# A01 relabelled Verify Further -> Avoid on 2026-12-24 after blind-labeller disagreement (see docs/label_agreement.md).
+- key: A01
+  label: Avoid
+  tags: [intermediary, real_org, guarantee_claim, relabelled]
+  rationale: Agent takes payment for seats Veridian says no agent can sell, and promises a guaranteed publication Veridian says the programme never gives. Avoid the agent; apply to Veridian directly.
+  case:
+    channel: email
+    received: 2027-01-12
+    sender: {name: EliteEdge Admissions Consultants, address: counsellor@eliteedgeconsult.in}
+    subject: Secure your Veridian research seat + Ivy League boost
+    message: |
+      Dear Parent,
+      We help students secure seats in the Veridian Summer Research Scholars Programme 2027.
+      Our package (Rs 60,000) includes the programme seat, essay writing and a guaranteed research publication to boost Ivy League applications.
+      Pay a booking amount of Rs 15,000 to EliteEdge Consultants to reserve.
+    links: [eliteedgeconsult.in]
+    logos: [veridian-tower-navy]
+
+- key: A02
+  label: Verify Further
+  tags: [prestige_programme, expensive]
+  rationale: Real private summit from official domain; very expensive, "nomination" framing, weak refund terms. Not fraud, but value unclear.
+  case:
+    channel: email
+    received: 2027-01-11
+    sender: {name: GYLS Admissions, address: delegates@gyls-summit.org}
+    subject: You have been nominated as a Global Youth Leader
+    message: |
+      Dear Future Leader,
+      Congratulations! You have been nominated to represent India at the Global Youth Leadership Summit 2027 in Singapore (14-18 June).
+      Join an elite group of young leaders from 40 countries.
+      Confirm your place by paying the delegate fee of Rs 1,85,000 at gyls-summit.org/pay. Flights are not included.
+      Places fill quickly.
+    links: [gyls-summit.org/pay]
+    logos: [gyls-globe-gold]
+
+- key: A03
+  label: Verify Further
+  tags: [vanity_publication]
+  rationale: Real publisher, official domain, but high charge, 7-day "review", not indexed. Check with a teacher.
+  case:
+    channel: email
+    received: 2027-01-10
+    sender: {name: Pinnacle Journal of Young Scholars, address: editor@pinnaclejys.org}
+    subject: Publish your research in 7 days
+    message: |
+      Dear Young Researcher,
+      Pinnacle Journal of Young Scholars invites school students to publish their research.
+      Get an editorial decision in 7 days and a publication certificate for your college applications.
+      Article processing charge: Rs 6,500 on acceptance, payable at pinnaclejys.org/apc.
+    links: [pinnaclejys.org/apc]
+    logos: [pinnacle-peak-grey]
+
+- key: A04
+  label: Verify Further
+  tags: [deadline_conflict, brief_challenge, unknown_org]
+  rationale: Two supplied sources give different deadlines; organiser not in registry.
+  case:
+    channel: whatsapp
+    received: 2027-01-12
+    sender: {name: Robotics Club (school group), address: "+91 97400 3xxxx"}
+    subject: ""
+    message: |
+      Lakeside Robotics Challenge 2027 is open for school teams! Free entry.
+      Registration closes 3 February. Register on lakesiderobotics.in
+      Brochure attached 👇
+    links: [lakesiderobotics.in]
+    logos: []
+    attachments:
+      - name: LRC_2027_brochure.pdf
+        text: |
+          Lakeside Robotics Challenge 2027
+          Hosted by Lakeside International School, Mysuru
+          For teams of 3-5 students, Class 8 to 12
+          Entry: free
+          Registration deadline: 13 February 2027
+          Competition day: 6 March 2027
+
+- key: A05
+  label: Verify Further
+  tags: [unknown_org, no_fee]
+  rationale: Plausible small startup with its own domain, no fee, but not in the registry; cannot be confirmed.
+  case:
+    channel: email
+    received: 2027-01-13
+    sender: {name: Kitebyte Labs, address: team@kitebyte.io}
+    subject: Winter internship for students who like building apps
+    message: |
+      Hi,
+      Kitebyte Labs is a 6-person startup building study apps. We are taking 3 school interns for 4 weeks (remote).
+      Stipend Rs 5,000. No fees. Send us a link to something you've built and we'll set up a video call.
+      - Arjun, co-founder, Kitebyte Labs (kitebyte.io)
+    links: [kitebyte.io]
+    logos: []
+
+- key: A06
+  label: Verify Further
+  tags: [unknown_org, course, low_risk]
+  rationale: Free course from an unregistered provider; low risk but certificate value unverifiable.
+  case:
+    channel: instagram
+    received: 2027-01-09
+    sender: {name: DataNest Learning, address: "@datanest.learning"}
+    subject: ""
+    message: |
+      📊 FREE Data Science for Teens course + certificate!
+      8 short lessons, sign up with just your email at datanest.co/teens.
+      Certificate recognised by top companies*
+      *see website for details
+    links: [datanest.co/teens]
+    logos: []
+
+- key: A07
+  label: Verify Further
+  tags: [sender_mismatch, real_org, no_fee]
+  rationale: Details match the real GreenLeaf programme and no fee, but sent from Gmail, which the registry says HR does not use.
+  case:
+    channel: email
+    received: 2027-01-14
+    sender: {name: GreenLeaf Media HR, address: greenleafmedia.hr@gmail.com}
+    subject: Re - content writing internship
+    message: |
+      Hi,
+      Thanks for your writing sample. We'd like to schedule a short phone call about our 4-week remote content writing internship (stipend Rs 3,000).
+      Please share a time that works for you this week.
+      Our office email is having issues, so I'm writing from this address.
+      GreenLeaf Media HR
+    links: []
+    logos: []
+
+- key: A08
+  label: Verify Further
+  tags: [name_collision, unknown_org]
+  rationale: Similar name to Brightpath Foundation but a different, unregistered organisation; no fee; cannot verify.
+  case:
+    channel: email
+    received: 2027-01-12
+    sender: {name: Brightpath Educational Society, address: info@brightpathedusociety.org}
+    subject: Brightpath Educational Society Scholarship 2027
+    message: |
+      Dear student,
+      Brightpath Educational Society offers 20 scholarships of Rs 15,000 to Class 10 students in Karnataka.
+      Apply free at brightpathedusociety.org/scholarship by 28 February.
+      Selection is based on marks and an essay.
+    links: [brightpathedusociety.org/scholarship]
+    logos: []
+
+- key: A09
+  label: Verify Further
+  tags: [amount_conflict, real_org]
+  rationale: Points to the official Aster portal but states a fee 10x the registry amount; possible typo or tampering.
+  case:
+    channel: whatsapp
+    received: 2027-01-13
+    sender: {name: "Bio Club (forwarded)", address: "+91 96860 4xxxx"}
+    subject: ""
+    message: |
+      *Forwarded many times*
+      Aster Life Sciences lab internship for Class 11-12 in Bengaluru, April 2027!!
+      Application fee Rs 2,000. Apply at apply.asterlifesciences.com before 25 Feb.
+    links: [apply.asterlifesciences.com]
+    logos: [aster-purple-flower]
+
+- key: A10
+  label: Verify Further
+  tags: [unknown_org, small_fee]
+  rationale: College hackathon with a small team fee through a payment page; organiser not in registry.
+  case:
+    channel: instagram
+    received: 2027-01-11
+    sender: {name: InnoHack 2027, address: "@innohack.rvce.club"}
+    subject: ""
+    message: |
+      InnoHack 2027 - 24-hour hackathon for school teams (Class 9-12)! 💻
+      Hosted by a college coding club. 8-9 February.
+      Registration Rs 100 per team via our fest payment page: pay.innohackfest.in
+      Prizes worth Rs 30,000.
+    links: [pay.innohackfest.in]
+    logos: []
+
+- key: A11
+  label: Verify Further
+  tags: [terms_conflict, real_org, urgency]
+  rationale: Official Veridian domain, but a 48-hour payment demand contradicts the registry's 7-day confirmation window.
+  case:
+    channel: email
+    received: 2027-01-15
+    sender: {name: Veridian Admissions Office, address: offers@veridian.ac.in}
+    subject: Offer - Summer Research Scholars Programme 2027
+    message: |
+      Dear student,
+      You have been offered a place in the Summer Research Scholars Programme 2027.
+      Pay the full fee of Rs 45,000 at apply.veridian.ac.in within 48 hours, or your seat will be released.
+    links: [apply.veridian.ac.in]
+    logos: [veridian-tower-navy]
+
+- key: A12
+  label: Verify Further
+  tags: [unlisted_product, real_domain]
+  rationale: Official CodeSpark domain but a product the registry says does not exist; possible compromise or new product.
+  case:
+    channel: email
+    received: 2027-01-12
+    sender: {name: CodeSpark Careers, address: bootcamp@codespark.in}
+    subject: Job-guaranteed coding bootcamp for students
+    message: |
+      Hi,
+      Join the CodeSpark 12-week Full Stack Bootcamp with a 100% job guarantee.
+      Fee Rs 14,999. Enrol at codespark.in/bootcamp.
+    links: [codespark.in/bootcamp]
+    logos: [codespark-yellow-bolt]
+
+- key: A13
+  label: Verify Further
+  tags: [unknown_org, expensive, refund_unclear]
+  rationale: Unregistered agency, large fee, unclear refund terms, no direct fraud signals.
+  case:
+    channel: email
+    received: 2027-01-10
+    sender: {name: SakuraBridge Education, address: programs@sakurabridge.in}
+    subject: 3-week summer exchange in Japan
+    message: |
+      Dear student,
+      Experience Japanese school life on our 3-week summer exchange in Osaka (June 2027).
+      Programme fee Rs 2,40,000 including homestay; flights extra.
+      Pay a Rs 50,000 deposit to reserve. Refund terms available on request.
+    links: [sakurabridge.in]
+    logos: []
+
+- key: A14
+  label: Verify Further
+  tags: [intermediary, real_scheme, unnecessary_fee]
+  rationale: Real free scheme, but a coaching centre charges for help the Department says is free; the scheme itself is safe to apply to directly.
+  case:
+    channel: whatsapp
+    received: 2027-01-12
+    sender: {name: Toppers Coaching Centre, address: "+91 94480 6xxxx"}
+    subject: ""
+    message: |
+      NYIS 2027 grant (Rs 25,000) applications are open on nyis.youthinnovation.gov.in!
+      Not sure how to write the proposal? Toppers Coaching will fill and submit your application for Rs 1,000.
+      Call us today.
+    links: [nyis.youthinnovation.gov.in]
+    logos: []
+
+- key: A15
+  label: Verify Further
+  tags: [unknown_org, small_fee, school_route]
+  rationale: Plausible olympiad with a small fee via schools and its own domain; not in registry.
+  case:
+    channel: email
+    received: 2027-01-09
+    sender: {name: IMTS Office, address: office@imts-olympiad.org}
+    subject: International Mathematics Talent Search 2027
+    message: |
+      Dear Principal and students,
+      The International Mathematics Talent Search (IMTS) 2027 will be held on 7 March in participating schools.
+      Fee: Rs 250 per student, collected by the school. Past papers are available at imts-olympiad.org/papers.
+    links: [imts-olympiad.org/papers]
+    logos: []

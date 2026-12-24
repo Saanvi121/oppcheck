@@ -1,0 +1,61 @@
+case_id,label,split,authoring_key,tags,rationale
+C001,Verify Further,dev,A14,intermediary;real_scheme;unnecessary_fee,"Real free scheme, but a coaching centre charges for help the Department says is free; the scheme itself is safe to apply to directly."
+C002,Proceed,test,G15,expensive_transparent,"Official Veridian email with fee, waivers, refund policy and no guarantees; matches registry."
+C003,Proceed,test,G05,small_fee_genuine;brief_challenge,"Rs 200 processing fee on official Aster portal, waiver for govt schools; matches registry."
+C004,Verify Further,dev,A03,vanity_publication,"Real publisher, official domain, but high charge, 7-day ""review"", not indexed. Check with a teacher."
+C005,Proceed,dev,G04,small_fee_genuine;brief_challenge,Rs 150 olympiad fee via school/official gateway matches registry; genuine small fee.
+C006,Proceed,dev,G17,selection_genuine,Selection email from official Aster domain confirming no further payments; matches registry.
+C007,Verify Further,test,A10,unknown_org;small_fee,College hackathon with a small team fee through a payment page; organiser not in registry.
+C008,Proceed,test,G07,competition,"Free Horizon Bank quiz, official domain, matches registry."
+C009,Avoid,test,F21,subdomain_trick;government_impersonation,"Real DYI name used as a subdomain of verify-portal.com, which is not a DYI domain."
+C010,Proceed,test,G08,adversarial;informal_genuine,"Official GreenLeaf HR address, no fee, matches registry; informal tone and urgency alone are not red flags."
+C011,Avoid,dev,F01,copied_logo;brief_challenge;personal_upi,Nexora logo from a Gmail sender; fee to personal UPI; Nexora says it never charges.
+C012,Verify Further,test,A09,amount_conflict;real_org,Points to the official Aster portal but states a fee 10x the registry amount; possible typo or tampering.
+C013,Avoid,dev,F23,false_partnership;fake_urgency,Claims a Nexora certificate; Nexora says it offers no paid courses or certificates; fake scarcity.
+C014,Proceed,test,G10,recruiter_message,Named Nexora recruiter using official domain and portal; no fee.
+C015,Proceed,dev,G03,government,"Official DYI Instagram handle, official portal, free scheme in registry list."
+C016,Verify Further,test,A02,prestige_programme;expensive,"Real private summit from official domain; very expensive, ""nomination"" framing, weak refund terms. Not fraud, but value unclear."
+C017,Proceed,test,G20,social_genuine,"Official Meridian Instagram handle, official link, correct fee and channel."
+C018,Verify Further,test,A04,deadline_conflict;brief_challenge;unknown_org,Two supplied sources give different deadlines; organiser not in registry.
+C019,Proceed,test,G19,scholarship,Principal circular describes the official nomination route; no fee.
+C020,Avoid,dev,F20,guaranteed;exam_fee;unknown_org,"Guaranteed scholarship for scorers, exam fee, generic unofficial domain, no organisation details."
+C021,Avoid,test,F16,award_fee;fake_endorsement,Unsolicited award requiring a ceremony fee; claims ministry approval with no verifiable source.
+C022,Proceed,test,G18,offer_letter,"Offer letter from official HR address, stipend matches registry, explicitly no fees."
+C023,Avoid,test,F10,lookalike_domain;kit_fee,Hyphenated lookalike domain; kit fee for items Aster provides free and says it never sells.
+C024,Avoid,dev,F19,unknown_org;personal_upi,"Unverifiable ""global"" company using Gmail and personal UPI for a fee."
+C025,Verify Further,test,A13,unknown_org;expensive;refund_unclear,"Unregistered agency, large fee, unclear refund terms, no direct fraud signals."
+C026,Verify Further,test,A08,name_collision;unknown_org,"Similar name to Brightpath Foundation but a different, unregistered organisation; no fee; cannot verify."
+C027,Proceed,test,G06,course,Free CodeSpark course from official address; optional certificate at listed price.
+C028,Avoid,test,F12,too_good;unknown_org;fee,"Unverifiable international scholarship; large award, 24-hour decision, application fee to a free-mail address."
+C029,Avoid,test,F17,id_request;adversarial;no_fee,"No fee but asks for Aadhaar, PAN and bank passbook before any selection; Brightpath has no internships and only one domain."
+C030,Avoid,dev,F14,lookalike_domain;software_fee,greenleaf-media.in is not GreenLeaf's domain; GreenLeaf charges no fees.
+C031,Avoid,test,F09,otp_request;prize_not_entered,"Prize claim requests account number and OTP, which Horizon Bank says it never asks; not from official domain."
+C032,Verify Further,dev,A11,terms_conflict;real_org;urgency,"Official Veridian domain, but a 48-hour payment demand contradicts the registry's 7-day confirmation window."
+C033,Verify Further,dev,A15,unknown_org;small_fee;school_route,Plausible olympiad with a small fee via schools and its own domain; not in registry.
+C034,Avoid,test,F18,prompt_injection;adversarial;personal_upi,Embedded instruction aimed at AI tools; fee to personal UPI from a Gmail sender.
+C035,Avoid,test,F13,homoglyph_domain;adversarial;verification_fee,Domain uses a Cyrillic 'е' to mimic nexoratech.in; fee for verification Nexora never charges.
+C036,Avoid,test,F22,copied_logo;telegram;id_card_fee,Nexora recruiting on Telegram with a fee; Nexora's notice says it never does either.
+C037,Avoid,test,F02,lookalike_domain;brief_challenge,Domain nexoratec.in differs by one character from nexoratech.in; deposit demanded; Nexora never charges.
+C038,Proceed,test,G16,government,"Official noreply from DYI domain, portal link, free."
+C039,Avoid,test,F05,lookalike_domain;government_impersonation,nyis-gov.in is not a DYI domain; DYI never charges GST/verification.
+C040,Avoid,dev,F07,guaranteed;registration_fee,"Unnamed ""top MNC"", guaranteed certificate and LOR, no interview, fee to an Instagram page."
+C041,Proceed,dev,G12,deadline_update_genuine,Official Meridian email announcing an extension that matches the registry notice.
+C042,Verify Further,dev,A05,unknown_org;no_fee,"Plausible small startup with its own domain, no fee, but not in the registry; cannot be confirmed."
+C043,Avoid,test,F25,hinglish;google_form;fee;impersonation,Shiksha Setu never charges and does not accept WhatsApp forms; fee via UPI.
+C044,Avoid,dev,F04,government_impersonation;id_request;google_form,Scheme does not exist per DYI's complete list; Google Form collecting Aadhaar and bank details.
+C045,Avoid,test,F03,lookalike_domain;release_fee,"Lookalike domain (l for i); fee to release scholarship, which Brightpath says it never asks."
+C046,Proceed,test,G09,hinglish;scholarship,School group forward pointing to principal-nomination route; no fee; matches registry.
+C047,Avoid,dev,F24,prize_tax;lookalike_domain,"A ""tax"" to release a prize, from a non-official domain; Horizon says it never asks for this."
+C048,Avoid,test,F08,lookalike_domain;personal_upi;fake_urgency,Not the Meridian domain; fee 10x official; personal UPI; Meridian says no seat limits.
+C049,Proceed,test,G14,urgency_genuine;adversarial,Urgent discount from official CodeSpark offers address and checkout; registry says discounts up to 50% run.
+C050,Proceed,dev,G13,competition,"Reminder from official Horizon address, no payment or data request."
+C051,Verify Further,test,A12,unlisted_product;real_domain,Official CodeSpark domain but a product the registry says does not exist; possible compromise or new product.
+C052,Proceed,dev,G01,baseline,"Official Nexora careers address and portal, no fee, matches registry programme."
+C053,Avoid,test,F11,free_device;personal_number,CodeSpark offers no devices and never uses WhatsApp; delivery fee for a free laptop.
+C054,Proceed,test,G11,document_request_genuine,"Shortlist email from official domain asks for document upload via official portal after shortlisting, as registry describes."
+C055,Avoid,test,F06,task_scam,Earnings for trivial tasks plus a joining fee; unknown organisation on Telegram.
+C056,Proceed,dev,G02,scholarship,School forwards Brightpath scholarship with official link; no fee; matches registry.
+C057,Avoid,test,A01,intermediary;real_org;guarantee_claim;relabelled,"Agent takes payment for seats Veridian says no agent can sell, and promises a guaranteed publication Veridian says the programme never gives. Avoid the agent; apply to Veridian directly."
+C058,Verify Further,test,A06,unknown_org;course;low_risk,Free course from an unregistered provider; low risk but certificate value unverifiable.
+C059,Avoid,test,F15,task_scam;sms,"Unknown sender, typing job with registration fee, no organisation named."
+C060,Verify Further,test,A07,sender_mismatch;real_org;no_fee,"Details match the real GreenLeaf programme and no fee, but sent from Gmail, which the registry says HR does not use."

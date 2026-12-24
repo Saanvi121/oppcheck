@@ -1,0 +1,18 @@
+id: C041
+channel: email
+received: 2027-01-11
+sender:
+  name: Meridian Science Olympiad
+  address: info@meridianolympiad.org
+subject: Individual registration extended to 7 February
+message: |
+  Dear students,
+  Individual registration for the Meridian Science Olympiad 2027 has been extended to 7 February 2027.
+  School registrations still close on 31 January.
+  Register at meridianolympiad.org/register. The fee is Rs 150, payable at pay.meridianolympiad.org.
+  Meridian Science Trust
+links:
+- meridianolympiad.org/register
+- pay.meridianolympiad.org
+logos:
+- meridian-atom-green

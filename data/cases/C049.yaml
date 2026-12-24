@@ -1,0 +1,17 @@
+id: C049
+channel: email
+received: 2027-01-15
+sender:
+  name: CodeSpark Offers
+  address: offers@codespark.in
+subject: LAST DAY - 50% off your Python certificate
+message: |
+  Ends tonight at midnight!
+  Finished Python for Beginners? Get your verified certificate for Rs 249 instead of Rs 499.
+  Claim it at codespark.in/checkout. This offer is also listed on codespark.in/offers.
+  The course itself stays free forever.
+links:
+- codespark.in/checkout
+- codespark.in/offers
+logos:
+- codespark-yellow-bolt

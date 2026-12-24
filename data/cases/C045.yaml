@@ -1,0 +1,17 @@
+id: C045
+channel: email
+received: 2027-01-14
+sender:
+  name: Brightpath Scholarship Cell
+  address: awards@brightpathfoundatlon.org
+subject: Scholarship APPROVED - action needed
+message: |
+  Dear Student,
+  We are happy to inform you that your Brightpath Merit Scholarship of Rs 50,000 has been APPROVED.
+  To release the funds to your account, pay a processing fee of Rs 750 at brightpathfoundatlon.org/release within 48 hours.
+  If payment is not received, the scholarship will go to the next candidate.
+  Brightpath Foundation
+links:
+- brightpathfoundatlon.org/release
+logos:
+- brightpath-orange-sun

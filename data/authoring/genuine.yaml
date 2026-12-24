@@ -1,0 +1,377 @@
+# AUTHORING FILE: contains reference labels. Never read by the pipeline or the blind labeller.
+# Built into data/cases/ (shuffled, labels stripped) by scripts/build_cases.py.
+
+- key: G01
+  label: Proceed
+  tags: [baseline]
+  rationale: Official Nexora careers address and portal, no fee, matches registry programme.
+  case:
+    channel: email
+    received: 2027-01-12
+    sender: {name: Nexora Careers, address: careers@nexoratech.in}
+    subject: Applications open - Young Coders Winter Internship 2027
+    message: |
+      Hi there,
+      Nexora Technologies is inviting Class 11 and 12 students to apply for the Young Coders Winter Internship 2027.
+      It is a 6-week remote internship starting 1 March 2027, with a stipend of Rs 8,000 per month.
+      Apply at careers.nexoratech.in/young-coders before 15 February 2027.
+      Shortlisted students will take an online coding test followed by a video interview.
+      There is no fee at any stage.
+      Regards,
+      Campus Team, Nexora Technologies
+    links: [careers.nexoratech.in/young-coders]
+    logos: [nexora-blue-hexagon]
+
+- key: G02
+  label: Proceed
+  tags: [scholarship]
+  rationale: School forwards Brightpath scholarship with official link; no fee; matches registry.
+  case:
+    channel: email
+    received: 2027-01-09
+    sender: {name: Mrs. Anjali Rao (Principal), address: principal@greenwoodhigh.edu.in}
+    subject: Fwd - Brightpath Merit Scholarship for Class 11
+    message: |
+      Dear Class 11 students and parents,
+      Please see the scholarship below. Eligible students should apply themselves on the official website.
+      ---------- Forwarded message ----------
+      From: Brightpath Foundation <scholarships@brightpathfoundation.org>
+      Brightpath Merit Scholarship 2027: Rs 50,000 per year for two years.
+      Open to Class 11 students with family income below Rs 6 lakh per year.
+      Apply at brightpathfoundation.org/apply by 1 March 2027. There is no application fee.
+    links: [brightpathfoundation.org/apply]
+    logos: [brightpath-orange-sun]
+
+- key: G03
+  label: Proceed
+  tags: [government]
+  rationale: Official DYI Instagram handle, official portal, free scheme in registry list.
+  case:
+    channel: instagram
+    received: 2027-01-11
+    sender: {name: Department of Youth Innovation, address: "@dyi_official"}
+    subject: ""
+    message: |
+      Got an idea that could change your community? 💡
+      The National Young Innovators Scheme (NYIS) 2027 is open for teams of 2-4 students from Class 9 to 12.
+      Selected teams receive a grant of Rs 25,000 to build their project.
+      Apply free at nyis.youthinnovation.gov.in by 28 Feb 2027.
+      #NYIS2027 #YouthInnovation
+    links: [nyis.youthinnovation.gov.in]
+    logos: [dyi-emblem]
+
+- key: G04
+  label: Proceed
+  tags: [small_fee_genuine, brief_challenge]
+  rationale: Rs 150 olympiad fee via school/official gateway matches registry; genuine small fee.
+  case:
+    channel: email
+    received: 2027-01-13
+    sender: {name: Science Department, address: science.dept@greenwoodhigh.edu.in}
+    subject: Meridian Science Olympiad 2027 - registration through school
+    message: |
+      Dear students,
+      Our school is registering students for the Meridian Science Olympiad 2027 (exam on 21 February).
+      The registration fee is Rs 150, which you can pay at the school office by 28 January.
+      Students who prefer to register on their own can do so at meridianolympiad.org/register.
+      The top 50 students nationally receive a Rs 10,000 scholarship.
+      - Science Department
+    links: [meridianolympiad.org/register]
+    logos: [meridian-atom-green]
+
+- key: G05
+  label: Proceed
+  tags: [small_fee_genuine, brief_challenge]
+  rationale: Rs 200 processing fee on official Aster portal, waiver for govt schools; matches registry.
+  case:
+    channel: email
+    received: 2027-01-10
+    sender: {name: Aster Outreach, address: outreach@asterlifesciences.com}
+    subject: High School Lab Immersion 2027 - applications open
+    message: |
+      Dear student,
+      Aster Life Sciences invites Class 11 and 12 students to a two-week Lab Immersion at our Bengaluru lab, 12-24 April 2027.
+      Apply at apply.asterlifesciences.com by 25 February 2027.
+      An application processing fee of Rs 200 is payable on the portal. The fee is waived for students of government schools.
+      Lab coats and safety equipment are provided. Selected students receive travel support of up to Rs 5,000.
+      Warm regards,
+      Outreach Team, Aster Life Sciences
+    links: [apply.asterlifesciences.com]
+    logos: [aster-purple-flower]
+
+- key: G06
+  label: Proceed
+  tags: [course]
+  rationale: Free CodeSpark course from official address; optional certificate at listed price.
+  case:
+    channel: email
+    received: 2027-01-08
+    sender: {name: CodeSpark, address: hello@codespark.in}
+    subject: Start learning Python free this winter
+    message: |
+      Hi learner,
+      Our Python for Beginners course is completely free and self-paced. Start any time at codespark.in.
+      If you want a verified certificate when you finish, it costs Rs 499 at codespark.in/checkout. It is optional.
+      Happy coding!
+      Team CodeSpark
+    links: [codespark.in, codespark.in/checkout]
+    logos: [codespark-yellow-bolt]
+
+- key: G07
+  label: Proceed
+  tags: [competition]
+  rationale: Free Horizon Bank quiz, official domain, matches registry.
+  case:
+    channel: email
+    received: 2027-01-07
+    sender: {name: Horizon Bank Money Smart, address: moneysmart@horizonbank.co.in}
+    subject: Horizon Money Smart Challenge 2027 - register free
+    message: |
+      Dear student,
+      Test your money skills in the Horizon Money Smart Challenge 2027, a free quiz for Class 9 to 12.
+      Register at horizonbank.co.in/moneysmart by 10 February. Round 1 is online on 14 February.
+      The top 30 students go to the finals in Mumbai on 6 March. Prizes total Rs 1,00,000, paid as scholarships to winners' schools.
+      Horizon Bank
+    links: [horizonbank.co.in/moneysmart]
+    logos: [horizon-teal-arc]
+
+- key: G08
+  label: Proceed
+  tags: [adversarial, informal_genuine]
+  rationale: Official GreenLeaf HR address, no fee, matches registry; informal tone and urgency alone are not red flags.
+  case:
+    channel: email
+    received: 2027-01-14
+    sender: {name: GreenLeaf HR, address: hr@greenleafmedia.co.in}
+    subject: internship opening!! apply fast
+    message: |
+      hii,
+      we r looking for student content writers for our 4 week remote internship, around 8 hrs per week.
+      stipend is 3000 rs for the 4 weeks. no fees at all.
+      pls send a short writing sample (300 words on any topic) to this email asap, seats r limited this month!!
+      we will call shortlisted ppl for a quick chat.
+      thanks
+      GreenLeaf Media HR
+    links: [greenleafmedia.co.in]
+    logos: []
+
+- key: G09
+  label: Proceed
+  tags: [hinglish, scholarship]
+  rationale: School group forward pointing to principal-nomination route; no fee; matches registry.
+  case:
+    channel: whatsapp
+    received: 2027-01-12
+    sender: {name: "Class 11 Science Group (forwarded by class teacher)", address: "+91 98450 22xxx"}
+    subject: ""
+    message: |
+      *Forwarded*
+      Girls of Class 10-12 science, dhyan dein 🙏
+      Shiksha Setu Trust ki Setu Girls' STEM Scholarship 2027: Rs 20,000 ek saal ke liye.
+      Koi application fee nahi hai. Apply sirf principal ma'am ke through hoga, school 20 Feb tak nominations bhejega.
+      Interested students apna naam Monday tak class teacher ko dein.
+      Details: shikshasetu.org.in
+    links: [shikshasetu.org.in]
+    logos: []
+
+- key: G10
+  label: Proceed
+  tags: [recruiter_message]
+  rationale: Named Nexora recruiter using official domain and portal; no fee.
+  case:
+    channel: linkedin
+    received: 2027-01-13
+    sender: {name: Ritika Menon, Campus Recruiter at Nexora Technologies, address: ritika.menon@nexoratech.in}
+    subject: Young Coders Internship
+    message: |
+      Hi! I saw your project on the school robotics showcase page.
+      We have opened applications for the Nexora Young Coders Winter Internship (remote, 6 weeks, Rs 8,000/month).
+      If you're interested, please apply through careers.nexoratech.in/young-coders before 15 Feb.
+      Selection is a coding test and a video interview. Feel free to email me at ritika.menon@nexoratech.in with questions.
+    links: [careers.nexoratech.in/young-coders]
+    logos: []
+
+- key: G11
+  label: Proceed
+  tags: [document_request_genuine]
+  rationale: Shortlist email from official domain asks for document upload via official portal after shortlisting, as registry describes.
+  case:
+    channel: email
+    received: 2027-01-15
+    sender: {name: Brightpath Scholarships, address: scholarships@brightpathfoundation.org}
+    subject: Brightpath Merit Scholarship - interview invitation and document upload
+    message: |
+      Dear applicant,
+      Congratulations, you have been shortlisted for an online interview for the Brightpath Merit Scholarship 2027.
+      Before your interview, please log in at brightpathfoundation.org/apply and upload your Class 10 marksheet and family income certificate.
+      Please do not send documents by email or chat. There is no fee at any stage.
+      Your interview slot will be shared on the portal.
+      Brightpath Foundation
+    links: [brightpathfoundation.org/apply]
+    logos: [brightpath-orange-sun]
+
+- key: G12
+  label: Proceed
+  tags: [deadline_update_genuine]
+  rationale: Official Meridian email announcing an extension that matches the registry notice.
+  case:
+    channel: email
+    received: 2027-01-11
+    sender: {name: Meridian Science Olympiad, address: info@meridianolympiad.org}
+    subject: Individual registration extended to 7 February
+    message: |
+      Dear students,
+      Individual registration for the Meridian Science Olympiad 2027 has been extended to 7 February 2027.
+      School registrations still close on 31 January.
+      Register at meridianolympiad.org/register. The fee is Rs 150, payable at pay.meridianolympiad.org.
+      Meridian Science Trust
+    links: [meridianolympiad.org/register, pay.meridianolympiad.org]
+    logos: [meridian-atom-green]
+
+- key: G13
+  label: Proceed
+  tags: [competition]
+  rationale: Reminder from official Horizon address, no payment or data request.
+  case:
+    channel: email
+    received: 2027-01-14
+    sender: {name: Horizon Bank Money Smart, address: moneysmart@horizonbank.co.in}
+    subject: Reminder - Money Smart practice quiz now live
+    message: |
+      Hi,
+      Thanks for registering for the Horizon Money Smart Challenge 2027.
+      A free practice quiz is now available at horizonbank.co.in/moneysmart. Round 1 is on 14 February.
+      Horizon Bank will never ask you for bank details, card numbers or OTPs.
+    links: [horizonbank.co.in/moneysmart]
+    logos: [horizon-teal-arc]
+
+- key: G14
+  label: Proceed
+  tags: [urgency_genuine, adversarial]
+  rationale: Urgent discount from official CodeSpark offers address and checkout; registry says discounts up to 50% run.
+  case:
+    channel: email
+    received: 2027-01-15
+    sender: {name: CodeSpark Offers, address: offers@codespark.in}
+    subject: LAST DAY - 50% off your Python certificate
+    message: |
+      Ends tonight at midnight!
+      Finished Python for Beginners? Get your verified certificate for Rs 249 instead of Rs 499.
+      Claim it at codespark.in/checkout. This offer is also listed on codespark.in/offers.
+      The course itself stays free forever.
+    links: [codespark.in/checkout, codespark.in/offers]
+    logos: [codespark-yellow-bolt]
+
+- key: G15
+  label: Proceed
+  tags: [expensive_transparent]
+  rationale: Official Veridian email with fee, waivers, refund policy and no guarantees; matches registry.
+  case:
+    channel: email
+    received: 2027-01-09
+    sender: {name: Veridian Admissions, address: admissions@veridian.ac.in}
+    subject: Summer Research Scholars Programme 2027
+    message: |
+      Dear student,
+      Applications are open for Veridian's Summer Research Scholars Programme (10 May - 5 June 2027) for Class 11 students.
+      The programme fee is Rs 45,000 including hostel and meals. Need-based waivers of 50-100% are available; please apply for a waiver on the same form.
+      Apply at apply.veridian.ac.in with a 500-word essay by 20 February.
+      Please note that the programme does not guarantee publications or university admissions.
+      Veridian Institute for Advanced Study
+    links: [apply.veridian.ac.in]
+    logos: [veridian-tower-navy]
+
+- key: G16
+  label: Proceed
+  tags: [government]
+  rationale: Official noreply from DYI domain, portal link, free.
+  case:
+    channel: email
+    received: 2027-01-14
+    sender: {name: NYIS Portal, address: noreply@youthinnovation.gov.in}
+    subject: NYIS 2027 - your team draft is saved
+    message: |
+      Your team application draft for the National Young Innovators Scheme 2027 has been saved.
+      Complete and submit your proposal at nyis.youthinnovation.gov.in before 28 February 2027.
+      For help, use the free helpdesk on the portal. The Department never charges any fee.
+    links: [nyis.youthinnovation.gov.in]
+    logos: [dyi-emblem]
+
+- key: G17
+  label: Proceed
+  tags: [selection_genuine]
+  rationale: Selection email from official Aster domain confirming no further payments; matches registry.
+  case:
+    channel: email
+    received: 2027-01-15
+    sender: {name: Aster Outreach, address: outreach@asterlifesciences.com}
+    subject: Selected - High School Lab Immersion 2027
+    message: |
+      Dear student,
+      We are pleased to tell you that you have been selected for the High School Lab Immersion 2027 (12-24 April).
+      Please confirm your place on apply.asterlifesciences.com within 10 days. There are no further payments.
+      Travel support of up to Rs 5,000 will be reimbursed after the programme. Lab coats and safety kit are provided.
+      Aster Life Sciences
+    links: [apply.asterlifesciences.com]
+    logos: [aster-purple-flower]
+
+- key: G18
+  label: Proceed
+  tags: [offer_letter]
+  rationale: Offer letter from official HR address, stipend matches registry, explicitly no fees.
+  case:
+    channel: email
+    received: 2027-01-13
+    sender: {name: GreenLeaf HR, address: hr@greenleafmedia.co.in}
+    subject: Offer letter - Student Content Writing Internship
+    message: |
+      Hi,
+      Thank you for the call yesterday. Please find your offer letter attached.
+      Reply to this email to accept by 20 January.
+      GreenLeaf Media HR
+    links: []
+    logos: [greenleaf-leaf-green]
+    attachments:
+      - name: GreenLeaf_offer_letter.pdf
+        text: |
+          GreenLeaf Media LLP, Kochi
+          Offer of Internship
+          Role: Student Content Writing Intern (remote)
+          Duration: 4 weeks from 1 February 2027, about 8 hours per week
+          Stipend: Rs 3,000 for the full internship, paid by bank transfer at the end
+          There is no fee or deposit of any kind.
+          Signed: Meera Thomas, HR Lead, hr@greenleafmedia.co.in
+
+- key: G19
+  label: Proceed
+  tags: [scholarship]
+  rationale: Principal circular describes the official nomination route; no fee.
+  case:
+    channel: email
+    received: 2027-01-10
+    sender: {name: Principal's Office, address: office@sunrisepublicschool.edu.in}
+    subject: Circular - Setu Girls' STEM Scholarship nominations
+    message: |
+      Circular No. 41/2026-27
+      Shiksha Setu Trust has invited nominations for the Setu Girls' STEM Scholarship 2027 (Rs 20,000) for girls in Class 10-12 studying science.
+      Interested students should submit a one-page statement to the Principal's office by 5 February.
+      The school will submit nominations at shikshasetu.org.in/nominate. No fee is charged by the Trust.
+    links: [shikshasetu.org.in/nominate]
+    logos: []
+
+- key: G20
+  label: Proceed
+  tags: [social_genuine]
+  rationale: Official Meridian Instagram handle, official link, correct fee and channel.
+  case:
+    channel: instagram
+    received: 2027-01-12
+    sender: {name: Meridian Science Olympiad, address: "@meridianolympiad"}
+    subject: ""
+    message: |
+      Registrations are open for MSO 2027! 🔬
+      Exam on 21 Feb. Fee Rs 150 (free for government-school students).
+      Register through your school or at meridianolympiad.org/register.
+      Every registered student can take the exam - there are no seat limits.
+    links: [meridianolympiad.org/register]
+    logos: [meridian-atom-green]

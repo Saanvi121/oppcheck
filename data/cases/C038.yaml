@@ -1,0 +1,15 @@
+id: C038
+channel: email
+received: 2027-01-14
+sender:
+  name: NYIS Portal
+  address: noreply@youthinnovation.gov.in
+subject: NYIS 2027 - your team draft is saved
+message: |
+  Your team application draft for the National Young Innovators Scheme 2027 has been saved.
+  Complete and submit your proposal at nyis.youthinnovation.gov.in before 28 February 2027.
+  For help, use the free helpdesk on the portal. The Department never charges any fee.
+links:
+- nyis.youthinnovation.gov.in
+logos:
+- dyi-emblem

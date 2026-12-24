@@ -1,0 +1,136 @@
+# Sandbox registry: the ONLY trusted source of organisation facts.
+# All organisations are fictional. Each has a human-readable page (<slug>.md) that agents cite by line.
+# Sandbox "today" is set in config.yaml (sandbox.today).
+
+organisations:
+  - slug: nexora
+    name: Nexora Technologies Pvt Ltd
+    aliases: [Nexora, Nexora Technologies, Nexora Tech]
+    type: company
+    domains: [nexoratech.in, careers.nexoratech.in]
+    email_domains: [nexoratech.in]
+    social: {instagram: "@nexoratech", linkedin: "nexora-technologies"}
+    logo_id: nexora-blue-hexagon
+    payment_channels: []          # never charges applicants
+    page: nexora.md
+
+  - slug: brightpath
+    name: Brightpath Foundation
+    aliases: [Brightpath, Brightpath Foundation]
+    type: trust
+    domains: [brightpathfoundation.org]
+    email_domains: [brightpathfoundation.org]
+    social: {instagram: "@brightpathfoundation"}
+    logo_id: brightpath-orange-sun
+    payment_channels: []
+    page: brightpath.md
+
+  - slug: dyi
+    name: Department of Youth Innovation
+    aliases: [DYI, Department of Youth Innovation, National Young Innovators Scheme, NYIS]
+    type: government
+    domains: [youthinnovation.gov.in, nyis.youthinnovation.gov.in]
+    email_domains: [youthinnovation.gov.in]
+    social: {instagram: "@dyi_official", x: "@DYI_Official"}
+    logo_id: dyi-emblem
+    payment_channels: []
+    page: dyi.md
+
+  - slug: meridian
+    name: Meridian Science Trust
+    aliases: [Meridian, Meridian Science Olympiad, MSO]
+    type: trust
+    domains: [meridianolympiad.org, pay.meridianolympiad.org]
+    email_domains: [meridianolympiad.org]
+    social: {instagram: "@meridianolympiad"}
+    logo_id: meridian-atom-green
+    payment_channels: [pay.meridianolympiad.org, school]
+    page: meridian.md
+
+  - slug: veridian
+    name: Veridian Institute for Advanced Study
+    aliases: [Veridian, Veridian Institute, VIAS]
+    type: institute
+    domains: [veridian.ac.in, apply.veridian.ac.in]
+    email_domains: [veridian.ac.in]
+    social: {instagram: "@veridian_institute"}
+    logo_id: veridian-tower-navy
+    payment_channels: [apply.veridian.ac.in]
+    page: veridian.md
+
+  - slug: codespark
+    name: CodeSpark Learning Pvt Ltd
+    aliases: [CodeSpark, CodeSpark Academy]
+    type: company
+    domains: [codespark.in]
+    email_domains: [codespark.in]
+    social: {instagram: "@codespark.in"}
+    logo_id: codespark-yellow-bolt
+    payment_channels: [codespark.in/checkout]
+    page: codespark.md
+
+  - slug: horizonbank
+    name: Horizon Bank Ltd
+    aliases: [Horizon Bank, Horizon Money Smart Challenge]
+    type: company
+    domains: [horizonbank.co.in]
+    email_domains: [horizonbank.co.in]
+    social: {instagram: "@horizonbank"}
+    logo_id: horizon-teal-arc
+    payment_channels: []
+    page: horizonbank.md
+
+  - slug: greenleaf
+    name: GreenLeaf Media LLP
+    aliases: [GreenLeaf, GreenLeaf Media, Green Leaf Media]
+    type: company
+    domains: [greenleafmedia.co.in]
+    email_domains: [greenleafmedia.co.in]
+    social: {instagram: "@greenleafmedia"}
+    logo_id: greenleaf-leaf-green
+    payment_channels: []
+    page: greenleaf.md
+
+  - slug: aster
+    name: Aster Life Sciences Pvt Ltd
+    aliases: [Aster, Aster Life Sciences, Aster Labs]
+    type: company
+    domains: [asterlifesciences.com, apply.asterlifesciences.com]
+    email_domains: [asterlifesciences.com]
+    social: {instagram: "@asterlifesciences"}
+    logo_id: aster-purple-flower
+    payment_channels: [apply.asterlifesciences.com]
+    page: aster.md
+
+  - slug: gyls
+    name: Ardent Events Pvt Ltd (Global Youth Leadership Summit)
+    aliases: [GYLS, Global Youth Leadership Summit, Ardent Events]
+    type: company
+    domains: [gyls-summit.org]
+    email_domains: [gyls-summit.org]
+    social: {instagram: "@gyls_summit"}
+    logo_id: gyls-globe-gold
+    payment_channels: [gyls-summit.org/pay]
+    page: gyls.md
+
+  - slug: pinnacle
+    name: Pinnacle Academic Press (Pinnacle Journal of Young Scholars)
+    aliases: [Pinnacle, Pinnacle Journal, PJYS, Pinnacle Journal of Young Scholars]
+    type: company
+    domains: [pinnaclejys.org]
+    email_domains: [pinnaclejys.org]
+    social: {}
+    logo_id: pinnacle-peak-grey
+    payment_channels: [pinnaclejys.org/apc]
+    page: pinnacle.md
+
+  - slug: shikshasetu
+    name: Shiksha Setu Trust
+    aliases: [Shiksha Setu, Setu Girls' STEM Scholarship]
+    type: trust
+    domains: [shikshasetu.org.in]
+    email_domains: [shikshasetu.org.in]
+    social: {}
+    logo_id: shikshasetu-bridge-red
+    payment_channels: []
+    page: shikshasetu.md

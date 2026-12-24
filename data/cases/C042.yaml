@@ -1,0 +1,15 @@
+id: C042
+channel: email
+received: 2027-01-13
+sender:
+  name: Kitebyte Labs
+  address: team@kitebyte.io
+subject: Winter internship for students who like building apps
+message: |
+  Hi,
+  Kitebyte Labs is a 6-person startup building study apps. We are taking 3 school interns for 4 weeks (remote).
+  Stipend Rs 5,000. No fees. Send us a link to something you've built and we'll set up a video call.
+  - Arjun, co-founder, Kitebyte Labs (kitebyte.io)
+links:
+- kitebyte.io
+logos: []

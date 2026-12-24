@@ -21,3 +21,12 @@ Entry format:
 - Setup: Python 3.11+, temperature 0, `config.yaml` v1.
 - Result: 6 tests pass, including a safety test that fails if any tool imports a networking library.
 - Next: Phase 1, building the fictional registry and the case pack.
+
+## 2026-12-24 · Dataset v1 built (Phase 1)
+- Change: Registry of 12 fictional organisations; 60 cases written (20 genuine, 25 fake, 15 ambiguous); labelling guide; build script that shuffles (seed 2027), strips labels, splits 20 dev / 40 test and writes a SHA-256 freeze manifest.
+- Why: The brief requires a documented fictional dataset; neutral ids and label-free case files stop labels leaking into the pipeline.
+- Setup: `scripts/build_cases.py`; blind sample of 20 (seed 7) given to a separate AI instance with only the guide, registry and cases.
+- Result: Blind agreement 19/20 (95%), Cohen's kappa 0.92. One disagreement (C057, consultant reselling Veridian seats): blind label Avoid was better supported by the guide, so the reference label was changed from Verify Further to Avoid before freezing. Final labels: 20 Proceed, 14 Verify Further, 26 Avoid.
+- Failure noted: the reference labels were softer than the guide on intermediaries that contradict the registry. Checked C001 for consistency; kept as Verify Further (service, not impersonation or a false guarantee).
+- Blocked: Kaggle and Hugging Face are not reachable from the build workspace; the public classifier dataset moves to Phase 2 and is downloaded on Saurabh's machine.
+- Next: Gate 1 review of 10 random cases by Saurabh, then Phase 2 (baseline, tools, classifier).

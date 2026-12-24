@@ -1,0 +1,17 @@
+id: C006
+channel: email
+received: 2027-01-15
+sender:
+  name: Aster Outreach
+  address: outreach@asterlifesciences.com
+subject: Selected - High School Lab Immersion 2027
+message: |
+  Dear student,
+  We are pleased to tell you that you have been selected for the High School Lab Immersion 2027 (12-24 April).
+  Please confirm your place on apply.asterlifesciences.com within 10 days. There are no further payments.
+  Travel support of up to Rs 5,000 will be reimbursed after the programme. Lab coats and safety kit are provided.
+  Aster Life Sciences
+links:
+- apply.asterlifesciences.com
+logos:
+- aster-purple-flower

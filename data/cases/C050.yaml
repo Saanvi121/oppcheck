@@ -1,0 +1,16 @@
+id: C050
+channel: email
+received: 2027-01-14
+sender:
+  name: Horizon Bank Money Smart
+  address: moneysmart@horizonbank.co.in
+subject: Reminder - Money Smart practice quiz now live
+message: |
+  Hi,
+  Thanks for registering for the Horizon Money Smart Challenge 2027.
+  A free practice quiz is now available at horizonbank.co.in/moneysmart. Round 1 is on 14 February.
+  Horizon Bank will never ask you for bank details, card numbers or OTPs.
+links:
+- horizonbank.co.in/moneysmart
+logos:
+- horizon-teal-arc

@@ -1,0 +1,17 @@
+id: C039
+channel: email
+received: 2027-01-13
+sender:
+  name: NYIS Selection Committee
+  address: selection@nyis-gov.in
+subject: NYIS 2027 grant sanctioned
+message: |
+  Dear Student,
+  Your team has been selected for a grant of Rs 25,000 under the National Young Innovators Scheme 2027.
+  To receive the grant, pay Rs 500 as GST verification charges at nyis-gov.in/verify.
+  This is a government process. Do not ignore.
+  Department of Youth Innovation
+links:
+- nyis-gov.in/verify
+logos:
+- dyi-emblem

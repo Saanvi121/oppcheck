@@ -1,0 +1,18 @@
+id: C002
+channel: email
+received: 2027-01-09
+sender:
+  name: Veridian Admissions
+  address: admissions@veridian.ac.in
+subject: Summer Research Scholars Programme 2027
+message: |
+  Dear student,
+  Applications are open for Veridian's Summer Research Scholars Programme (10 May - 5 June 2027) for Class 11 students.
+  The programme fee is Rs 45,000 including hostel and meals. Need-based waivers of 50-100% are available; please apply for a waiver on the same form.
+  Apply at apply.veridian.ac.in with a 500-word essay by 20 February.
+  Please note that the programme does not guarantee publications or university admissions.
+  Veridian Institute for Advanced Study
+links:
+- apply.veridian.ac.in
+logos:
+- veridian-tower-navy

@@ -1,0 +1,15 @@
+id: C026
+channel: email
+received: 2027-01-12
+sender:
+  name: Brightpath Educational Society
+  address: info@brightpathedusociety.org
+subject: Brightpath Educational Society Scholarship 2027
+message: |
+  Dear student,
+  Brightpath Educational Society offers 20 scholarships of Rs 15,000 to Class 10 students in Karnataka.
+  Apply free at brightpathedusociety.org/scholarship by 28 February.
+  Selection is based on marks and an essay.
+links:
+- brightpathedusociety.org/scholarship
+logos: []

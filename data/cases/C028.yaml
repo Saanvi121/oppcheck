@@ -1,0 +1,15 @@
+id: C028
+channel: email
+received: 2027-01-10
+sender:
+  name: Oxbridge Global Youth Scholarship
+  address: oxbridge.youth.scholarship@outlook.com
+subject: You are eligible for a GBP 10,000 scholarship
+message: |
+  Dear Scholar,
+  Based on your academic record you are eligible for the Oxbridge Global Youth Scholarship worth GBP 10,000.
+  Decisions are made within 24 hours of application.
+  Pay the Rs 2,000 application fee by bank transfer to the account below and email the receipt.
+  Account name: R K Enterprises, A/c 50100xxxx, IFSC XXXX0001234
+links: []
+logos: []

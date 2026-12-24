@@ -1,0 +1,16 @@
+id: C030
+channel: email
+received: 2027-01-12
+sender:
+  name: GreenLeaf Media Careers
+  address: jobs@greenleaf-media.in
+subject: Content writing internship - selected
+message: |
+  Hello,
+  You are selected as a content writing intern at GreenLeaf Media. Stipend Rs 6,000 per month.
+  Before starting, purchase our writing software licence for Rs 600 at greenleaf-media.in/licence.
+  GreenLeaf Media
+links:
+- greenleaf-media.in/licence
+logos:
+- greenleaf-leaf-green

@@ -1,0 +1,16 @@
+id: C048
+channel: whatsapp
+received: 2027-01-13
+sender:
+  name: MSO Registration Desk
+  address: +91 99001 5xxxx
+subject: ''
+message: |
+  Meridian Science Olympiad 2027 - LAST 2 SEATS in your city!
+  Registration fee Rs 1,500. Pay to UPI msoregistration@ybl and send screenshot.
+  Official site: meridian-olympiad.com
+  Hurry, seats closing today.
+links:
+- meridian-olympiad.com
+logos:
+- meridian-atom-green

@@ -1,0 +1,18 @@
+id: C054
+channel: email
+received: 2027-01-15
+sender:
+  name: Brightpath Scholarships
+  address: scholarships@brightpathfoundation.org
+subject: Brightpath Merit Scholarship - interview invitation and document upload
+message: |
+  Dear applicant,
+  Congratulations, you have been shortlisted for an online interview for the Brightpath Merit Scholarship 2027.
+  Before your interview, please log in at brightpathfoundation.org/apply and upload your Class 10 marksheet and family income certificate.
+  Please do not send documents by email or chat. There is no fee at any stage.
+  Your interview slot will be shared on the portal.
+  Brightpath Foundation
+links:
+- brightpathfoundation.org/apply
+logos:
+- brightpath-orange-sun
