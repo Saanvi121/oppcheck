@@ -100,3 +100,8 @@ def test_add_evidence_replans():
     d = evidence_diff(before, after)
     assert any(e.indicator == "sources_disagree" for e in d["added"])
     assert d["score_after"] > d["score_before"]
+
+
+def test_line_numbers_parsed_leniently():
+    from oppcheck.agents.common import to_line
+    assert [to_line(x) for x in (3, "3", "L3", "line 12", None, "x")] == [3, 3, 3, 12, 0, 0]

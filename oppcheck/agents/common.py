@@ -52,6 +52,13 @@ def numbered_registry(slugs: list[str]) -> str:
     return "\n".join(out)
 
 
+def to_line(value) -> int:
+    """Parse a line number the LLM may write as 3, "3", "L3" or "line 3". Unparseable -> 0 (fails citation check)."""
+    import re as _re
+    m = _re.search(r"\d+", str(value or ""))
+    return int(m.group(0)) if m else 0
+
+
 def llm_json(llm: LLM | None, prompt: str, *, tier: str = "fast", tag: str = "") -> dict:
     """Call the LLM for JSON. Any failure returns {} so the deterministic pipeline still produces a verdict."""
     if llm is None:

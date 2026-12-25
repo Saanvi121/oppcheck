@@ -15,7 +15,7 @@ from ..tools.domains import check_domain
 from ..tools.logos import check_logos
 from ..tools.registry import Org, load_registry, org_by_slug
 from ..tools.sender import check_sender
-from .common import llm_json, numbered_registry, render_prompt
+from .common import llm_json, to_line, numbered_registry, render_prompt
 from .state import Evidence, RunState
 
 IMITATION = {"lookalike", "homoglyph", "subdomain_trick"}
@@ -176,7 +176,7 @@ def _llm_checks(state: RunState, llm: LLM | None, focus: list[str] | None) -> li
         res = chk.get("result")
         if not c or res not in {"supported", "contradicted", "caution"}:
             continue
-        rel, line = str(chk.get("registry_file", "")), int(chk.get("registry_line", 0) or 0)
+        rel, line = str(chk.get("registry_file", "")), to_line(chk.get("registry_line"))
         quote = str(chk.get("registry_quote", ""))
         ok = citation_holds(state.case, Citation(rel, line, quote))
         if res == "contradicted":

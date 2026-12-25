@@ -13,7 +13,7 @@ from ..llm import LLM
 from ..tools.conflicts import deadline_lines
 from ..tools.data_requests import find_data_requests
 from ..tools.payments import find_payments
-from .common import llm_json, numbered_offer, render_prompt
+from .common import llm_json, to_line, numbered_offer, render_prompt
 from .state import Claim, RunState
 
 LLM_KINDS = {"org_identity", "fee", "data_request", "deadline", "promise", "pressure", "manipulation", "other"}
@@ -53,7 +53,7 @@ def run(state: RunState, llm: LLM | None = None) -> RunState:
     docs = case.documents()
     for c in out.get("claims", []) if isinstance(out, dict) else []:
         try:
-            kind, src, line = str(c.get("kind", "other")), str(c.get("source", "message")), int(c.get("line", 0))
+            kind, src, line = str(c.get("kind", "other")), str(c.get("source", "message")), to_line(c.get("line"))
         except (TypeError, ValueError):
             continue
         if kind not in LLM_KINDS or src not in docs:

@@ -16,7 +16,7 @@ from ..tools.classifier import scam_probability
 from ..tools.payments import AMOUNT_RE, parse_amount
 from ..tools.registry import REGISTRY_DIR
 from ..tools.sender import check_sender
-from .common import llm_json, numbered_offer, render_prompt
+from .common import llm_json, to_line, numbered_offer, render_prompt
 from .state import Evidence, RunState
 from .verifier import claimed_org_objects
 
@@ -155,7 +155,7 @@ def _llm_indicators(state: RunState, llm: LLM | None, focus: list[str] | None) -
         typ = ind.get("type")
         if typ not in LLM_RISK:
             continue
-        src, line, quote = str(ind.get("source", "message")), int(ind.get("line", 0) or 0), str(ind.get("quote", ""))
+        src, line, quote = str(ind.get("source", "message")), to_line(ind.get("line")), str(ind.get("quote", ""))
         ok = citation_holds(state.case, Citation(src, line, quote))
         r = LLM_RISK[typ] if ok else 0
         if r > 0:
