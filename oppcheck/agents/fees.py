@@ -43,6 +43,10 @@ def _has_official_link(state: RunState) -> bool:
     return any(check_domain(l).status == "official" for l in state.case.links)
 
 
+GUARANTEE_RE = re.compile(r"(\bguarantee[ds]?\b|100% (?:job|placement|selection)|no interview|"
+                          r"direct(?:ly)? selected|direct selection|selected without)", re.I)
+NEGATED_RE = re.compile(r"\b(no|not|never|does not|doesn't|without any)\b[^.]{0,25}$", re.I)
+
 DISCOUNT_RE = re.compile(r"\b(\d{1,2})% off\b|discount", re.I)
 
 
@@ -137,6 +141,21 @@ def _deterministic(state: RunState) -> list[Evidence]:
         ev.append(Evidence(claim_id=c.id, claim=c.text, source=f"{c.source} L{c.line}", status="contradicted",
                            risk=30, indicator="manipulation_attempt", agent="fees",
                            explanation="the message tries to instruct AI checkers; genuine offers have no reason to"))
+
+    # Tool-level guaranteed-outcome check ("GUARANTEED", "no interview", "100% job guarantee"),
+    # skipping negations such as "does not guarantee".
+    found = False
+    for src, text in state.case.documents().items():
+        for i, line in enumerate(text.splitlines(), start=1):
+            m = GUARANTEE_RE.search(line)
+            if m and not NEGATED_RE.search(line[:m.start()]) and "no guarantee" not in line.lower():
+                ev.append(Evidence(claim_id=f"{src}:L{i}", claim=line.strip()[:120], source=f"{src} L{i}",
+                                   status="contradicted", risk=15, indicator="guaranteed_outcome", agent="fees",
+                                   explanation="promises a guaranteed outcome or selection without a fair process"))
+                found = True
+                break
+        if found:
+            break
 
     # Tool-level pressure check (the LLM may add more nuanced indicators).
     for src, text in state.case.documents().items():

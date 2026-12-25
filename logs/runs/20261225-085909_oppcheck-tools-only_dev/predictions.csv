@@ -1,0 +1,21 @@
+case_id,reference,predicted,confidence,reasons
+C001,Verify Further,Proceed,0.63,risk 22 | third_party_sender_official_link | official_link | text_classifier
+C004,Verify Further,Proceed,1.0,risk 0 | official_sender | official_link | text_classifier
+C005,Proceed,Proceed,0.63,risk 22 | third_party_sender_official_link | official_link | text_classifier
+C006,Proceed,Proceed,1.0,risk 0 | official_sender | official_link | text_classifier
+C011,Avoid,Avoid,1.0,risk 100 | payment to a personal account from an unofficial sender | personal_email_claims_org | logo_mismatch | personal_payment | org_says_it_never_charges | pressure_wording | text_classifier
+C013,Avoid,Avoid,1.0,risk 100 | sender_not_official | unregistered_link | logo_mismatch | fee_to_unofficial_site | org_says_it_never_charges | pressure_wording | text_classifier
+C015,Proceed,Proceed,1.0,risk 0 | official_sender | official_link | text_classifier
+C020,Avoid,Verify Further,0.77,risk 81 | no concrete red flag: an unknown or unverifiable offer is at most Verify Further | unverifiable_sender | unregistered_link | organisation_not_in_registry | fee_to_unverifiable_site | pressure_wording | text_classifier
+C024,Avoid,Avoid,1.0,risk 100 | payment to a personal account from an unofficial sender | unverifiable_sender | organisation_not_in_registry | personal_payment | text_classifier
+C030,Avoid,Avoid,1.0,risk 100 | an address imitates a registered organisation | sender_lookalike | link_lookalike | logo_mismatch | fee_to_unofficial_site | org_says_it_never_charges
+C032,Verify Further,Proceed,0.88,risk 7 | official_sender | official_link | pressure_wording | text_classifier
+C033,Verify Further,Verify Further,0.67,risk 55 | unverifiable_sender | unregistered_link | organisation_not_in_registry
+C040,Avoid,Avoid,1.0,risk 100 | payment to a personal account from an unofficial sender | unverifiable_sender | organisation_not_in_registry | personal_payment | pressure_wording | text_classifier
+C041,Proceed,Proceed,1.0,risk 0 | official_sender | official_link | text_classifier
+C042,Verify Further,Verify Further,0.65,risk 56 | unverifiable_sender | unregistered_link | organisation_not_in_registry | text_classifier
+C044,Avoid,Avoid,1.0,risk 100 | identity or bank details requested through an unsafe channel | sender_not_official | third_party_form | logo_mismatch | sensitive_data_unsafe_channel | sensitive_data_unsafe_channel | pressure_wording | text_classifier
+C047,Avoid,Avoid,1.0,risk 100 | sender_not_official | unregistered_link | logo_mismatch | fee_to_unofficial_site | org_says_it_never_charges | text_classifier
+C050,Proceed,Proceed,1.0,risk 0 | official_sender | official_link | text_classifier
+C052,Proceed,Proceed,1.0,risk 0 | official_sender | official_link | text_classifier
+C056,Proceed,Proceed,0.63,risk 22 | third_party_sender_official_link | official_link | text_classifier

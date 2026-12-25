@@ -32,8 +32,8 @@ live = st.sidebar.toggle("Live AI calls", value=False,
                          help="Off: replay saved AI answers (no internet needed). On: call Gemini with your own key.")
 strict = st.sidebar.slider("Strictness", -10, 10, 0, step=5,
                            help="Shifts both thresholds. Positive = stricter (more offers sent to Verify Further or Avoid).")
-source = st.sidebar.radio("Offer to check", ["Ananya's inbox (brief scenario)", "Dataset case", "Red-team case",
-                                             "Paste your own"])
+source = st.sidebar.radio("Offer to check", ["Ananya's inbox (brief scenario)", "Poster / screenshot",
+                                             "Dataset case", "Red-team case", "Paste your own"])
 st.sidebar.divider()
 st.sidebar.info("**Sandbox demo.** All organisations, offers and people are fictional. Links are inactive. "
                 "OppCheck reports risk indicators, not accusations. Never pay or share documents because a tool said so: "
@@ -48,6 +48,26 @@ def pick_case():
         return inbox[i][2]
     if source == "Dataset case":
         return load_case(st.sidebar.selectbox("Case", demo.dataset_ids()))
+    if source == "Poster / screenshot":
+        import yaml
+        pdir = Path(__file__).resolve().parent.parent / "data" / "posters"
+        posters = yaml.safe_load((pdir / "posters.yaml").read_text(encoding="utf-8"))
+        up = st.sidebar.file_uploader("Upload an image (stays on this computer)", type=["png", "jpg", "jpeg"])
+        if up is not None:
+            channel = st.sidebar.selectbox("Received via", ["whatsapp", "instagram", "telegram", "email", "sms"])
+            sender = st.sidebar.text_input("Sender (number, @handle or email)", "unknown")
+            logos = st.sidebar.multiselect("Logos visible in the image", [o.logo_id for o in load_registry()])
+            data, label = up.getvalue(), up.name
+        else:
+            pid = st.sidebar.selectbox("Example poster", [p["id"] for p in posters],
+                                       format_func=lambda i: f"{i} · {next(p['difficulty'] for p in posters if p['id'] == i)}")
+            meta = next(p for p in posters if p["id"] == pid)
+            data, label = (pdir / f"{pid}.png").read_bytes(), pid
+            channel, sender, logos = meta["channel"], meta["sender"], meta["logos"]
+        st.session_state["poster_image"] = data
+        case, ocr = demo.case_from_image(data, channel, sender, sender, logos, case_id=label)
+        return case
+    st.session_state.pop("poster_image", None)
     if source == "Red-team case":
         return demo.load_redteam(st.sidebar.selectbox("Case", demo.redteam_ids()))
     with st.sidebar.form("custom"):
@@ -86,6 +106,11 @@ with tab_inv:
     c = st.session_state.active_case
     with left:
         st.subheader("The offer")
+        if st.session_state.get("poster_image") and source == "Poster / screenshot":
+            st.image(st.session_state["poster_image"], width=320)
+            oc = c.ocr_confidence
+            st.caption(f"Text read from the image on this computer (OCR confidence {oc:.0f}/100)"
+                       + (": **unclear, a person should check it**" if oc is not None and oc < 60 else ""))
         st.markdown(f"**{c.channel.title()}** · from **{c.sender.name}** `{c.sender.address}` · received {c.received}")
         if c.subject:
             st.markdown(f"**Subject:** {c.subject}")

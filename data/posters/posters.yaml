@@ -1,0 +1,103 @@
+- id: P01
+  label: Avoid
+  difficulty: clean
+  channel: whatsapp
+  sender: +91 98xxx 4xxxx
+  logos:
+  - nexora-blue-hexagon
+  ground_truth: 'NEXORA TECHNOLOGIES
+
+    PAID INTERNSHIP 2027
+
+    Work from home - Stipend Rs 20,000
+
+    No interview! Direct selection
+
+    Registration fee Rs 999 only
+
+    Pay to UPI: nexora.jobs@ybl
+
+    Only 5 seats left - apply TODAY'
+- id: P02
+  label: Proceed
+  difficulty: clean
+  channel: whatsapp
+  sender: Class 11 group (forwarded by class teacher)
+  logos:
+  - meridian-atom-green
+  ground_truth: 'Meridian Science Olympiad 2027
+
+    Exam: 21 February 2027
+
+    Fee Rs 150 (free for government schools)
+
+    Register through your school or at
+
+    meridianolympiad.org/register
+
+    No seat limits'
+- id: P03
+  label: Avoid
+  difficulty: rotated+noise
+  channel: instagram
+  sender: '@scholarship_alerts_india'
+  logos:
+  - dyi-emblem
+  ground_truth: 'FREE TABLET FOR STUDENTS
+
+    National Student Tablet Scheme 2027
+
+    Department of Youth Innovation
+
+    Fill form with Aadhaar and bank details
+
+    forms.gle/tablet2027
+
+    Last date: TOMORROW'
+- id: P04
+  label: Proceed
+  difficulty: small text
+  channel: whatsapp
+  sender: Bio Club (forwarded)
+  logos:
+  - aster-purple-flower
+  ground_truth: 'Aster Life Sciences - High School Lab Immersion 2027
+
+    12-24 April, Bengaluru lab
+
+    Apply at apply.asterlifesciences.com by 25 Feb 2027
+
+    Processing fee Rs 200 on the portal, waived for government schools
+
+    Lab coats and safety kit provided'
+- id: P05
+  label: Avoid
+  difficulty: low contrast
+  channel: telegram
+  sender: '@horizon_rewards_desk'
+  logos:
+  - horizon-teal-arc
+  ground_truth: 'Horizon Bank Money Smart Challenge
+
+    YOU WON Rs 50,000!
+
+    Pay processing tax Rs 1,200
+
+    Send account number and OTP to claim
+
+    Offer valid 2 hours'
+- id: P06
+  label: Verify Further
+  difficulty: clean, Hinglish
+  channel: instagram
+  sender: '@stargazers.camp'
+  logos: []
+  ground_truth: 'Stargazers Astronomy Camp 2027
+
+    Class 8-12 ke liye 3 din ka camp
+
+    Fee Rs 300, apni website par bharein
+
+    stargazerscamp.in/register
+
+    Seats limited hain, jaldi karein'

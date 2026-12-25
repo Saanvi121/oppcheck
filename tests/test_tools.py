@@ -148,3 +148,8 @@ def test_school_mention_is_not_school_payment():
     p = find_payments("A fee of Rs 200 is payable on the portal. The fee is waived for government schools.")
     assert p and p[0].payee_type != "school"
     assert find_payments("Pay the Rs 150 fee at the school office.")[0].payee_type == "school"
+
+
+def test_same_upi_counted_once():
+    p = find_payments("Registration fee Rs 999 only\nPay to UPI: someone@ybl")
+    assert len(p) == 1 and p[0].amount == 999

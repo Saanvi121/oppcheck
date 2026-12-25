@@ -36,6 +36,8 @@ class Case(BaseModel):
     links: list[str] = Field(default_factory=list)
     logos: list[str] = Field(default_factory=list)  # logo ids shown in the message
     attachments: list[Attachment] = Field(default_factory=list)
+    # Set when the message text was read from an image (poster or screenshot) by OCR, 0-100.
+    ocr_confidence: float | None = None
 
     def documents(self) -> dict[str, str]:
         """All text sources in the case, keyed by a citable source name."""

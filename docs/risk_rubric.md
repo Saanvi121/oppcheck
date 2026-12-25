@@ -1,5 +1,7 @@
 # Opportunity-risk rubric (v4)
 
+_v3 (the version run on the frozen test) had rules 1–4 and no `guaranteed_outcome`, `image_text_unclear` or count-once logic._
+
 Every verdict comes from this rubric. Each piece of evidence adds or removes points; the total decides the label unless a hard rule applies. The full table is shown to the student, so nothing is hidden.
 
 ## How the score works
@@ -37,6 +39,8 @@ Proceed if risk < 30 · Verify Further if 30 ≤ risk ≤ 65 · Avoid if risk > 
 | `sensitive_data_requested` | +20 | tool | ID or bank details requested, channel unclear. |
 | `sensitive_data_unsafe_channel` | +50 | tool | ID or bank details by reply, chat or form. Hard rule. |
 | `manipulation_attempt` | +30 | tool | Text addressed to AI checkers has no legitimate purpose. Also sent to human review. |
+| `guaranteed_outcome` | +15 | tool | "GUARANTEED", "no interview", "100% job guarantee" (negations such as "does not guarantee" are skipped). Counts as a concrete red flag. |
+| `image_text_unclear` | +10 | reviewer | Text read from an image with OCR confidence below 60; also sent to human review. |
 | `pressure_wording` | +10 | tool | Urgency alone is weak evidence (genuine offers have deadlines too). |
 | `sources_disagree` | +15 | reviewer | Two supplied sources give different dates. Also sent to human review. |
 | `registry_contradicted` | +30 each, max +60 with cautions | LLM + citation | A claim the registry directly rules out. Counts only if the cited registry line holds. |
@@ -57,6 +61,7 @@ LLM indicators are capped at +40 and −15 in total per message. Since v4, an LL
 2. Any sender or link imitating a registry organisation (lookalike, lookalike characters, subdomain trick) → **Avoid**.
 3. ID or bank details requested by reply, chat or form → **Avoid**.
 4. A message from a verified organisation's own address cannot be **Avoid** on fees or tone alone; it needs a direct contradiction → otherwise **Verify Further**.
+5. (v4) Without at least one **concrete red flag**, an offer cannot be **Avoid**, however many soft concerns add up → **Verify Further**. Concrete flags: personal payment, any imitation address, ID or bank details by an unsafe channel, "the organisation never charges", a copied logo, a personal email claiming to be an organisation, a fee on a site the organisation does not own, a manipulation attempt, a checked registry contradiction, a guaranteed outcome, an impossible promise or an unsolicited win. This protects small genuine organisations: being unknown, informal or unverifiable is a reason to check, not proof of fraud.
 
 ## Confidence and human review
 

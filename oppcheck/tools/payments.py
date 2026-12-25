@@ -63,6 +63,7 @@ def find_payments(text: str) -> list[Payment]:
     "Pay via the QR code in our bio")."""
     out = []
     lines = text.splitlines()
+    used_upi: set[str] = set()   # each UPI ID is counted once, even if a fee line borrowed it from the next line
     for i, line in enumerate(lines, start=1):
         amounts = payable_amounts(line)
         if NO_FEE_RE.search(line) and not amounts:
@@ -75,6 +76,10 @@ def find_payments(text: str) -> list[Payment]:
         nxt = lines[i] if i < len(lines) else ""
         upi = upi or (UPI_RE.search(nxt) if not LINK_RE.search(line) else None)
         if upi:
+            handle = upi.group(0).lower()
+            if handle in used_upi:
+                continue
+            used_upi.add(handle)
             out.append(Payment(amount, "personal_upi", f"pay to UPI ID {upi.group(0)}", i))
         elif QR_RE.search(line) or QR_RE.search(nxt):
             out.append(Payment(amount, "qr_code", "pay by QR code", i))

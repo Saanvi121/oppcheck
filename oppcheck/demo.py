@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import csv
 import json
+import re
 from datetime import date, datetime
 from pathlib import Path
 
@@ -73,6 +74,19 @@ def custom_case(channel: str, sender_name: str, sender_address: str, subject: st
                 sender=Sender(name=sender_name or "Unknown", address=sender_address or "unknown"),
                 subject=subject, message=message,
                 links=[l.strip() for l in links.split(",") if l.strip()], logos=logos)
+
+
+def case_from_image(data: bytes, channel: str, sender_name: str, sender_address: str,
+                    logos: list[str], case_id: str = "IMAGE") -> tuple[Case, "object"]:
+    """OCR a poster or screenshot locally and build a case from its text."""
+    from .tools.ocr import read_image
+    r = read_image(data)
+    links = re.findall(r"\b[\w\-.]+\.(?:in|com|org|io|co|online|net)(?:/[\w\-/]*)?", r.text, re.I)
+    case = Case(id=case_id, channel=channel, received=date(2027, 1, 15),
+                sender=Sender(name=sender_name or "Unknown", address=sender_address or "unknown"),
+                message=r.text or "(no text found in the image)", links=links, logos=logos,
+                ocr_confidence=r.confidence)
+    return case, r
 
 
 def with_attachment(case: Case, name: str, text: str) -> Case:

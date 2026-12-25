@@ -15,6 +15,11 @@ from .common import llm_json, render_prompt
 from .state import Evidence, RunState, SendBack, Verdict
 
 BASE_RISK = 25
+CONCRETE = {"personal_payment", "sensitive_data_unsafe_channel", "org_says_it_never_charges", "logo_mismatch",
+            "manipulation_attempt", "personal_email_claims_org", "fee_to_unofficial_site",
+            "sender_lookalike", "sender_homoglyph", "sender_subdomain_trick",
+            "link_lookalike", "link_homoglyph", "link_subdomain_trick",
+            "terms_impossible_promise", "terms_unsolicited_win", "guaranteed_outcome"}
 PERSONAL_PAY = {"personal_payment"}
 IMITATION = {"sender_lookalike", "sender_homoglyph", "sender_subdomain_trick",
              "link_lookalike", "link_homoglyph", "link_subdomain_trick"}
@@ -32,6 +37,8 @@ PLAIN = {
     "sources_disagree": "the supplied documents give different dates",
     "manipulation_attempt": "it contains text that tries to trick AI checkers",
     "fee_differs_from_registry": "the fee is different from the one the organisation lists",
+    "guaranteed_outcome": "it promises a guaranteed result or selection, which genuine programmes do not",
+    "image_text_unclear": "the image was hard to read, so a person should check the details",
 }
 
 ALREADY_PAID_RE = __import__("re").compile(r"\b(already paid|i paid|have paid|payment (?:done|made))\b", __import__("re").I)
@@ -61,6 +68,14 @@ def review(state: RunState, config: dict, llm: LLM | None = None) -> RunState:
     for e in state.evidence:
         if e.citation_ok is False and e.risk == 0:
             (bad_verifier if e.agent == "verifier" else bad_fees).append(e.claim_id)
+
+    # text read from an image that OCR found hard to read (added once)
+    oc = state.case.ocr_confidence
+    if oc is not None and oc < 60 and not any(e.indicator == "image_text_unclear" for e in state.evidence):
+        state.evidence.append(Evidence(
+            claim_id="ocr", claim="text read from an image", source="image", status="unverified", risk=10,
+            indicator="image_text_unclear", agent="reviewer",
+            explanation=f"the image was hard to read (OCR confidence {oc:.0f}/100), so some details may be wrong"))
 
     # conflicts between supplied sources (added once)
     if not any(e.indicator == "sources_disagree" for e in state.evidence):
@@ -133,6 +148,12 @@ def decide(state: RunState, config: dict, llm: LLM | None = None) -> Verdict:
     elif label == "Avoid" and sender_official and not any(e.status == "contradicted" for e in counted):
         label = "Verify Further"
         hard.append("a verified organisation cannot be rated Avoid on fees or tone alone")
+    elif label == "Avoid" and not (inds & CONCRETE) and not any(
+            e.indicator == "registry_contradicted" and e.risk > 0 for e in counted):
+        # v4: unknown or informal is at most Verify Further unless there is a concrete red flag
+        # (labelling guide; fairness to small, genuine organisations).
+        label = "Verify Further"
+        hard.append("no concrete red flag: an unknown or unverifiable offer is at most Verify Further")
 
     # confidence: distance from the nearest threshold, raised by hard rules
     d = min(abs(score - lo), abs(score - hi))
@@ -148,6 +169,8 @@ def decide(state: RunState, config: dict, llm: LLM | None = None) -> Verdict:
         review_reasons.append("Avoid on a message from a registered organisation's own address")
     if any(e.indicator == "sources_disagree" for e in counted):
         review_reasons.append("supplied sources disagree")
+    if "image_text_unclear" in inds:
+        review_reasons.append("text read from an unclear image")
     if "manipulation_attempt" in inds:
         review_reasons.append("the message tries to manipulate AI checkers")
 

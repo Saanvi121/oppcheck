@@ -128,3 +128,17 @@ Entry format:
 - Bugs found by looking at the app (fixed in v4, logged as post-test since they were seen on test case C003): (1) "the fee is waived for students of government schools" was read as "paid through the school"; school payment now needs a phrase such as "through your school". (2) "payable on the portal" counted as an unclear channel even when the message links to the official portal; now treated as the official channel. (3) The fallback explanation repeated "matches official domain" twice; now plain-language and de-duplicated.
 - Added: "I already paid" handling, where next steps switch to damage limitation (tell a parent, contact the bank or UPI app, keep evidence).
 - 47 tests pass, including Streamlit AppTest smoke tests.
+
+## 2026-12-25 · Evidence and citation report (v3)
+- `docs/evidence_report_v3.md`: the brief's five adverts replayed from the frozen v3 run's cached answers. 5/5 correct (two genuine Proceed, three fakes Avoid), each with its full evidence table and the exact registry or message line behind every citation.
+
+## 2026-12-25 · Poster and screenshot input (beyond the brief)
+- Local OCR (Tesseract, English + Hindi; nothing leaves the computer). Images with OCR confidence < 60 add `image_text_unclear` and go to human review.
+- Test set: 6 fictional posters (`scripts/make_posters.py`), including rotated+noisy, small-text, low-contrast and Hinglish versions. OCR character error rate 0% on five, 18% on the rotated+noisy one (confidence 58, correctly flagged unclear). First renders cut off long titles at the image edge; fixed in the renderer.
+- New `posters` split in the harness. Tools only: macro-F1 0.51 before the v4 rule below, 0.78 after; false alarms 0%, fakes caught 100%.
+
+## 2026-12-25 · v4 additions found while testing posters (before any v4 red-team run)
+- Fairness failure: an unknown astronomy camp with a fee on its own site scored Avoid (71) purely from stacked "unknown" signals, contradicting the labelling guide. Added hard rule 5: without a concrete red flag, at most Verify Further.
+- Consequence check on dev (tools only): rule 5 alone dropped dev macro-F1 0.80 → 0.75, because a "GUARANTEED scholarship" fake (C020) had no concrete flag without the LLM. Added a deterministic `guaranteed_outcome` detector (with negation handling), which restores 0.80.
+- Double counting: a fee line borrowing the UPI ID from the next line, plus that next line, counted the same payment twice (+45 ×2). Each UPI ID is now counted once.
+- 51 tests pass.

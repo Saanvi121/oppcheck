@@ -21,3 +21,10 @@ def test_results_tab_lists_runs():
     from oppcheck.demo import run_summaries
     runs = run_summaries()
     assert any(r["Split"] == "test" for r in runs)
+
+
+def test_ocr_case_from_poster():
+    from oppcheck.demo import case_from_image
+    data = (Path(__file__).resolve().parent.parent / "data" / "posters" / "P01.png").read_bytes()
+    case, r = case_from_image(data, "whatsapp", "+91 98xxx", "+91 98xxx", ["nexora-blue-hexagon"])
+    assert "UPI" in case.message and r.confidence > 80

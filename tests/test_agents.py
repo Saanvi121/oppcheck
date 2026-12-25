@@ -119,3 +119,17 @@ def test_already_paid_switches_next_steps():
                        attachments=[__import__("oppcheck.schema", fromlist=["Attachment"]).Attachment(
                            name="note.txt", text="I already paid yesterday.")]), CFG)
     assert r.verdict.label == "Avoid" and "parent" in r.verdict.next_steps[0]
+
+
+def test_guarantee_detected_but_not_negations():
+    r = investigate(mk("Scholarship GUARANTEED for everyone above 90%! Exam fee Rs 350.", sender="@exam_page"), CFG)
+    assert any(e.indicator == "guaranteed_outcome" for e in r.evidence)
+    r2 = investigate(mk("The programme does not guarantee publications or admissions.",
+                        sender="admissions@veridian.ac.in"), CFG)
+    assert not any(e.indicator == "guaranteed_outcome" for e in r2.evidence)
+
+
+def test_unknown_org_without_concrete_flag_is_not_avoid():
+    r = investigate(mk("Astronomy camp, fee Rs 300 on our website stargazers.example.in. Hurry, last date today!",
+                       sender="@stargazers.camp", links=["stargazers.example.in"]), CFG)
+    assert r.verdict.label == "Verify Further"
