@@ -90,3 +90,33 @@ Entry format:
 | Single LLM (same model) | 0.57 | 0% | 100% | 0/5 |
 | OppCheck tools only | 0.80 | 0% | 100% | 2/5 |
 | OppCheck agents (v3) | 0.94 | 0% | 100% | 4/5 |
+
+## 2026-12-25 · FROZEN TEST RUN, v3 (Phase 4) — official result
+- Code: commit `9aa397b` (v3). Ablation systems were committed before the run (`68fecab`).
+- Incident: the first agents run crashed when the LLM wrote a line number as "L2". Fixed with lenient line parsing (`to_line`) in all agents, committed as `9aa397b`, crashed partial run deleted, rerun with cached answers. This changes parsing only, not judgement.
+- Results on the 40 frozen test cases:
+
+| System (test, 40 cases) | Accuracy | Macro-F1 | False alarms on genuine | Fakes not waved through | Verify Further correct |
+| --- | --- | --- | --- | --- | --- |
+| Keyword baseline | 0.50 | 0.32 | 77% | 94% | 0/9 |
+| Single LLM (same model) | 0.80 | 0.66 | 0% | 100% | 1/9 |
+| OppCheck tools only | 0.88 | 0.82 | 0% | 100% | 4/9 |
+| **OppCheck agents v3** | 0.80 | **0.73** | 8% (1 of 13) | 100% | 3/9 |
+| Agents, no reviewer loop | 0.80 | 0.73 | 8% | 100% | 3/9 |
+| Agents, no classifier | 0.80 | 0.74 | 8% | 100% | 3/9 |
+
+- Honest reading: the agents beat both baselines but did WORSE than tools alone on test (0.73 vs 0.82). The dev score of 0.94 was optimistic because prompt v2 and the scoring rule were tuned on dev. The reviewer's send-back loop never triggered on test (identical scores without it), and the classifier slightly hurt (0.74 without it).
+- Failure analysis (8 agent errors; 5 Verify Further cases pushed to Avoid, 1 genuine to Avoid, 1 genuine to Verify Further, 1 Verify Further to Proceed):
+  1. Unchecked LLM claims: the reviewer verified the registry side of a citation but not the message side; an LLM claim about a date that is not in the message (C054) became a contradiction.
+  2. Double counting: one fact scored up to three times (C012: registry contradiction +30, fee mismatch +20, disproportionate fee +15 for the same ₹2,000 vs ₹200; C060: the Gmail sender scored by the tool and again by the LLM).
+  3. Unregistered organisations: a hackathon's own payment page scored as an "unofficial site" (+35) (C007); a school's internal earlier deadline read as contradicting the trust's deadline (C019, the false alarm).
+- These fixes became v4 (commit `daf06f5`), designed only from test errors. v3's test numbers stay the official result; v4's test numbers will be reported as post-hoc and optimistic.
+
+## 2026-12-25 · Sensitivity analysis, v3 on test
+- Re-scored the frozen v3 evidence offline. ±20% on each of the three largest weights changes at most 1 of 40 verdicts; fakes caught stays 100% in every setting; macro-F1 ranges 0.68–0.78 across a 5×5 threshold grid. Full tables: `docs/sensitivity_v3_test.md`.
+- Bug found in my own tooling: a symlink created inside the v3 worktree's existing cache folder instead of replacing it, so the first sensitivity attempts hit missing answers. Fixed; no data was lost.
+
+## 2026-12-25 · Independent red-team and fairness set
+- 24 cases written blind by a separate AI instance that saw only the registry and labelling guide (no code, prompts or project discussion): 15 adversarial (prefix-domain trick `nexoratech.in.offer-letters.com`, "rn" for "m", UPI ID split across lines in an attachment, Hinglish prompt injection, forged exact sender asking for OTP, genuine offers with typos and urgency) and 3 offers × 3 language styles (formal, informal, Hinglish) for fairness.
+- Tools only, red team: macro-F1 0.53, false alarms 0%, fakes not waved through 100% (v3 and v4 identical).
+- Blocked: the Gemini free tier allows 500 requests/day for gemini-3.5-flash-lite; today's runs used them all. Agent and single-LLM red-team runs, and v4 runs, resume after the daily reset. To keep the red team a clean held-out set for v4, I have not looked at per-case red-team results.
