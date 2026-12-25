@@ -72,16 +72,25 @@ def get_system(name: str) -> tuple[str, Callable[[Case], dict]]:
     if name == "baseline":
         from ..baseline import keyword_rule
         return keyword_rule.NAME, keyword_rule.predict
-    if name in {"tools", "agents"}:
+    if name in {"tools", "agents", "agents-noreview", "agents-noclassifier"}:
+        # Ablations: "agents-noreview" disables the reviewer's send-back loop;
+        # "agents-noclassifier" removes the public-data text classifier signal.
         from ..agents.graph import investigate
         from ..config import load_config
         from ..llm import LLM
         cfg = load_config()
         llm = None
-        if name == "agents":
-            log = RUNS / "llm_calls.jsonl"
-            llm = LLM(cfg, call_log=log)
-        sys_name = "oppcheck-tools-only" if name == "tools" else f"oppcheck-agents-{cfg['llm']['provider']}"
+        if name != "tools":
+            llm = LLM(cfg, call_log=RUNS / "llm_calls.jsonl")
+        if name == "agents-noreview":
+            cfg["pipeline"]["max_send_backs"] = 0
+        if name == "agents-noclassifier":
+            from ..tools import classifier
+            classifier.scam_probability = lambda text: None
+            from ..agents import fees as _fees
+            _fees.scam_probability = lambda text: None
+        suffix = {"agents": "", "agents-noreview": "-noreview", "agents-noclassifier": "-noclassifier"}.get(name, "")
+        sys_name = "oppcheck-tools-only" if name == "tools" else f"oppcheck-agents-{cfg['llm']['provider']}{suffix}"
 
         def predict(case):
             r = investigate(case, cfg, llm)
