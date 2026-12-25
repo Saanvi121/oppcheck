@@ -10,12 +10,13 @@ from ..schema import Case
 from ..tools.registry import REGISTRY_DIR, org_by_slug
 
 PROMPTS = Path(__file__).resolve().parents[2] / "prompts"
-PROMPT_VERSION = "v1"
+# Prompt versions in use. Older versions stay in prompts/ so earlier runs can be reproduced.
+PROMPT_VERSIONS = {"extractor": "v1", "verifier": "v2", "fees": "v1", "reviewer": "v1", "single_llm_baseline": "v1"}
 
 
 def render_prompt(name: str, **values: str) -> str:
     """Fill {placeholders} by plain replacement (prompts contain JSON braces, so no str.format)."""
-    text = (PROMPTS / f"{name}_{PROMPT_VERSION}.md").read_text(encoding="utf-8")
+    text = (PROMPTS / f"{name}_{PROMPT_VERSIONS[name]}.md").read_text(encoding="utf-8")
     for k, v in values.items():
         text = text.replace("{" + k + "}", v)
     return text

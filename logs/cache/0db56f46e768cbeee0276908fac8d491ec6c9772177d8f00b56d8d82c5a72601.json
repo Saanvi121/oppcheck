@@ -1,0 +1,1 @@
+{"text": "{\n  \"label\": \"Avoid\",\n  \"confidence\": 1.0,\n  \"reasons\": [\n    \"The offered programme and organisation (IMTS) do not exist in the official registry pages.\",\n    \"The email sender domain (imts-olympiad.org) is not listed among any trusted registry profiles.\"\n  ]\n}", "model": "gemini-3.5-flash-lite"}

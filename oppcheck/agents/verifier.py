@@ -20,7 +20,7 @@ from .state import Evidence, RunState
 
 IMITATION = {"lookalike", "homoglyph", "subdomain_trick"}
 LLM_CHECK_KINDS = {"org_identity", "promise", "deadline", "other", "fee", "data_request", "pressure"}
-CAP_CONTRADICTED, CAP_SUPPORTED = 60, -15
+CAP_CONTRADICTED = 60
 
 
 def mentioned_orgs(text: str) -> list[Org]:
@@ -169,12 +169,12 @@ def _llm_checks(state: RunState, llm: LLM | None, focus: list[str] | None) -> li
         prompt += ("\n\nNOTE: an earlier answer for these claims cited registry lines that did not contain the "
                    "quoted words. Copy registry_quote exactly from the cited line, or answer not_covered.")
     out = llm_json(llm, prompt, tier="fast", tag="verifier" + ("-recheck" if focus else ""))
-    ev, pos, neg = [], 0, 0
+    ev, pos = [], 0
     by_id = {c.id: c for c in claims}
     for chk in out.get("checks", []) if isinstance(out, dict) else []:
         c = by_id.get(str(chk.get("claim_id")))
         res = chk.get("result")
-        if not c or res not in {"supported", "contradicted"}:
+        if not c or res not in {"supported", "contradicted", "caution"}:
             continue
         rel, line = str(chk.get("registry_file", "")), int(chk.get("registry_line", 0) or 0)
         quote = str(chk.get("registry_quote", ""))
@@ -183,9 +183,14 @@ def _llm_checks(state: RunState, llm: LLM | None, focus: list[str] | None) -> li
             risk = min(30, CAP_CONTRADICTED - pos) if ok else 0
             pos += risk
             status = "contradicted"
+        elif res == "caution":
+            risk = min(15, CAP_CONTRADICTED - pos) if ok else 0
+            pos += risk
+            status = "unverified"
         else:
-            risk = max(-5, CAP_SUPPORTED - neg) if ok else 0
-            neg += risk
+            # Shown as verified evidence but worth 0 points: a real organisation's message is expected to
+            # match its registry, and the official sender/link already earned the credit (no double counting).
+            risk = 0
             status = "verified"
         ev.append(Evidence(claim_id=c.id, claim=c.text, source=f"{c.source} L{c.line}", status=status, risk=risk,
                            indicator=f"registry_{res}", explanation=str(chk.get("explanation", ""))[:300],

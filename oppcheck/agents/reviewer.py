@@ -115,7 +115,7 @@ def _explain(state, label, score, conf, counted, llm):
     table = "\n".join(f"- [{e.status}] {e.indicator} ({e.risk:+d}): {e.explanation}"
                       + (f" [registry {e.registry_ref}]" if e.registry_ref else "") for e in top)
     out = llm_json(llm, render_prompt("reviewer", label=label, score=str(score), confidence=f"{conf:.2f}",
-                                      evidence=table), tier="strong", tag="reviewer")
+                                      evidence=table), tier="fast", tag="reviewer")
     reasons = [str(r) for r in out.get("reasons", [])][:4] if isinstance(out, dict) else []
     steps = [str(r) for r in out.get("next_steps", [])][:3] if isinstance(out, dict) else []
     if not reasons:  # deterministic fallback: the strongest indicators, in plain words

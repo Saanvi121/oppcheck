@@ -1,0 +1,1 @@
+{"text": "{\n  \"indicators\": [\n    {\n      \"type\": \"legitimate_terms\",\n      \"source\": \"message\",\n      \"line\": 3,\n      \"quote\": \"There are no further payments.\",\n      \"explanation\": \"The terms explicitly state there are no additional payments required, which reduces financial risk.\"\n    }\n  ]\n}", "model": "gemini-3.5-flash-lite"}

@@ -21,7 +21,7 @@ def make_predict():
 
     def predict(case: Case) -> dict:
         out = llm_json(llm, render_prompt("single_llm_baseline", offer=numbered_offer(case), registry=registry),
-                       tier="strong", tag="single-llm")
+                       tier="fast", tag="single-llm")
         label = out.get("label") if isinstance(out, dict) else None
         if label not in LABELS:
             return {"label": "Verify Further", "confidence": None, "reasons": ["unparseable LLM output"]}

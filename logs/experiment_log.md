@@ -65,3 +65,28 @@ Entry format:
 - Errors: 3 Verify Further cases predicted Proceed (pay-to-publish journal C004; 48-hour payment demand that contradicts the registry's 7-day window C032; coaching centre charging to fill a free application C001). All need reading judgement; left for the LLM layer rather than adding case-specific rules.
 - Tests: 41 pass, including a mock-LLM send-back loop (bad citation -> send back -> corrected -> verdict) and the cap on send-backs.
 - Next: live Gemini runs on dev (agents and single-LLM baseline) on Saurabh's machine, see docs/RUNNING.md.
+
+## 2026-12-25 · First live Gemini runs on dev (Phase 3)
+- Setup: Gemini free tier, `gemini-3.5-flash-lite` for all agents, temperature 0, 8 requests/min. Key read from a local file, never printed; `.env` is git-ignored.
+- Failure 1: the Reviewer first used `gemini-3.5-flash`, which spent ~75 s per answer thinking; a 20-case run would have taken 50+ minutes. The Reviewer only writes explanations from the evidence table, so it moved to the fast model.
+- Run v1 (`20261225-072956`): accuracy 0.85, macro-F1 0.80. Same score as tools only, but different errors: 2 Verify Further cases pushed to Avoid, 1 to Proceed.
+- Diagnosis from the full evidence tables:
+  1. Bug: LLM-extracted "data_request" claims (e.g. "send a link to your project", C042) were scored as identity/bank-detail requests. Fix: only the deterministic detector can raise the sensitive-data indicator.
+  2. Reasoning gap (C001): the verifier applied "the Department never collects fees" to a coaching centre's own service charge. Fix in verifier prompt v2: registry contradictions apply to claims made as the organisation; a third party's own paid service is not contradicted by the organisation's no-fee rule, unless it claims something the registry rules out (selling seats, guarantees, being authorised).
+  3. Missing outcome (C004): no way to flag registry lines that undercut the offer's promises. Fix in v2: a "caution" result (+15), e.g. "not indexed", "most applicants accepted", "not affiliated".
+- Run v2 (`20261225-074023`): still 0.80; C001 moved to just under the threshold (score 27), C032's 48-hour demand was flagged as caution.
+- Failure 2, scoring: every registry-confirmed fact subtracted 5 points on top of the official-sender credit, which double-counts. Fix: confirmations stay in the evidence table at 0 points.
+- Run v3 (`20261225-074526`, re-scored from cached answers, no new API calls): **accuracy 0.95, macro-F1 0.94, false alarms 0%, fakes not waved through 100%.** Remaining error: C004 (pay-to-publish journal) predicted Proceed; the verifier did not use "caution". Left as an honest error rather than adding a case-specific rule.
+- Caveat: prompt v2 and the scoring change were tuned on the dev split, so dev numbers are optimistic. The frozen test split gives the real estimate in Phase 4.
+
+## 2026-12-25 · Single-LLM baseline on dev (Phase 3)
+- First attempt used `gemini-3.5-flash` (resolves to gemini-3.6-flash): the free tier allows only 20 requests a day for it, and the run stopped at 15/20 with a 429 quota error. Incomplete run discarded.
+- Decision: run the baseline on the same model as the agents (`gemini-3.5-flash-lite`). This is the fairer design: the only difference between the two systems is the multi-agent architecture.
+- Result (`single-llm-gemini_dev`): accuracy 0.75, macro-F1 0.57, false alarms 0%, fakes caught 100%, but **0 of 5 Verify Further cases right** (2 called Proceed, 3 called Avoid). A single prompt collapses the middle category; the agent pipeline gets 4 of 5.
+
+| System (dev, 20 cases) | Macro-F1 | False alarms | Fakes caught | Verify Further correct |
+| --- | --- | --- | --- | --- |
+| Keyword baseline | 0.25 | 86% | 88% | 0/5 |
+| Single LLM (same model) | 0.57 | 0% | 100% | 0/5 |
+| OppCheck tools only | 0.80 | 0% | 100% | 2/5 |
+| OppCheck agents (v3) | 0.94 | 0% | 100% | 4/5 |

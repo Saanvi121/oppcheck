@@ -2,12 +2,12 @@
 
 llm:
   # mock | gemini | groq
-  provider: mock
-  # Check exact model IDs in Google AI Studio; names change often.
+  provider: gemini
+  # Pinned model versions (checked 2026-12-25) so runs are reproducible.
   models:
     gemini:
-      fast: gemini-flash-lite-latest   # extractor, fee analyst
-      strong: gemini-flash-latest      # evidence reviewer
+      fast: gemini-3.5-flash-lite      # all four agents AND the single-LLM baseline (same model = fair comparison)
+      strong: gemini-3.5-flash         # not used in final runs: free tier allows only 20 requests/day
     groq:
       fast: openai/gpt-oss-20b
       strong: openai/gpt-oss-120b

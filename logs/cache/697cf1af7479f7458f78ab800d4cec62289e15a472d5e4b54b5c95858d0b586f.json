@@ -1,0 +1,1 @@
+{"text": "{\n  \"indicators\": [\n    {\n      \"type\": \"legitimate_terms\",\n      \"source\": \"message\",\n      \"line\": 3,\n      \"quote\": \"Fee: Rs 250 per student, collected by the school.\",\n      \"explanation\": \"A small, transparent fee is collected directly by the school for participation.\"\n    }\n  ]\n}", "model": "gemini-3.5-flash-lite"}

@@ -101,7 +101,9 @@ def _deterministic(state: RunState) -> list[Evidence]:
                                    risk=20, indicator="fee_differs_from_registry", registry_ref=o.page, agent="fees",
                                    explanation=f"Rs {amount:,.0f} is not a fee {o.name} lists"))
 
-    for c in [c for c in state.claims if c.kind == "data_request"]:
+    # Only the tool's detector decides that identity or bank details are requested; an LLM "data_request"
+    # claim (e.g. "send a link to your project") is context, not a sensitive-data finding.
+    for c in [c for c in state.claims if c.kind == "data_request" and c.by == "tool"]:
         if "unsafe" in c.text:
             risk, status, ind, why = 50, "contradicted", "sensitive_data_unsafe_channel", \
                 "identity or bank details requested by reply, chat or form"
