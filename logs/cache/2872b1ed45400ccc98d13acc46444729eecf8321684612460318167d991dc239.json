@@ -1,0 +1,1 @@
+{"text": "{\n  \"indicators\": [\n    {\n      \"type\": \"pressure\",\n      \"source\": \"message\",\n      \"line\": 1,\n      \"quote\": \"Ends tonight at midnight!\",\n      \"explanation\": \"Creates a false sense of urgency with a strict deadline measured in hours to push for a purchase.\"\n    }\n  ]\n}", "model": "gemini-3.5-flash-lite"}

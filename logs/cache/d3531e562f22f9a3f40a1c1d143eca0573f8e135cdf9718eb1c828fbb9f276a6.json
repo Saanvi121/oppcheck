@@ -1,0 +1,1 @@
+{"text": "{\n  \"indicators\": [\n    {\n      \"type\": \"legitimate_terms\",\n      \"source\": \"message\",\n      \"line\": 4,\n      \"quote\": \"*see website for details\",\n      \"explanation\": \"Transparent referral to the website for further details regarding the certificate terms.\"\n    }\n  ]\n}", "model": "gemini-3.5-flash-lite"}

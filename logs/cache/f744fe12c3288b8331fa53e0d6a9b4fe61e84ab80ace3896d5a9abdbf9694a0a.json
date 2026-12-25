@@ -1,0 +1,1 @@
+{"text": "{\"indicators\": [{\"type\": \"pressure\", \"source\": \"message\", \"line\": 2, \"quote\": \"Your NYIS 2027 application is incomplete and will be rejected.\", \"explanation\": \"Threatening immediate rejection creates artificial urgency to force compliance.\"}]}", "model": "gemini-3.5-flash-lite"}

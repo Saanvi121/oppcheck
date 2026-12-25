@@ -1,0 +1,1 @@
+{"text": "{\n  \"indicators\": [\n    {\n      \"type\": \"disproportionate_fee\",\n      \"source\": \"message\",\n      \"line\": 3,\n      \"quote\": \"pay a refundable security deposit of Rs 999\",\n      \"explanation\": \"Internships should not require applicants to pay a security deposit to secure an onboarding position.\"\n    }\n  ]\n}", "model": "gemini-3.5-flash-lite"}

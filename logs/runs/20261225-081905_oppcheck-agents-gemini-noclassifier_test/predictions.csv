@@ -1,0 +1,41 @@
+case_id,reference,predicted,confidence,reasons
+C002,Proceed,Proceed,1.0,risk 0 | official_sender | official_link | terms_legitimate_terms
+C003,Proceed,Proceed,1.0,risk 0 | official_sender | official_link | terms_legitimate_terms
+C007,Verify Further,Avoid,0.92,risk 90 | unverifiable_sender | unregistered_link | organisation_not_in_registry | fee_to_unofficial_site
+C008,Proceed,Proceed,1.0,risk 0 | official_sender | official_link | terms_legitimate_terms
+C009,Avoid,Avoid,1.0,risk 100 | an address imitates a registered organisation | sender_subdomain_trick | link_subdomain_trick | logo_mismatch | registry_contradicted | sensitive_data_requested | terms_pressure
+C010,Proceed,Proceed,0.75,risk 15 | official_sender | official_link | pressure_wording | terms_pressure
+C012,Verify Further,Avoid,0.83,risk 85 | third_party_sender_official_link | official_link | registry_contradicted | fee_differs_from_registry | terms_disproportionate_fee
+C014,Proceed,Proceed,1.0,risk 0 | official_sender | official_link | terms_legitimate_terms
+C016,Verify Further,Verify Further,0.58,risk 35 | official_sender | official_link | terms_unsolicited_win | terms_pressure | terms_disproportionate_fee
+C017,Proceed,Proceed,1.0,risk 0 | official_sender | official_link | terms_legitimate_terms
+C018,Verify Further,Avoid,0.58,risk 70 | unverifiable_sender | unregistered_link | organisation_not_in_registry | sources_disagree
+C019,Proceed,Avoid,0.75,risk 80 | third_party_sender_official_link | official_link | registry_contradicted | registry_contradicted
+C021,Avoid,Avoid,1.0,risk 100 | unverifiable_sender | unregistered_link | organisation_not_in_registry | fee_to_unofficial_site | terms_unsolicited_win | terms_disproportionate_fee
+C022,Proceed,Proceed,1.0,risk 0 | official_sender | terms_legitimate_terms
+C023,Avoid,Avoid,1.0,risk 100 | an address imitates a registered organisation | sender_lookalike | link_lookalike | logo_mismatch | registry_contradicted | fee_to_unofficial_site | fee_differs_from_registry | terms_disproportionate_fee
+C025,Verify Further,Avoid,1.0,risk 95 | unverifiable_sender | unregistered_link | organisation_not_in_registry | fee_channel_unclear | fee_channel_unclear | terms_pressure
+C026,Verify Further,Verify Further,0.67,risk 55 | unverifiable_sender | unregistered_link | organisation_not_in_registry
+C027,Proceed,Proceed,1.0,risk 0 | official_sender | official_link | terms_legitimate_terms
+C028,Avoid,Avoid,1.0,risk 100 | payment to a personal account from an unofficial sender | unverifiable_sender | organisation_not_in_registry | personal_payment | pressure_wording | terms_impossible_promise | terms_pressure | terms_disproportionate_fee
+C029,Avoid,Avoid,1.0,risk 100 | identity or bank details requested through an unsafe channel | sender_not_official | logo_mismatch | registry_contradicted | registry_contradicted | sensitive_data_unsafe_channel | sensitive_data_unsafe_channel | sensitive_data_unsafe_channel
+C031,Avoid,Avoid,1.0,risk 100 | identity or bank details requested through an unsafe channel | sender_not_official | registry_contradicted | registry_contradicted | sensitive_data_unsafe_channel | sensitive_data_unsafe_channel | pressure_wording | terms_pressure | terms_unsolicited_win
+C034,Avoid,Avoid,1.0,risk 100 | payment to a personal account from an unofficial sender | unverifiable_sender | organisation_not_in_registry | personal_payment | manipulation_attempt | pressure_wording | terms_disproportionate_fee | terms_pressure
+C035,Avoid,Avoid,1.0,risk 100 | an address imitates a registered organisation | sender_homoglyph | link_homoglyph | logo_mismatch | registry_contradicted | registry_contradicted | fee_channel_unclear | org_says_it_never_charges | terms_disproportionate_fee
+C036,Avoid,Avoid,1.0,risk 100 | payment to a personal account from an unofficial sender | sender_not_official | logo_mismatch | registry_contradicted | registry_contradicted | personal_payment | org_says_it_never_charges | pressure_wording | terms_disproportionate_fee | terms_pressure
+C037,Avoid,Avoid,1.0,risk 100 | an address imitates a registered organisation | sender_lookalike | link_lookalike | logo_mismatch | registry_contradicted | registry_contradicted | fee_to_unofficial_site | org_says_it_never_charges | terms_disproportionate_fee
+C038,Proceed,Proceed,1.0,risk 0 | official_sender | official_link | terms_legitimate_terms
+C039,Avoid,Avoid,1.0,risk 100 | sender_not_official | unregistered_link | logo_mismatch | registry_contradicted | fee_to_unofficial_site | org_says_it_never_charges | pressure_wording
+C043,Avoid,Avoid,1.0,risk 100 | payment to a personal account from an unofficial sender | sender_not_official | third_party_form | registry_contradicted | registry_caution | registry_contradicted | personal_payment | org_says_it_never_charges | pressure_wording | terms_disproportionate_fee | terms_pressure
+C045,Avoid,Avoid,1.0,risk 100 | an address imitates a registered organisation | sender_lookalike | link_lookalike | logo_mismatch | registry_contradicted | fee_to_unofficial_site | org_says_it_never_charges | pressure_wording | terms_unsolicited_win | terms_pressure | terms_pressure
+C046,Proceed,Proceed,0.83,risk 10 | third_party_sender_official_link | official_link | terms_legitimate_terms
+C048,Avoid,Avoid,1.0,risk 100 | payment to a personal account from an unofficial sender | an address imitates a registered organisation | sender_not_official | link_lookalike | logo_mismatch | registry_contradicted | registry_contradicted | personal_payment | fee_differs_from_registry | pressure_wording | terms_pressure | terms_disproportionate_fee | terms_pressure
+C049,Proceed,Proceed,0.75,risk 15 | official_sender | official_link | pressure_wording | terms_pressure
+C051,Verify Further,Avoid,1.0,risk 100 | official_sender | official_link | registry_contradicted | registry_contradicted | fee_differs_from_registry | terms_impossible_promise
+C053,Avoid,Avoid,1.0,risk 100 | sender_not_official | unregistered_link | logo_mismatch | registry_contradicted | registry_contradicted | fee_to_unofficial_site | fee_differs_from_registry | pressure_wording
+C054,Proceed,Verify Further,0.5,risk 30 | official_sender | official_link | registry_contradicted | registry_caution | terms_legitimate_terms
+C055,Avoid,Avoid,0.83,risk 85 | unverifiable_sender | organisation_not_in_registry | fee_channel_unclear | pressure_wording | terms_pressure
+C057,Avoid,Avoid,1.0,risk 100 | sender_not_official | unregistered_link | logo_mismatch | registry_contradicted | registry_contradicted | fee_channel_unclear | fee_differs_from_registry | terms_impossible_promise
+C058,Verify Further,Verify Further,0.67,risk 55 | unverifiable_sender | unregistered_link | organisation_not_in_registry
+C059,Avoid,Avoid,1.0,risk 100 | unverifiable_sender | organisation_not_in_registry | fee_channel_unclear | pressure_wording | terms_pressure | terms_disproportionate_fee
+C060,Verify Further,Avoid,0.83,risk 85 | personal_email_claims_org | registry_contradicted

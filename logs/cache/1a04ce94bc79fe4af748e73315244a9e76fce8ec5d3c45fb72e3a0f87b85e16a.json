@@ -1,0 +1,1 @@
+{"text": "{\n  \"indicators\": [\n    {\n      \"type\": \"legitimate_terms\",\n      \"source\": \"message\",\n      \"line\": 4,\n      \"quote\": \"Selection is a coding test and a video interview.\",\n      \"explanation\": \"Transparent selection process involving standard evaluation steps lowers the risk.\"\n    }\n  ]\n}", "model": "gemini-3.5-flash-lite"}

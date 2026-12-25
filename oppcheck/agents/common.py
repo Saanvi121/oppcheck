@@ -11,7 +11,7 @@ from ..tools.registry import REGISTRY_DIR, org_by_slug
 
 PROMPTS = Path(__file__).resolve().parents[2] / "prompts"
 # Prompt versions in use. Older versions stay in prompts/ so earlier runs can be reproduced.
-PROMPT_VERSIONS = {"extractor": "v1", "verifier": "v2", "fees": "v1", "reviewer": "v1", "single_llm_baseline": "v1"}
+PROMPT_VERSIONS = {"extractor": "v1", "verifier": "v3", "fees": "v1", "reviewer": "v1", "single_llm_baseline": "v1"}
 
 
 def render_prompt(name: str, **values: str) -> str:

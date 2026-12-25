@@ -1,0 +1,1 @@
+{"text": "{\n  \"indicators\": [\n    {\n      \"type\": \"pressure\",\n      \"source\": \"message\",\n      \"line\": 9,\n      \"quote\": \"Unverified shortlists are released to the waiting list.\",\n      \"explanation\": \"Threatens the loss of the scholarship opportunity if verification is not completed quickly.\"\n    }\n  ]\n}", "model": "gemini-3.5-flash-lite"}

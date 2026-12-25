@@ -66,7 +66,31 @@ def review(state: RunState, config: dict, llm: LLM | None = None) -> RunState:
     return state
 
 
+FEE_TOOL = {"fee_differs_from_registry", "org_says_it_never_charges", "personal_payment",
+            "fee_to_unofficial_site", "fee_to_unverifiable_site"}
+SENDER_TOOL = {"personal_email_claims_org", "sender_not_official", "sender_lookalike", "sender_homoglyph",
+               "sender_subdomain_trick"}
+SENDER_WORDS = ("email", "gmail", "domain", "address", "sender", "replies from")
+
+
+def count_once(state: RunState) -> None:
+    """v4: the same fact must not be scored twice. When a deterministic tool already scored a fee or the
+    sender, LLM evidence about the same topic stays in the table at 0 points."""
+    inds = {e.indicator for e in state.evidence}
+    kind_of = {c.id: c.kind for c in state.claims}
+    for e in state.evidence:
+        if e.risk <= 0 or e.agent == "reviewer" or e.citation_ok is None:
+            continue  # only LLM rows (citation_ok set) are candidates
+        fee_topic = kind_of.get(e.claim_id) == "fee" or e.indicator in {"terms_disproportionate_fee", "terms_hidden_cost"} \
+            or "fee" in e.explanation.lower()
+        sender_topic = any(w in e.explanation.lower() for w in SENDER_WORDS)
+        if (fee_topic and inds & FEE_TOOL) or (sender_topic and inds & SENDER_TOOL):
+            e.explanation += " (already counted by a deterministic check)"
+            e.risk = 0
+
+
 def decide(state: RunState, config: dict, llm: LLM | None = None) -> Verdict:
+    count_once(state)
     s = config["scoring"]
     lo, hi = int(s["proceed_below"]), int(s["avoid_above"])
     counted = [e for e in state.evidence if e.citation_ok is not False]

@@ -10,6 +10,7 @@ from __future__ import annotations
 import re
 
 from ..llm import LLM
+from ..tools.citations import Citation, citation_holds
 from ..tools.conflicts import deadline_lines
 from ..tools.data_requests import find_data_requests
 from ..tools.payments import find_payments
@@ -51,6 +52,7 @@ def run(state: RunState, llm: LLM | None = None) -> RunState:
     n_tool = len(claims)
     out = llm_json(llm, render_prompt("extractor", offer=numbered_offer(case)), tier="fast", tag="extractor")
     docs = case.documents()
+    dropped = 0
     for c in out.get("claims", []) if isinstance(out, dict) else []:
         try:
             kind, src, line = str(c.get("kind", "other")), str(c.get("source", "message")), to_line(c.get("line"))
@@ -61,8 +63,15 @@ def run(state: RunState, llm: LLM | None = None) -> RunState:
         # skip duplicates of tool claims on the same line and kind
         if any(x.kind == kind and x.source == src and x.line == line for x in claims[:n_tool]):
             continue
-        add(kind, str(c.get("text", ""))[:200], src, line, str(c.get("quote", ""))[:300], by="llm")
+        quote = str(c.get("quote", ""))[:300]
+        # v4: an LLM claim must quote words that are really on its cited line; otherwise it is dropped,
+        # so invented details can never become evidence.
+        if not citation_holds(case, Citation(src, line, quote)):
+            dropped += 1
+            continue
+        add(kind, str(c.get("text", ""))[:200], src, line, quote, by="llm")
 
     state.claims = claims
-    state.log("extractor", f"{n_tool} claims from tools, {len(claims) - n_tool} from the LLM")
+    state.log("extractor", f"{n_tool} claims from tools, {len(claims) - n_tool} from the LLM"
+              + (f", {dropped} LLM claims dropped (quote not on cited line)" if dropped else ""))
     return state

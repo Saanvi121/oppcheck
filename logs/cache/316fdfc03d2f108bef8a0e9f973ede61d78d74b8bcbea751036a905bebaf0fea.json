@@ -1,0 +1,1 @@
+{"text": "{\"indicators\": [{\"type\": \"pressure\", \"source\": \"message\", \"line\": 8, \"quote\": \"within 5 days\", \"explanation\": \"The payment deadline of five days introduces artificial time pressure to complete the transaction.\"}]}", "model": "gemini-3.5-flash-lite"}

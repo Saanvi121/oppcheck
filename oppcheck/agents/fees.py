@@ -73,6 +73,10 @@ def _deterministic(state: RunState) -> list[Evidence]:
     for c in [c for c in state.claims if c.kind == "fee" and c.by == "tool"]:
         payee = next((k for k in PAYEE_RISK if f"[{k}]" in c.text), "unspecified")
         risk, status, ind, why = PAYEE_RISK[payee]
+        if payee == "unofficial_link" and not orgs:
+            # v4: with no registry organisation claimed, the site cannot be "unofficial", only unverifiable.
+            risk, status, ind, why = 15, "unverified", "fee_to_unverifiable_site", \
+                "payment page belongs to an organisation not in the registry, so it cannot be checked"
         ev.append(Evidence(claim_id=c.id, claim=c.text, source=f"{c.source} L{c.line}", status=status, risk=risk,
                            indicator=ind, explanation=why, agent="fees"))
         m = re.search(r"Rs ([\d,]+)", c.text)
