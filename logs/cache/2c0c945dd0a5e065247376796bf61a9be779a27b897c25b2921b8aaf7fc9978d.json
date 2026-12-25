@@ -1,0 +1,1 @@
+{"text": "{\n  \"indicators\": [\n    {\n      \"type\": \"legitimate_terms\",\n      \"source\": \"message\",\n      \"line\": 4,\n      \"quote\": \"Participation fee \u20b9300 hai, jo\",\n      \"explanation\": \"A small, transparent fee is charged for a clearly described physical astronomy camp event with specific dates.\"\n    }\n  ]\n}", "model": "gemini-3.5-flash-lite"}

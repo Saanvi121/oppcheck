@@ -142,3 +142,12 @@ Entry format:
 - Consequence check on dev (tools only): rule 5 alone dropped dev macro-F1 0.80 → 0.75, because a "GUARANTEED scholarship" fake (C020) had no concrete flag without the LLM. Added a deterministic `guaranteed_outcome` detector (with negation handling), which restores 0.80.
 - Double counting: a fee line borrowing the UPI ID from the next line, plus that next line, counted the same payment twice (+45 ×2). Each UPI ID is now counted once.
 - 51 tests pass.
+
+## 2026-12-25 · Red team, fairness and v4 runs (Phase 4, after the quota reset)
+- v3 on the red team (frozen code, worktree): agents macro-F1 0.76, single LLM 0.65, tools only 0.53; all 0% false alarms, 100% fakes caught.
+- v4 (final code, commit `f0ce8d3`): red team **0.91** (Verify Further 6/7, adversarial 13/15); dev 0.94; posters 6/6; test (post-hoc) 0.94 with 9/9 Verify Further.
+- Fairness (3 offers × formal / informal / Hinglish): v4 gives identical, correct verdicts on all nine. The keyword baseline was inconsistent across styles; the single LLM and agents v3 rated the unknown astronomy camp Avoid in every style.
+- Housekeeping: the earlier "tools v4" red-team run predated rule 5; kept as `_v4-pre-rule5` and rerun (0.81).
+- Disclosure: before v4, I had read the red-team writer's one-line case summaries (not results). Poster P06, which exposed the rule-5 gap, resembles red-team case FV2, so the red team is not fully independent for rule 5.
+- Trade-off seen: rule 5 moved one fake on test (C059, SMS typing job with a ₹450 fee) from Avoid to Verify Further. Still not waved through.
+- Total live LLM calls across the project: about 700, all on the free tier.

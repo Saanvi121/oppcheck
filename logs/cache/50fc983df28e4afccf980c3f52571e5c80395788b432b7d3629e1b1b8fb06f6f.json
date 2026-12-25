@@ -1,0 +1,1 @@
+{"text": "{\n  \"indicators\": [\n    {\n      \"type\": \"legitimate_terms\",\n      \"source\": \"message\",\n      \"line\": 4,\n      \"quote\": \"a free financial-literacy quiz\",\n      \"explanation\": \"The challenge is explicitly stated as free, which lowers the risk of financial exploitation.\"\n    }\n  ]\n}", "model": "gemini-3.5-flash-lite"}

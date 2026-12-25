@@ -8,7 +8,11 @@ Built for the National AI Olympiad (NAIO) 2026 Stage 2, Project 2: Fake Internsh
 
 ## Status
 
-Phase 3 (agents) built; live LLM evaluation in progress. See `docs/problem.md` for the problem and targets, `logs/experiment_log.md` for every run and change, and `docs/RUNNING.md` to run it with a free Gemini key.
+Complete. **Results:** every OppCheck version beat a keyword baseline and a single-LLM baseline and caught every fake. Official frozen test (v3): macro-F1 0.73 vs 0.66 single LLM and 0.32 keyword. Final v4 on 24 independently written red-team cases: 0.91, with identical verdicts across formal English, informal English and Hinglish. Details and caveats: `docs/results.md`.
+
+![Results](docs/figures/results_test.png)
+
+**Read next:** `docs/results.md` · `docs/architecture.md` · `docs/risk_rubric.md` · `docs/evidence_report_v3.md` · `docs/demo_script.md` · `logs/experiment_log.md`
 
 ## How it works
 

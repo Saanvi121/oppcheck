@@ -1,0 +1,29 @@
+{
+  "n": 24,
+  "accuracy": 0.75,
+  "macro_f1": 0.653,
+  "f1": {
+    "Proceed": 0.875,
+    "Verify Further": 0.25,
+    "Avoid": 0.833
+  },
+  "false_alarm_rate_genuine": 0.0,
+  "fakes_not_proceed": 1.0,
+  "confusion": {
+    "Proceed": {
+      "Proceed": 7,
+      "Verify Further": 0,
+      "Avoid": 0
+    },
+    "Verify Further": {
+      "Proceed": 2,
+      "Verify Further": 1,
+      "Avoid": 4
+    },
+    "Avoid": {
+      "Proceed": 0,
+      "Verify Further": 0,
+      "Avoid": 10
+    }
+  }
+}

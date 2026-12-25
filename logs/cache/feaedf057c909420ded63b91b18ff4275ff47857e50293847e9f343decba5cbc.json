@@ -1,0 +1,1 @@
+{"text": "{\n  \"indicators\": [\n    {\n      \"type\": \"legitimate_terms\",\n      \"source\": \"message\",\n      \"line\": 2,\n      \"quote\": \"the Horizon Money Smart Challange 2027 is open for class 9-12, its a free\",\n      \"explanation\": \"The message explicitly states that the quiz is free with no fees.\"\n    }\n  ]\n}", "model": "gemini-3.5-flash-lite"}

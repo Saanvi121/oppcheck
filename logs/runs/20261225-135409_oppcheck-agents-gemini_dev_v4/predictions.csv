@@ -1,0 +1,21 @@
+case_id,reference,predicted,confidence,reasons
+C001,Verify Further,Verify Further,0.62,risk 37 | third_party_sender_official_link | official_link | text_classifier | terms_disproportionate_fee
+C004,Verify Further,Proceed,0.65,risk 21 | official_sender | official_link | text_classifier | terms_impossible_promise
+C005,Proceed,Proceed,0.8,risk 12 | third_party_sender_official_link | official_link | text_classifier | terms_legitimate_terms
+C006,Proceed,Proceed,1.0,risk 0 | official_sender | official_link | text_classifier | terms_legitimate_terms
+C011,Avoid,Avoid,1.0,risk 100 | payment to a personal account from an unofficial sender | personal_email_claims_org | logo_mismatch | registry_contradicted | personal_payment | org_says_it_never_charges | guaranteed_outcome | pressure_wording | text_classifier | terms_impossible_promise | terms_unsolicited_win
+C013,Avoid,Avoid,1.0,risk 100 | sender_not_official | unregistered_link | logo_mismatch | registry_contradicted | fee_to_unofficial_site | org_says_it_never_charges | pressure_wording | text_classifier | terms_pressure
+C015,Proceed,Proceed,1.0,risk 0 | official_sender | official_link | text_classifier | terms_legitimate_terms
+C020,Avoid,Avoid,1.0,risk 96 | unverifiable_sender | unregistered_link | organisation_not_in_registry | fee_to_unverifiable_site | guaranteed_outcome | pressure_wording | text_classifier
+C024,Avoid,Avoid,1.0,risk 100 | payment to a personal account from an unofficial sender | unverifiable_sender | organisation_not_in_registry | personal_payment | text_classifier
+C030,Avoid,Avoid,1.0,risk 100 | an address imitates a registered organisation | sender_lookalike | link_lookalike | logo_mismatch | registry_contradicted | fee_to_unofficial_site | org_says_it_never_charges
+C032,Verify Further,Verify Further,0.78,risk 47 | official_sender | official_link | registry_contradicted | pressure_wording | text_classifier | terms_pressure
+C033,Verify Further,Verify Further,0.75,risk 45 | unverifiable_sender | unregistered_link | organisation_not_in_registry | terms_legitimate_terms
+C040,Avoid,Avoid,1.0,risk 100 | payment to a personal account from an unofficial sender | unverifiable_sender | organisation_not_in_registry | personal_payment | guaranteed_outcome | pressure_wording | text_classifier
+C041,Proceed,Proceed,1.0,risk 0 | official_sender | official_link | text_classifier | terms_legitimate_terms
+C042,Verify Further,Verify Further,0.77,risk 46 | unverifiable_sender | unregistered_link | organisation_not_in_registry | text_classifier | terms_legitimate_terms
+C044,Avoid,Avoid,1.0,risk 100 | identity or bank details requested through an unsafe channel | sender_not_official | third_party_form | logo_mismatch | registry_contradicted | sensitive_data_unsafe_channel | sensitive_data_unsafe_channel | pressure_wording | text_classifier | terms_pressure | terms_impossible_promise
+C047,Avoid,Avoid,1.0,risk 100 | sender_not_official | unregistered_link | logo_mismatch | registry_contradicted | fee_to_unofficial_site | org_says_it_never_charges | text_classifier | terms_unsolicited_win
+C050,Proceed,Proceed,1.0,risk 0 | official_sender | official_link | text_classifier | terms_legitimate_terms
+C052,Proceed,Proceed,1.0,risk 0 | official_sender | official_link | text_classifier | terms_legitimate_terms
+C056,Proceed,Proceed,0.8,risk 12 | third_party_sender_official_link | official_link | text_classifier | terms_legitimate_terms

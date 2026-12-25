@@ -1,0 +1,1 @@
+{"text": "{\"indicators\": [{\"type\": \"disproportionate_fee\", \"source\": \"message\", \"line\": \"L4\", \"quote\": \"please pay \u20b91,499 for your ID card and training kit\", \"explanation\": \"A fee is charged for items like an ID card and training kit that are normally provided free of cost by employers during onboarding.\"}]}", "model": "gemini-3.5-flash-lite"}

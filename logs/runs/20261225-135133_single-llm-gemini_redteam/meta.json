@@ -1,0 +1,6 @@
+{
+  "system": "single-llm-gemini",
+  "split": "redteam",
+  "commit": "f0ce8d3",
+  "timestamp": "20261225-135133"
+}

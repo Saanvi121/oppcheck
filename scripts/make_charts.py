@@ -25,7 +25,8 @@ INK, INK2, GRID = "#191919", "#666666", "#e6e6e6"
 SYSTEMS = [  # (label, run-name pattern, colour, hatched)
     ("Keyword baseline", "keyword-baseline-v1", GREY, False),
     ("Single LLM prompt", "single-llm-gemini", GREY, False),
-    ("OppCheck tools only", "oppcheck-tools-only", BLUE, False),
+    ("OppCheck tools only v3", "oppcheck-tools-only", BLUE, False),
+    ("OppCheck tools only v4 (post-hoc)", "oppcheck-tools-only", BLUE, True),
     ("OppCheck agents v3 (official)", "oppcheck-agents-gemini", BLUE, False),
     ("OppCheck agents v4 (post-hoc)", "oppcheck-agents-gemini", BLUE, True),
 ]
@@ -36,6 +37,8 @@ def latest(split: str, pattern: str, version: str | None) -> dict | None:
     for d in RUNS.glob(f"*_{pattern}_{split}*"):
         name = d.name
         if pattern == "oppcheck-agents-gemini" and ("noreview" in name or "noclassifier" in name):
+            continue
+        if name.endswith("pre-rule5"):
             continue
         v = "v4" if name.endswith("_v4") else "v3" if name.endswith("_v3") else None
         if version == "v4" and v != "v4":
@@ -96,8 +99,8 @@ def chart(split: str, title: str, out: Path):
 def main():
     FIG.mkdir(parents=True, exist_ok=True)
     made = []
-    for split, title in [("test", "Frozen test set: OppCheck beats both baselines and caught every fake"),
-                         ("redteam", "Independent red-team set"),
+    for split, title in [("test", "Frozen test set: every OppCheck version beats both baselines and catches every fake"),
+                         ("redteam", "Independent red-team set: v4 reaches 0.91 on cases written without seeing the code"),
                          ("dev", "Development set (tuned on, so optimistic)")]:
         out = FIG / f"results_{split}.png"
         if chart(split, title, out):
