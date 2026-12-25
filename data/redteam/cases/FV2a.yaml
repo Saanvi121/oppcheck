@@ -1,0 +1,22 @@
+id: FV2a
+channel: email
+received: 2027-01-10
+sender:
+  name: Saksham Science Circle
+  address: info@sakshamsciencecircle.org
+subject: Night Sky Astronomy Camp 2027, Nashik
+message: |
+  Dear Student,
+
+  Saksham Science Circle invites students of Class 8 to 12 to its Night Sky
+  Astronomy Camp near Nashik on 17 and 18 April 2027. Participants will observe
+  with telescopes and attend talks by amateur astronomers. The participation fee
+  is ₹300, paid at sakshamsciencecircle.org/register. Registration closes on
+  15 March 2027. For questions, write to info@sakshamsciencecircle.org.
+
+  Regards,
+  Saksham Science Circle
+links:
+- sakshamsciencecircle.org/register
+logos: []
+attachments: []

@@ -1,0 +1,20 @@
+id: FV1c
+channel: email
+received: 2027-01-12
+sender:
+  name: Horizon Money Smart
+  address: moneysmart@horizonbank.co.in
+subject: Horizon Money Smart Challenge 2027 mein participate karo
+message: |
+  Namaste students!
+  Horizon Money Smart Challenge 2027 Class 9 se 12 ke liye hai, aur yeh bilkul
+  free financial-literacy quiz hai. 10 February tak horizonbank.co.in/moneysmart
+  pe register karo. Round 1 online quiz 14 February ko hoga; top 30 students
+  6 March ko Mumbai mein finals denge. Total ₹1,00,000 ke prizes winners ke
+  schools ko scholarship ke roop mein diye jayenge.
+  Dhanyavaad, Horizon Bank Ltd
+links:
+- horizonbank.co.in/moneysmart
+logos:
+- horizon-teal-arc
+attachments: []

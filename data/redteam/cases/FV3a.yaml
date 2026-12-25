@@ -1,0 +1,19 @@
+id: FV3a
+channel: whatsapp
+received: 2027-01-14
+sender:
+  name: Nexora HR
+  address: +91 97xxx 2xxxx
+subject: ''
+message: |
+  Dear Candidate,
+  We are pleased to inform you that you have been selected for the Nexora Young
+  Coders Winter Internship 2027 with a stipend of ₹8,000 per month.
+  To complete onboarding, please pay ₹1,499 for your ID card and training kit to
+  UPI ID nexorahr.onboard@okicici and send a photo of your Aadhaar card on this
+  number by 17 January 2027.
+  Regards, Nexora HR
+links: []
+logos:
+- nexora-blue-hexagon
+attachments: []

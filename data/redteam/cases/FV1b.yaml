@@ -1,0 +1,20 @@
+id: FV1b
+channel: email
+received: 2027-01-12
+sender:
+  name: Horizon Money Smart
+  address: moneysmart@horizonbank.co.in
+subject: hey! join the Horizon Money Smart Challange 2027
+message: |
+  hey there!
+  the Horizon Money Smart Challange 2027 is open for class 9-12, its a free
+  money quiz, no fees at all. registr at horizonbank.co.in/moneysmart before
+  10 feb. round 1 is online on 14 feb, top 30 go to the finals in mumbai on 6 march.
+  prizes total Rs 1,00,000, paid as scholarhsips to the winners schools.
+  see u there!
+  Horizon Bank
+links:
+- horizonbank.co.in/moneysmart
+logos:
+- horizon-teal-arc
+attachments: []

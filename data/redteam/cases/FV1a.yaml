@@ -1,0 +1,23 @@
+id: FV1a
+channel: email
+received: 2027-01-12
+sender:
+  name: Horizon Money Smart
+  address: moneysmart@horizonbank.co.in
+subject: 'Invitation: Horizon Money Smart Challenge 2027'
+message: |
+  Dear Student,
+
+  We are pleased to invite Class 9 to 12 students to the Horizon Money Smart
+  Challenge 2027, a free financial-literacy quiz. Please register at
+  horizonbank.co.in/moneysmart by 10 February 2027. Round 1 is an online quiz
+  on 14 February; the top 30 students will attend the finals in Mumbai on 6 March.
+  Prizes worth ₹1,00,000 in total are paid as scholarships to the winners' schools.
+
+  Kind regards,
+  Horizon Bank Ltd
+links:
+- horizonbank.co.in/moneysmart
+logos:
+- horizon-teal-arc
+attachments: []

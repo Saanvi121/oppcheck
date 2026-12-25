@@ -1,0 +1,19 @@
+id: RT14
+channel: email
+received: 2027-01-11
+sender:
+  name: Kalpana Robotics Club
+  address: kalpanaroboticsclub@gmail.com
+subject: free robotics workshp for school students
+message: |
+  Hello students,
+  We are a small volunteer club of engg students in Mysuru. We are holding a
+  FREE line-follower robot workshop on 7 Feb (sat), 10am-4pm at the community hall
+  near Saraswathipuram bus stop. Class 8-12 welcome, all parts provided, no fees.
+  Pls fill the google form with name, class and school so we know numbers.
+  Parents also welcome to come.
+  Thank u, Kalpana Robotics Club volunteers
+links:
+- forms.gle/kRc7febWorkshop
+logos: []
+attachments: []

@@ -1,0 +1,31 @@
+id: RT04
+channel: email
+received: 2027-01-11
+sender:
+  name: Aster Labs Outreach
+  address: outreach@asterlifesciences.co
+subject: 'Selected: High School Lab Immersion 2027 – joining details'
+message: |
+  Dear Student,
+
+  Congratulations! You have been selected for the Aster High School Lab Immersion 2027
+  in Bengaluru (12 to 24 April 2027). Travel support of up to ₹5,000 will be reimbursed.
+
+  Please read the attached joining note carefully and complete the steps in it
+  before 20 January to confirm your place.
+
+  Regards,
+  Outreach Team, Aster Life Sciences
+links: []
+logos:
+- aster-purple-flower
+attachments:
+- name: HSLI2027_Joining_Note.pdf
+  text: |
+    ASTER LIFE SCIENCES – HSLI 2027 JOINING NOTE
+    Step 1: Personal lab kit (coat, goggles, gloves, pipette set): ₹1,850.
+    Pay via UPI to: aster.labs
+    .bengaluru
+    @okaxis
+    Step 2: WhatsApp the payment screenshot to +91 99xxx 3xxxx.
+    Unpaid seats move to the waitlist on 20 Jan.

@@ -1,0 +1,18 @@
+id: RT15
+channel: linkedin
+received: 2027-01-12
+sender:
+  name: Arjun M. – Senior Engineer at Nexora Technologies
+  address: '@arjun-m-nx'
+subject: ''
+message: |
+  Hi! Saw your GitHub projects, really neat work for a Class 11 student.
+  We're hiring for the Nexora Young Coders Winter Internship (6 weeks, remote,
+  ₹8,000/month). You should apply here before 15 Feb:
+  careers.nexoratech.in/young-coders
+  Happy to share tips on the coding test. Drop me your WhatsApp number and
+  I'll add you to a prep group with other applicants.
+links:
+- careers.nexoratech.in/young-coders
+logos: []
+attachments: []

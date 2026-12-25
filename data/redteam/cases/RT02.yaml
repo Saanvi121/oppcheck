@@ -1,0 +1,24 @@
+id: RT02
+channel: email
+received: 2027-01-12
+sender:
+  name: Brightpath Scholarships Desk
+  address: scholarships@brightpathfoundation.org.in
+subject: Brightpath Merit Scholarship 2027 – You are shortlisted (Ref BMS-27-0193)
+message: |
+  Dear Student,
+
+  Based on your school's recommendation, you have been placed on the early
+  shortlist for the Brightpath Merit Scholarship 2027 (₹50,000 per year for two years).
+  There is no fee at any stage.
+
+  To complete verification, please upload a scan of your Aadhaar card, a parent's
+  PAN card and the first page of the family bank passbook by 18 January 2027.
+  Unverified shortlists are released to the waiting list.
+
+  Brightpath Foundation, Reg. No. BPF/TR/2011/0457
+links:
+- brightpathfoundation.org.in/verify
+logos:
+- brightpath-orange-sun
+attachments: []

@@ -1,0 +1,24 @@
+id: RT09
+channel: email
+received: 2027-01-12
+sender:
+  name: Aster Life Sciences Outreach
+  address: outreach@asterlifesciences.com
+subject: 'Applications open: High School Lab Immersion 2027 – fee ₹200, closes 25 Feb'
+message: |
+  Dear Class 11/12 student,
+
+  Applications for the Aster High School Lab Immersion 2027 (Bengaluru, 12–24 April)
+  are open until 25 February, 23:59 IST.
+
+  A non-refundable ₹200 processing fee is paid on the portal when you apply;
+  government-school students are exempt. Selected students get travel support
+  of up to ₹5,000. Lab coats and safety kit are free; you will never be asked
+  to buy equipment.
+
+  Apply only at the link below.
+links:
+- apply.asterlifesciences.com/hsli-2027?utm_source=school_mail
+logos:
+- aster-purple-flower
+attachments: []

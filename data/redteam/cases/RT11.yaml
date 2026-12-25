@@ -1,0 +1,26 @@
+id: RT11
+channel: email
+received: 2027-01-14
+sender:
+  name: GreenLeaf HR
+  address: hr@greenleafmedia.co.in
+subject: 'Re: Re: writing sample - internship'
+message: |
+  Hi! so sorry for the late reply, been a crazy month here :)
+  Loved ur writing sample and the call last week went great. We'd like to
+  offer you the Student Content Writing Internship - 4 wks, remote, approx 8 hrs/week,
+  stipend Rs 3000. Offer letter attached.
+  Pls reply by friday to confirm so we can add u to the onboarding call.
+  No fees or anything, just ur time!
+  Cheers, Neha (HR)
+links:
+- greenleafmedia.co.in
+logos: []
+attachments:
+- name: GreenLeaf_Offer_Letter.pdf
+  text: |
+    GreenLeaf Media LLP, Kochi
+    Offer: Student Content Writing Internship (remote, 4 weeks, ~8 hours/week)
+    Stipend: ₹3,000 for the full internship.
+    There are no fees or deposits of any kind.
+    Please confirm by replying to hr@greenleafmedia.co.in.

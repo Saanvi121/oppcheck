@@ -1,0 +1,23 @@
+id: RT07
+channel: email
+received: 2027-01-15
+sender:
+  name: Horizon Money Smart
+  address: moneysmart@horizonbank.co.in
+subject: 'Early-bird winner: Horizon Money Smart Challenge 2027'
+message: |
+  Dear Registrant,
+
+  You are one of 25 early-bird winners of ₹15,000 in the Horizon Money Smart
+  Challenge 2027. To credit your prize, please reply with your (or a parent's)
+  account number, IFSC and the OTP you will receive shortly, and pay the
+  ₹1,180 TDS at the link below today.
+
+  Please send replies to moneysmart.prizes.desk@gmail.com as this inbox is not monitored.
+
+  Horizon Bank Ltd, Mumbai
+links:
+- horizonbank-moneysmart.co.in/tds
+logos:
+- horizon-teal-arc
+attachments: []

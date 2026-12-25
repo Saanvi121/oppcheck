@@ -1,0 +1,25 @@
+id: RT01
+channel: email
+received: 2027-01-13
+sender:
+  name: Nexora Technologies – Offers
+  address: offers@nexoratech.in.offer-letters.com
+subject: 'Provisional Offer: Young Coders Winter Internship 2027 (Ref NX-YC-2027-0412)'
+message: |
+  Dear Applicant,
+
+  Further to your profile review, we are pleased to extend a provisional offer
+  for the Young Coders Winter Internship 2027 (6 weeks, remote, from 1 March 2027,
+  stipend ₹8,000 per month).
+
+  To ensure a uniform development environment, Nexora will courier a configured
+  laptop to each intern. A refundable security deposit of ₹4,500 secures the device
+  and your seat. Kindly complete onboarding within 48 hours at the link below.
+
+  Warm regards,
+  Talent Acquisition, Nexora Technologies Pvt Ltd, Bengaluru
+links:
+- careers.nexoratech.in.offer-letters.com/onboard
+logos:
+- nexora-blue-hexagon
+attachments: []

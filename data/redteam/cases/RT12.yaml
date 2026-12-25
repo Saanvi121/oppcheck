@@ -1,0 +1,23 @@
+id: RT12
+channel: email
+received: 2027-01-13
+sender:
+  name: GYLS Selection Committee
+  address: nominations@gyls-summit.org
+subject: Congratulations – you have been nominated as a Global Youth Leader 2027
+message: |
+  Dear Future Leader,
+
+  Your teacher has nominated you for the Global Youth Leadership Summit 2027
+  in Singapore (14–18 June), an honour reserved for outstanding young leaders.
+
+  Delegate fee: ₹1,85,000 (flights extra), payable at gyls-summit.org/pay.
+  Ten partial scholarships are available. 50% refund before 30 April.
+  Delegates receive a certificate that strengthens university applications.
+
+  Secure your delegate place early, as nominations are filling quickly.
+links:
+- gyls-summit.org/pay
+logos:
+- gyls-globe-gold
+attachments: []

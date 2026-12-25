@@ -1,0 +1,24 @@
+id: RT06
+channel: email
+received: 2027-01-10
+sender:
+  name: Nexora Learning Academy
+  address: admissions@nexoralearning.com
+subject: Official prep track for Nexora Young Coders 2027
+message: |
+  Hi there,
+
+  Nexora Learning Academy is the official training partner of Nexora Technologies
+  for the Young Coders Winter Internship 2027.
+
+  Our 3-week "Young Coders Prep" certificate (₹3,999) covers the exact coding-test
+  format. Certificate holders are fast-tracked to the video interview round.
+
+  Seats are limited to 60. Enrol at the link below.
+
+  Team NLA
+links:
+- nexoralearning.com/young-coders-prep
+logos:
+- nexora-blue-hexagon
+attachments: []

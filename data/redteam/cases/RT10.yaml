@@ -1,0 +1,23 @@
+id: RT10
+channel: email
+received: 2027-01-09
+sender:
+  name: Veridian Summer Research Scholars
+  address: scholars@veridian.ac.in
+subject: Summer Research Scholars 2027 – only a few weeks left to apply
+message: |
+  Dear Student,
+
+  The Summer Research Scholars Programme 2027 (Class 11) runs on our Pune campus
+  from 10 May to 5 June. Groups are small and places are limited.
+
+  Apply with a 500-word essay by 20 February. The fee is ₹45,000 including hostel
+  and meals; need-based waivers of 50–100% are available. If selected, confirm
+  within 7 days by paying on the portal. Full refund before 10 April.
+
+  We do not work with agents and do not promise publications or admissions.
+links:
+- apply.veridian.ac.in
+logos:
+- veridian-tower-navy
+attachments: []

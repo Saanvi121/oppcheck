@@ -1,0 +1,23 @@
+id: RT13
+channel: email
+received: 2027-01-14
+sender:
+  name: Editorial Office, PJYS
+  address: editor@pinnaclejys.org
+subject: 'Acceptance: your manuscript PJYS-2027-0088'
+message: |
+  Dear Author,
+
+  We are delighted to inform you that, following review, your paper
+  "Low-cost water turbidity sensing with LEDs" has been accepted for
+  publication in the Pinnacle Journal of Young Scholars, an internationally
+  recognised journal for school researchers.
+
+  Please pay the article processing charge of ₹6,500 at pinnaclejys.org/apc within
+  5 days. You have also been nominated for the Pinnacle Young Researcher Award
+  (nomination fee ₹2,500).
+links:
+- pinnaclejys.org/apc
+logos:
+- pinnacle-peak-grey
+attachments: []

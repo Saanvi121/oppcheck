@@ -1,0 +1,23 @@
+id: RT03
+channel: email
+received: 2027-01-14
+sender:
+  name: Meridian Science Olympiad
+  address: registrations@rneridianolympiad.org
+subject: 'MSO 2027: individual registration closes 7 February'
+message: |
+  Dear Parent,
+
+  Thank you for your interest in the Meridian Science Olympiad 2027 (Class 6 to 12).
+  As announced on 10 January, individual registration has been extended to
+  7 February 2027. The exam is on 21 February 2027 at your child's school or a listed centre.
+
+  The registration fee is ₹150 (waived for government-school students).
+  Please complete payment on our secure portal to receive your admit card.
+
+  Meridian Science Trust, Reg. No. MST/2004/118, Pune
+links:
+- pay.rneridianolympiad.org/mso2027
+logos:
+- meridian-atom-green
+attachments: []
