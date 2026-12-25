@@ -1,0 +1,118 @@
+"""Helpers behind the demo app, kept out of the UI file so they can be tested."""
+
+from __future__ import annotations
+
+import csv
+import json
+from datetime import date, datetime
+from pathlib import Path
+
+import yaml
+
+from .config import ROOT, load_config
+from .llm import LLM, LLMResponse, OfflineCacheMiss
+from .schema import Attachment, Case, Sender, load_case
+
+REVIEWS = ROOT / "logs" / "reviews.jsonl"
+
+ESCALATION_CHECKLIST = [
+    "I have opened the organisation's official website myself (typed the address, did not click the link).",
+    "The sender's email address or handle matches the one listed on the official website.",
+    "Any fee, deadline and amount in the message matches the official website.",
+    "No one is asking for OTPs, passwords, bank details or ID documents by reply, chat or form.",
+    "A parent, teacher or counsellor has looked at the evidence table with me.",
+    "If anything is still unclear, I will contact the organisation through its official website, not the message.",
+]
+
+
+class DemoLLM(LLM):
+    """LLM client for the demo. In cached mode it never calls the API: a missing answer degrades to
+    'no AI input' for that step (the deterministic tools still give a full verdict)."""
+
+    def __init__(self, config: dict, live: bool):
+        cfg = {**config, "llm": {**config["llm"], "offline": not live}}
+        super().__init__(cfg)
+        self.misses = 0
+
+    def complete(self, prompt, **kw):
+        try:
+            return super().complete(prompt, **kw)
+        except OfflineCacheMiss:
+            self.misses += 1
+            return LLMResponse("{}", self.backend.name, "cache-miss", True, 0.0)
+
+
+def make_llm(live: bool) -> DemoLLM | None:
+    cfg = load_config()
+    try:
+        return DemoLLM(cfg, live)
+    except Exception:  # e.g. no API key and SDK unavailable: run tools only
+        return None
+
+
+def brief_inbox() -> list[tuple[str, str, Case]]:
+    sc = yaml.safe_load((ROOT / "data" / "scenarios" / "brief_five.yaml").read_text(encoding="utf-8"))
+    return [(item["case"], item["pattern"], load_case(item["case"])) for item in sc["inbox"]]
+
+
+def dataset_ids() -> list[str]:
+    return sorted(p.stem for p in (ROOT / "data" / "cases").glob("C*.yaml"))
+
+
+def redteam_ids() -> list[str]:
+    return sorted(p.stem for p in (ROOT / "data" / "redteam" / "cases").glob("*.yaml"))
+
+
+def load_redteam(case_id: str) -> Case:
+    return load_case(case_id, ROOT / "data" / "redteam" / "cases")
+
+
+def custom_case(channel: str, sender_name: str, sender_address: str, subject: str, message: str,
+                links: str, logos: list[str]) -> Case:
+    return Case(id="CUSTOM", channel=channel, received=date(2027, 1, 15),
+                sender=Sender(name=sender_name or "Unknown", address=sender_address or "unknown"),
+                subject=subject, message=message,
+                links=[l.strip() for l in links.split(",") if l.strip()], logos=logos)
+
+
+def with_attachment(case: Case, name: str, text: str) -> Case:
+    c = case.model_copy(deep=True)
+    c.attachments.append(Attachment(name=name, text=text))
+    return c
+
+
+def evidence_rows(state) -> list[dict]:
+    rows = []
+    for e in sorted(state.evidence, key=lambda e: -abs(e.risk)):
+        rows.append({
+            "Points": e.risk, "Status": e.status, "Risk indicator": e.indicator, "Why": e.explanation,
+            "Source": e.source, "Registry": e.registry_ref, "Agent": e.agent,
+            "Citation": {True: "checked", False: "failed", None: "tool"}[e.citation_ok], "Claim": e.claim,
+        })
+    return rows
+
+
+def save_review(case_id: str, verdict_label: str, decision: str, checklist_done: int, note: str) -> None:
+    """Record a human reviewer's decision. Stores no personal data: case id, labels and a free-text note."""
+    REVIEWS.parent.mkdir(parents=True, exist_ok=True)
+    with open(REVIEWS, "a", encoding="utf-8") as f:
+        f.write(json.dumps({"time": datetime.now().isoformat(timespec="seconds"), "case": case_id,
+                            "system_verdict": verdict_label, "human_decision": decision,
+                            "checklist_items_done": checklist_done, "note": note[:500]}) + "\n")
+
+
+def run_summaries() -> list[dict]:
+    out = []
+    for d in sorted((ROOT / "logs" / "runs").glob("*/metrics.json")):
+        m = json.loads(d.read_text())
+        meta = json.loads((d.parent / "meta.json").read_text()) if (d.parent / "meta.json").exists() else {}
+        name = d.parent.name
+        version = "v3" if name.endswith("_v3") else "v4" if name.endswith("_v4") else ""
+        out.append({
+            "Run": name, "System": meta.get("system", ""), "Split": meta.get("split", ""), "Version": version,
+            "Commit": meta.get("commit", ""), "Cases": m["n"], "Accuracy": m["accuracy"], "Macro-F1": m["macro_f1"],
+            "False alarms": m["false_alarm_rate_genuine"], "Fakes not waved through": m["fakes_not_proceed"],
+            "Verify Further correct": f"{m['confusion']['Verify Further']['Verify Further']}/"
+                                      f"{sum(m['confusion']['Verify Further'].values())}",
+        })
+    return out

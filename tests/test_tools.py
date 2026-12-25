@@ -142,3 +142,9 @@ def test_portal_upload_is_safe_channel():
 
 def test_warning_is_not_a_request():
     assert find_data_requests("We will never ask for your OTP or password.") == []
+
+
+def test_school_mention_is_not_school_payment():
+    p = find_payments("A fee of Rs 200 is payable on the portal. The fee is waived for government schools.")
+    assert p and p[0].payee_type != "school"
+    assert find_payments("Pay the Rs 150 fee at the school office.")[0].payee_type == "school"

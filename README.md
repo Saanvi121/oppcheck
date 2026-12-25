@@ -19,6 +19,14 @@ Four agents with deterministic tools, coordinated as a state machine:
 3. **Fee & Terms Analyst**: judges fees, payees and terms; adds a text classifier's score.
 4. **Evidence Reviewer**: rejects uncited claims, finds conflicts, scores risk, and either sends work back (max 2 times), issues a verdict, or escalates to a human.
 
+## Run the demo
+
+```bash
+streamlit run app/streamlit_app.py
+```
+
+Live AI calls are off by default: the app replays saved Gemini answers from `logs/cache/`, so it works with no internet or key. The demo script is in `docs/demo_script.md`, and prepared evidence for live re-planning is in `data/demo/`.
+
 ## Setup
 
 ```bash

@@ -120,3 +120,11 @@ Entry format:
 - 24 cases written blind by a separate AI instance that saw only the registry and labelling guide (no code, prompts or project discussion): 15 adversarial (prefix-domain trick `nexoratech.in.offer-letters.com`, "rn" for "m", UPI ID split across lines in an attachment, Hinglish prompt injection, forged exact sender asking for OTP, genuine offers with typos and urgency) and 3 offers × 3 language styles (formal, informal, Hinglish) for fairness.
 - Tools only, red team: macro-F1 0.53, false alarms 0%, fakes not waved through 100% (v3 and v4 identical).
 - Blocked: the Gemini free tier allows 500 requests/day for gemini-3.5-flash-lite; today's runs used them all. Agent and single-LLM red-team runs, and v4 runs, resume after the daily reset. To keep the red team a clean held-out set for v4, I have not looked at per-case red-team results.
+
+## 2026-12-25 · Demo app (Phase 5)
+- Streamlit app: Ananya's five-advert inbox, dataset and red-team cases, paste-your-own; agent trace; verdict card; evidence table; "Add new evidence" with a before/after diff; strictness slider; human-review tab with escalation checklist (decisions saved to `logs/reviews.jsonl`, no personal data); results tab built from `logs/runs`.
+- Cached mode by default (no internet or key needed); any missing cached answer degrades to tools-only for that step and is shown on screen.
+- Privacy: Streamlit usage statistics switched off in `.streamlit/config.toml`.
+- Bugs found by looking at the app (fixed in v4, logged as post-test since they were seen on test case C003): (1) "the fee is waived for students of government schools" was read as "paid through the school"; school payment now needs a phrase such as "through your school". (2) "payable on the portal" counted as an unclear channel even when the message links to the official portal; now treated as the official channel. (3) The fallback explanation repeated "matches official domain" twice; now plain-language and de-duplicated.
+- Added: "I already paid" handling, where next steps switch to damage limitation (tell a parent, contact the bank or UPI app, keep evidence).
+- 47 tests pass, including Streamlit AppTest smoke tests.

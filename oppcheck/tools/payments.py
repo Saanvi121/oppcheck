@@ -50,6 +50,10 @@ def payable_amounts(line: str) -> list[float]:
     return out
 
 
+# Paid through the school, not merely a line that mentions schools ("waived for government schools").
+SCHOOL_PAY_RE = re.compile(r"(through (?:your |the |our )?school|school office|at (?:the |your )?school|"
+                           r"collected by (?:the |your )?school|pay (?:it )?(?:to|at) (?:the |your )?school)", re.I)
+
 LINK_RE = re.compile(r"\b[\w\-.]+\.(?:in|com|org|io|co|online|net)(?:/[\w\-/]*)?", re.I)
 
 
@@ -76,7 +80,7 @@ def find_payments(text: str) -> list[Payment]:
             out.append(Payment(amount, "qr_code", "pay by QR code", i))
         elif BANK_RE.search(line) or BANK_RE.search(nxt) or "bank transfer" in line.lower():
             out.append(Payment(amount, "bank_transfer", "pay by bank transfer to an account", i))
-        elif "school" in line.lower():
+        elif SCHOOL_PAY_RE.search(line):
             out.append(Payment(amount, "school", "paid through the school", i))
         else:
             link = LINK_RE.search(line) or LINK_RE.search(nxt)

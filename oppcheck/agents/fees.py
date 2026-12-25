@@ -35,6 +35,14 @@ LLM_CAP_UP, LLM_CAP_DOWN = 40, -15
 PRESSURE_RE = re.compile(r"(within \d+ (?:hours?|hrs?)|\b\d+ hrs?\b|only today|today only|ends tonight|tonight|"
                          r"last \d+ seats?|seats? (?:left|closing)|only \d+ (?:seats?|positions?|slots?|tablets?) left|"
                          r"aaj last date|last date|hurry|act now|do not ignore|limited (?:slots|seats|vacancies))", re.I)
+PORTAL_WORDS = re.compile(r"\b(portal|website|online|on the site)\b", re.I)
+
+
+def _has_official_link(state: RunState) -> bool:
+    from ..tools.domains import check_domain
+    return any(check_domain(l).status == "official" for l in state.case.links)
+
+
 DISCOUNT_RE = re.compile(r"\b(\d{1,2})% off\b|discount", re.I)
 
 
@@ -73,6 +81,11 @@ def _deterministic(state: RunState) -> list[Evidence]:
     for c in [c for c in state.claims if c.kind == "fee" and c.by == "tool"]:
         payee = next((k for k in PAYEE_RISK if f"[{k}]" in c.text), "unspecified")
         risk, status, ind, why = PAYEE_RISK[payee]
+        if payee == "unspecified" and PORTAL_WORDS.search(c.quote) and _has_official_link(state):
+            # "payable on the portal" with the organisation's official portal linked in the message
+            payee = "official_channel"
+            risk, status, ind, why = PAYEE_RISK[payee]
+            why = "fee paid on the portal the message links to, which is the organisation's official site"
         if payee == "unofficial_link" and not orgs:
             # v4: with no registry organisation claimed, the site cannot be "unofficial", only unverifiable.
             risk, status, ind, why = 15, "unverified", "fee_to_unverifiable_site", \

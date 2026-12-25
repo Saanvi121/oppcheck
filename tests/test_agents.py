@@ -105,3 +105,17 @@ def test_add_evidence_replans():
 def test_line_numbers_parsed_leniently():
     from oppcheck.agents.common import to_line
     assert [to_line(x) for x in (3, "3", "L3", "line 12", None, "x")] == [3, 3, 3, 12, 0, 0]
+
+
+def test_fee_on_linked_official_portal_is_official_channel():
+    r = investigate(mk("Apply at apply.asterlifesciences.com.\nA processing fee of Rs 200 is payable on the portal.",
+                       sender="outreach@asterlifesciences.com", links=["apply.asterlifesciences.com"]), CFG)
+    assert any(e.indicator == "fee_via_official_channel" for e in r.evidence)
+    assert not any(e.indicator == "fee_channel_unclear" for e in r.evidence)
+
+
+def test_already_paid_switches_next_steps():
+    r = investigate(mk("Pay Rs 999 to UPI ID kit@okaxis.", sender="x@gmail.com",
+                       attachments=[__import__("oppcheck.schema", fromlist=["Attachment"]).Attachment(
+                           name="note.txt", text="I already paid yesterday.")]), CFG)
+    assert r.verdict.label == "Avoid" and "parent" in r.verdict.next_steps[0]

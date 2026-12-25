@@ -19,6 +19,28 @@ PERSONAL_PAY = {"personal_payment"}
 IMITATION = {"sender_lookalike", "sender_homoglyph", "sender_subdomain_trick",
              "link_lookalike", "link_homoglyph", "link_subdomain_trick"}
 
+# Plain-language wording for the fallback explanation (used when the LLM explanation is unavailable).
+PLAIN = {
+    "official_sender": "the sender's address belongs to the organisation, as listed in the registry",
+    "official_link": "the link goes to the organisation's official website",
+    "personal_payment": "you are asked to pay a personal account, not the organisation",
+    "org_says_it_never_charges": "the organisation says it never charges applicants, but this message asks for money",
+    "logo_mismatch": "it shows an organisation's logo but does not come from that organisation",
+    "sensitive_data_unsafe_channel": "it asks for ID or bank details by reply, chat or form",
+    "personal_email_claims_org": "it claims to be an organisation but uses a personal email address",
+    "organisation_not_in_registry": "the organisation is not in the registry, so its claims cannot be checked",
+    "sources_disagree": "the supplied documents give different dates",
+    "manipulation_attempt": "it contains text that tries to trick AI checkers",
+    "fee_differs_from_registry": "the fee is different from the one the organisation lists",
+}
+
+ALREADY_PAID_RE = __import__("re").compile(r"\b(already paid|i paid|have paid|payment (?:done|made))\b", __import__("re").I)
+ALREADY_PAID_STEPS = [
+    "Tell a parent or guardian today and stop all contact with the sender.",
+    "Ask your parent to contact your bank or UPI app's help section about the payment straight away.",
+    "Keep the messages and payment screenshot; an adult can report the fraud through official cybercrime channels.",
+]
+
 NEXT_STEPS = {
     "Proceed": ["Apply only through the official link shown in the evidence table.",
                 "Keep a copy of the message and any receipt.",
@@ -130,6 +152,9 @@ def decide(state: RunState, config: dict, llm: LLM | None = None) -> Verdict:
         review_reasons.append("the message tries to manipulate AI checkers")
 
     reasons, steps = _explain(state, label, score, conf, counted, llm)
+    if ALREADY_PAID_RE.search(" ".join(state.case.documents().values())) and label != "Proceed":
+        # Damage limitation comes first when the student says they have already paid.
+        steps = ALREADY_PAID_STEPS + [s for s in steps if s not in ALREADY_PAID_STEPS][:1]
     return Verdict(label=label, risk_score=score, confidence=conf, reasons=reasons, next_steps=steps,
                    human_review=bool(review_reasons), human_review_reasons=review_reasons, hard_rules=hard)
 
@@ -142,7 +167,16 @@ def _explain(state, label, score, conf, counted, llm):
                                       evidence=table), tier="fast", tag="reviewer")
     reasons = [str(r) for r in out.get("reasons", [])][:4] if isinstance(out, dict) else []
     steps = [str(r) for r in out.get("next_steps", [])][:3] if isinstance(out, dict) else []
-    if not reasons:  # deterministic fallback: the strongest indicators, in plain words
-        reasons = [e.explanation[0].upper() + e.explanation[1:] for e in top if e.risk != 0][:3] \
-                  or ["No risk indicators were found and the sender matches the registry."]
+    if not reasons:  # deterministic fallback: the strongest indicators, in plain words, no repeats
+        reasons = []
+        for e in top:
+            if e.risk == 0:
+                continue
+            text = PLAIN.get(e.indicator, e.explanation)
+            text = text[0].upper() + text[1:]
+            if text not in reasons:
+                reasons.append(text)
+            if len(reasons) == 3:
+                break
+        reasons = reasons or ["No risk indicators were found and the sender matches the registry."]
     return reasons, steps or NEXT_STEPS[label]
