@@ -40,8 +40,8 @@ def load_split(split: str) -> list[tuple[Case, str]]:
                                       m["sender"], m["logos"], case_id=m["id"])
             out.append((case, m["label"]))
         return out
-    if split == "redteam":  # independently written adversarial + fairness cases
-        rt = ROOT / "data" / "redteam"
+    if split in ("redteam", "realworld"):  # red team, or reconstructions of real PIB-debunked fakes
+        rt = ROOT / "data" / ("redteam" if split == "redteam" else "real_world")
         rows = list(csv.DictReader(open(rt / "labels.csv", encoding="utf-8")))
         return [(load_case(r["case_id"], rt / "cases"), r["label"]) for r in rows]
     rows = list(csv.DictReader(open(ROOT / "data" / "labels.csv", encoding="utf-8")))
@@ -121,7 +121,7 @@ def get_system(name: str) -> tuple[str, Callable[[Case], dict]]:
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--system", default="baseline")
-    ap.add_argument("--split", default="dev", choices=["dev", "test", "all", "redteam", "posters"])
+    ap.add_argument("--split", default="dev", choices=["dev", "test", "all", "redteam", "posters", "realworld"])
     ap.add_argument("--i-mean-it", action="store_true", help="required to run on the frozen test split")
     args = ap.parse_args()
     if args.split in {"test", "all"} and not args.i_mean_it:

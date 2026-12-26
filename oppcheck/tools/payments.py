@@ -9,14 +9,15 @@ from .domains import check_domain
 
 # UPI handles: name@bank-suffix. Excludes ordinary email domains (which contain a dot).
 UPI_RE = re.compile(r"\b[\w.\-]{2,}@(?:ok[a-z]+|ybl|ibl|axl|paytm|upi|apl|icici|hdfc|sbi|okhdfc|okicici|okaxis|oksbi)\b", re.I)
-AMOUNT_RE = re.compile(r"(?:₹|rs\.?|inr)\s*([\d,]+(?:\.\d+)?)|([\d,]+)\s*(?:rs|rupees)\b", re.I)
+AMOUNT_RE = re.compile(r"(?:₹|rs\.?|inr|रु\.?)\s*([\d,]+(?:\.\d+)?)|([\d,]+)\s*(?:rs|rupees|रुपये|रुपए)", re.I)
 FEE_WORDS = re.compile(
     r"\b(fee|fees|charge|charges|deposit|pay|paid|payment|payable|registration|processing|tax|gst|"
-    r"licen[cs]e|kit|apc|booking|purchase|ui?pi)\b", re.I)
+    r"licen[cs]e|kit|apc|booking|purchase|ui?pi)\b|शुल्क|फीस|भुगतान|जमा करें|पेमेंट", re.I)
 QR_RE = re.compile(r"\bqr\b", re.I)
 BANK_RE = re.compile(r"\b(a/c|account (?:no|number|name)|ifsc)\b", re.I)
 NO_FEE_RE = re.compile(r"\b(no (?:application |registration |processing )?fees?|no fees? (?:at all|of any kind)|"
-                       r"free of charge|koi (?:application )?fee nahi|there is no fee|never charges?)\b", re.I)
+                       r"free of charge|koi (?:application )?fee nahi|there is no fee|never charges?)\b|"
+                       r"कोई शुल्क नहीं|शुल्क नहीं (?:लेता|है)|निःशुल्क", re.I)
 
 
 @dataclass
@@ -32,7 +33,7 @@ def parse_amount(s: str) -> float:
 
 
 INCOME_WORDS = re.compile(r"\b(stipend|prize|prizes|grant|scholarship|worth|earn|award|salary|"
-                          r"reimburs\w*|support|milega|was)\b", re.I)
+                          r"reimburs\w*|support|milega|was)\b|छात्रवृत्ति|मिलेंगे|मिलेगा|इनाम", re.I)
 
 
 def payable_amounts(line: str) -> list[float]:

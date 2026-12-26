@@ -12,6 +12,7 @@ import re
 from ..llm import LLM
 from ..tools.citations import Citation, citation_holds
 from ..tools.domains import check_domain
+from ..tools.government import channels as gov_channels, government_claim
 from ..tools.logos import check_logos
 from ..tools.registry import Org, load_registry, org_by_slug
 from ..tools.sender import check_sender
@@ -147,6 +148,20 @@ def _deterministic(state: RunState) -> list[Evidence]:
             ev.append(Evidence(claim_id=lcid, claim=f"logo {lc.logo_id}", source="meta", status="contradicted",
                                risk=35, indicator="logo_mismatch", explanation=lc.detail, agent="verifier",
                                registry_ref=lc.org.page if lc.org else ""))
+
+    # Government claim collected through a non-government channel (pattern from real PIB debunks)
+    text_all = " ".join([case.sender.name, case.subject] + list(case.documents().values()))
+    claim = government_claim(text_all)
+    if claim:
+        gov_doms, other_doms = gov_channels(case.links, case.sender.address)
+        asks = any(c.kind in {"fee", "data_request"} for c in state.claims) or \
+            any("forms.gle" in l or "docs.google.com/forms" in l for l in case.links)
+        if not gov_doms and (other_doms or asks):
+            ev.append(Evidence(claim_id=cid, claim=f'claims government backing ("{claim}")', source="meta",
+                               status="contradicted", risk=35, indicator="government_claim_unofficial_channel",
+                               agent="verifier",
+                               explanation="claims to be a government scheme but uses no .gov.in or .nic.in address; "
+                                           "real schemes are run from official government websites"))
 
     # Organisation not in the registry at all
     if not claimed:

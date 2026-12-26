@@ -19,7 +19,8 @@ CONCRETE = {"personal_payment", "sensitive_data_unsafe_channel", "org_says_it_ne
             "manipulation_attempt", "personal_email_claims_org", "fee_to_unofficial_site",
             "sender_lookalike", "sender_homoglyph", "sender_subdomain_trick",
             "link_lookalike", "link_homoglyph", "link_subdomain_trick",
-            "terms_impossible_promise", "terms_unsolicited_win", "guaranteed_outcome"}
+            "terms_impossible_promise", "terms_unsolicited_win", "guaranteed_outcome",
+            "government_claim_unofficial_channel"}
 PERSONAL_PAY = {"personal_payment"}
 IMITATION = {"sender_lookalike", "sender_homoglyph", "sender_subdomain_trick",
              "link_lookalike", "link_homoglyph", "link_subdomain_trick"}
@@ -37,6 +38,7 @@ PLAIN = {
     "sources_disagree": "the supplied documents give different dates",
     "manipulation_attempt": "it contains text that tries to trick AI checkers",
     "fee_differs_from_registry": "the fee is different from the one the organisation lists",
+    "government_claim_unofficial_channel": "it claims to be a government scheme but does not use an official .gov.in or .nic.in website",
     "guaranteed_outcome": "it promises a guaranteed result or selection, which genuine programmes do not",
     "image_text_unclear": "the image was hard to read, so a person should check the details",
 }

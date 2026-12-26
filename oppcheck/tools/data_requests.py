@@ -10,16 +10,18 @@ import re
 from dataclasses import dataclass
 
 SENSITIVE = {
-    "otp": re.compile(r"\botps?\b", re.I),
-    "password": re.compile(r"\bpasswords?\b", re.I),
-    "aadhaar": re.compile(r"\baadha+r\b", re.I),
+    "otp": re.compile(r"\botps?\b|ओटीपी", re.I),
+    "password": re.compile(r"\bpasswords?\b|पासवर्ड", re.I),
+    "aadhaar": re.compile(r"\baadha+r\b|आधार", re.I),
     "pan": re.compile(r"\bpan card\b|\bpan\b(?=.*\bcard\b)", re.I),
-    "bank_details": re.compile(r"\b(bank (?:account|details|passbook)|account number|passbook|card (?:number|details))\b", re.I),
+    "bank_details": re.compile(r"\b(bank (?:account|details|passbook)|account number|passbook|card (?:number|details))\b|"
+                               r"बैंक खाता|बैंक विवरण|खाता संख्या|पासबुक", re.I),
 }
 # "via the portal" style requests are the safe pattern.
 PORTAL_RE = re.compile(r"\b(log ?in at|portal|upload[^.]*\bon\b[^.]*\.(?:in|org|com))\b", re.I)
-UNSAFE_CHANNEL_RE = re.compile(r"\b(reply|send|share|whatsapp|photos?|screenshot|form|forms\.gle|email (?:us|it))\b", re.I)
-NEGATION_RE = re.compile(r"\b(never|do not|don't|not)\b[^.]{0,60}$", re.I)
+UNSAFE_CHANNEL_RE = re.compile(r"\b(reply|send|share|whatsapp|photos?|screenshot|form|forms\.gle|email (?:us|it))\b|"
+                               r"भेजें|भेजिए|व्हाट्सएप|फॉर्म|फोटो", re.I)
+NEGATION_RE = re.compile(r"(\b(never|do not|don't|not)\b|कभी नहीं|न करें)[^.]{0,60}$", re.I)
 
 
 @dataclass
@@ -41,7 +43,7 @@ def find_data_requests(text: str) -> list[DataRequest]:
             if not m:
                 continue
             # "Horizon Bank will never ask for OTPs" is a warning, not a request.
-            if NEGATION_RE.search(line[: m.start()]) or re.search(r"\bnever\b", line, re.I):
+            if NEGATION_RE.search(line[: m.start()]) or re.search(r"\bnever\b|कभी (?:भी )?(?:नहीं|किसी)|(?:^|\s)न (?:भेजें|दें|करें|बताएं)|साझा न", line, re.I):
                 continue
             if PORTAL_RE.search(line):
                 channel = "portal"

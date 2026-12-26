@@ -34,7 +34,8 @@ LLM_RISK = {"impossible_promise": 25, "unsolicited_win": 20, "pressure": 10, "di
 LLM_CAP_UP, LLM_CAP_DOWN = 40, -15
 PRESSURE_RE = re.compile(r"(within \d+ (?:hours?|hrs?)|\b\d+ hrs?\b|only today|today only|ends tonight|tonight|"
                          r"last \d+ seats?|seats? (?:left|closing)|only \d+ (?:seats?|positions?|slots?|tablets?) left|"
-                         r"aaj last date|last date|hurry|act now|do not ignore|limited (?:slots|seats|vacancies))", re.I)
+                         r"aaj last date|last date|hurry|act now|do not ignore|limited (?:slots|seats|vacancies)|"
+                         r"अंतिम तिथि|आज ही|जल्दी करें|सीमित सीटें)", re.I)
 PORTAL_WORDS = re.compile(r"\b(portal|website|online|on the site)\b", re.I)
 
 
@@ -43,7 +44,7 @@ def _has_official_link(state: RunState) -> bool:
     return any(check_domain(l).status == "official" for l in state.case.links)
 
 
-GUARANTEE_RE = re.compile(r"(\bguarantee[ds]?\b|100% (?:job|placement|selection)|no interview|"
+GUARANTEE_RE = re.compile(r"(\bguarantee[ds]?\b|गारंटी|100% (?:job|placement|selection)|no interview|"
                           r"direct(?:ly)? selected|direct selection|selected without)", re.I)
 NEGATED_RE = re.compile(r"\b(no|not|never|does not|doesn't|without any)\b[^.]{0,25}$", re.I)
 
