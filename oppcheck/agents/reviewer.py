@@ -9,6 +9,8 @@
 
 from __future__ import annotations
 
+import re
+
 from ..llm import LLM
 from ..tools.conflicts import deadline_conflicts
 from .common import llm_json, render_prompt
@@ -60,6 +62,12 @@ NEXT_STEPS = {
     "Avoid": ["Do not pay, reply with personal details, or click the links.",
               "Show the message to a parent or teacher.",
               "If the message uses a real organisation's name, you can tell that organisation through its official website."],
+}
+
+STEP_CONFLICT = {
+    "Proceed": re.compile(r"\b(do not|don't|never)\b.*\b(pay|apply|share)\b|\bavoid\b|\byet\b", re.I),
+    "Verify Further": re.compile(r"^(?!.*\b(do not|don't|never|before|until|only after)\b).*\b(pay|apply now|send)\b", re.I),
+    "Avoid": re.compile(r"^(?!.*\b(do not|don't|never|not)\b).*\b(apply|pay|send|reply|click)\b", re.I),
 }
 
 
@@ -206,4 +214,8 @@ def _explain(state, label, score, conf, counted, llm):
             if len(reasons) == 3:
                 break
         reasons = reasons or ["No risk indicators were found and the sender matches the registry."]
+    # Next steps are safety advice, so they come from the reviewed list for the label. The model's own steps
+    # are kept only if none of them contradicts the label (e.g. "do not pay" on a Proceed, "apply" on an Avoid).
+    if steps and any(STEP_CONFLICT[label].search(s) for s in steps):
+        steps = []
     return reasons, steps or NEXT_STEPS[label]

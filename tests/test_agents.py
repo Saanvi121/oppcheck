@@ -150,3 +150,11 @@ def test_fit_check_deadline_cost_travel():
     assert not poor.fits and "waiver" in poor.summary
     home = check_fit(r, StudentContext(can_travel=False))
     assert not home.fits and "in person" in home.summary
+
+
+def test_next_steps_never_contradict_the_verdict():
+    from oppcheck.agents.reviewer import STEP_CONFLICT
+    assert STEP_CONFLICT["Proceed"].search("Do not pay or share documents yet.")
+    assert not STEP_CONFLICT["Proceed"].search("Apply only through the official link shown in the evidence table.")
+    assert STEP_CONFLICT["Avoid"].search("Apply on the portal before the deadline.")
+    assert not STEP_CONFLICT["Avoid"].search("Do not pay, reply with personal details, or click the links.")

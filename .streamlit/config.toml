@@ -6,4 +6,22 @@ gatherUsageStats = false
 toolbarMode = "minimal"
 
 [theme]
-primaryColor = "#0b5cad"
+base = "light"
+primaryColor = "#24408E"
+backgroundColor = "#F3F5F8"
+secondaryBackgroundColor = "#E8ECF2"
+textColor = "#1B2236"
+linkColor = "#24408E"
+borderColor = "#D5DBE3"
+showSidebarBorder = true
+baseRadius = "small"
+buttonRadius = "small"
+font = "Public Sans:https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&display=swap"
+headingFont = "Public Sans:https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&display=swap"
+headingFontWeights = [700, 650, 600, 600, 600, 600]
+headingFontSizes = ["2.2rem", "1.6rem", "1.25rem", "1.05rem", "1rem", "0.9rem"]
+chartCategoricalColors = ["#24408E", "#8A94A8", "#1F6F4A", "#9A5B00", "#B3261E"]
+
+[theme.sidebar]
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F3F5F8"

@@ -180,3 +180,9 @@ Entry format:
 - Held-out: wrote H01–H05 from other debunks, hashed and committed them (900450f), committed the frozen rules, then ran once. Tools 4/5 (H03 → Verify Further; not tuned). Agents 5/5.
 - Full split: agents 24/24, tools 23/24, single LLM 20/24 (all 4 controls Proceed), keyword 13/24 (7 fakes Proceed). About 100 live calls.
 - Regression: dev, test (post-hoc), red-team, posters and disruption are unchanged for both tools and agents. App: new "Real fake (PIB-debunked)" source with a link to each debunk. 75 tests pass.
+
+## 2026-12-26 · Design pass: "the examined letter"
+- The offer is now shown as a sheet of paper with line numbers. Every line an agent cited is marked in the margin (red = serious warning sign, amber = needs checking, green = matches the official record), with the reason in plain words under it. The verdict is a stamp with a plain instruction, plus a risk meter showing the Proceed / Verify further / Avoid bands.
+- Theme: ink navy on cool grey paper, Public Sans for the interface, Source Serif for the letter. Sidebar reordered (offer first, settings after); quieter safety note; emoji removed.
+- Results tab rebuilt: one row per system per evaluation set (official v3 runs marked as such), a single bar chart with the agents highlighted, and plain system names. The old chart added duplicate runs together.
+- Bug found while redesigning: the reviewer model could write next steps that contradict the verdict (a Proceed showing "Do not pay or share documents yet"). Model-written steps that conflict with the label are now replaced by the reviewed steps for that label. Labels and scores are unchanged. 76 tests pass.

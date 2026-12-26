@@ -21,39 +21,17 @@ from oppcheck.schema import load_case  # noqa: E402
 from oppcheck.agents.fit import StudentContext, check_fit  # noqa: E402
 from oppcheck.tools.registry import load_registry  # noqa: E402
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import style  # noqa: E402
+
 st.set_page_config(page_title="OppCheck", page_icon="🔎", layout="wide")
 
-COLORS = {"Proceed": "#1a7f37", "Verify Further": "#b58100", "Avoid": "#cf222e"}
-ICONS = {"Proceed": "✅", "Verify Further": "🔍", "Avoid": "⛔"}
+st.markdown(style.CSS, unsafe_allow_html=True)
 
 # ------------------------------------------------------------------ sidebar
-st.sidebar.title("🔎 OppCheck")
-st.sidebar.caption("Checks internship, scholarship, competition and course offers for school students.")
-live = st.sidebar.toggle("Live AI calls", value=False,
-                         help="Off: replay saved AI answers (no internet needed). On: call Gemini for new offers.")
-if live:
-    ok, why = demo.live_allowed(st.sidebar.text_input("Demo passcode", type="password")
-                                if demo.passcode_required() else None,
-                                st.session_state.get("live_calls", 0))
-    if not ok:
-        st.sidebar.warning(why)
-        live = False
-strict = st.sidebar.slider("Strictness", -10, 10, 0, step=5,
-                           help="Shifts both thresholds. Positive = stricter (more offers sent to Verify Further or Avoid).")
-with st.sidebar.expander("Student's situation (live constraints)"):
-    import datetime as _dt
-    today = st.date_input("Today's date", _dt.date(2027, 1, 15),
-                          help="Sandbox date. Move it forward to test what happens after a deadline.")
-    can_pay = st.radio("Fees", ["No limit set", "Can pay up to…", "Cannot pay anything"], index=0)
-    max_fee = None if can_pay == "No limit set" else 0.0 if can_pay == "Cannot pay anything" else \
-        float(st.number_input("Maximum fee (Rs)", min_value=0, value=500, step=100))
-    can_travel = st.checkbox("Can travel to an in-person programme", value=True)
+st.sidebar.markdown(style.wordmark(), unsafe_allow_html=True)
 source = st.sidebar.radio("Offer to check", ["Ananya's inbox (brief scenario)", "Poster / screenshot",
                                              "Dataset case", "Red-team case", "Real fake (PIB-debunked)", "Paste your own"])
-st.sidebar.divider()
-st.sidebar.info("**Sandbox demo.** Don't upload real personal documents. All organisations, offers and people are fictional. Links are inactive. "
-                "OppCheck reports risk indicators, not accusations. Never pay or share documents because a tool said so: "
-                "check with a parent or teacher.")
 
 
 def pick_case():
@@ -107,6 +85,28 @@ def pick_case():
 
 
 case = pick_case()
+st.sidebar.write("")
+live = st.sidebar.toggle("Live AI calls", value=False,
+                         help="Off: replay saved AI answers (no internet needed). On: call Gemini for new offers.")
+if live:
+    ok, why = demo.live_allowed(st.sidebar.text_input("Demo passcode", type="password")
+                                if demo.passcode_required() else None,
+                                st.session_state.get("live_calls", 0))
+    if not ok:
+        st.sidebar.warning(why)
+        live = False
+strict = st.sidebar.slider("Strictness", -10, 10, 0, step=5,
+                           help="Shifts both thresholds. Positive = stricter (more offers sent to Verify Further or Avoid).")
+st.sidebar.markdown("##### Settings")
+with st.sidebar.expander("Student's situation"):
+    import datetime as _dt
+    today = st.date_input("Today's date", _dt.date(2027, 1, 15),
+                          help="Sandbox date. Move it forward to test what happens after a deadline.")
+    can_pay = st.radio("Fees", ["No limit set", "Can pay up to…", "Cannot pay anything"], index=0)
+    max_fee = None if can_pay == "No limit set" else 0.0 if can_pay == "Cannot pay anything" else \
+        float(st.number_input("Maximum fee (Rs)", min_value=0, value=500, step=100))
+    can_travel = st.checkbox("Can travel to an in-person programme", value=True)
+st.sidebar.markdown(style.safety_note(), unsafe_allow_html=True)
 
 # ------------------------------------------------------------------ state
 if "result" not in st.session_state or st.session_state.get("case_key") != (case.id, case.message):
@@ -137,27 +137,23 @@ with tab_inv:
             oc = c.ocr_confidence
             st.caption(f"Text read from the image by the app's own OCR, not sent to any AI service (OCR confidence {oc:.0f}/100)"
                        + (": **unclear, a person should check it**" if oc is not None and oc < 60 else ""))
-        st.markdown(f"**{c.channel.title()}** · from **{c.sender.name}** `{c.sender.address}` · received {c.received}")
-        if c.subject:
-            st.markdown(f"**Subject:** {c.subject}")
-        st.code(c.message, language=None, wrap_lines=True)
-        if c.links:
-            st.caption("Links (inactive): " + ", ".join(c.links))
-        if c.logos:
-            st.caption("Logos shown: " + ", ".join(c.logos))
+        res = st.session_state.result
+        st.markdown(style.letter(c, res.evidence if res is not None else None), unsafe_allow_html=True)
         for a in c.attachments:
-            with st.expander(f"📎 {a.name}"):
+            with st.expander(f"Attachment: {a.name}"):
                 st.code(a.text, language=None, wrap_lines=True)
 
+        st.write("")
         if st.button("Investigate", type="primary", width="stretch"):
-            with st.status("Agents at work…", expanded=True) as s:
+            with st.status("Reading the offer and checking it against official pages…", expanded=True) as s:
                 r, misses = run(c)
                 for line in r.trace:
                     st.write(line)
                 s.update(label="Investigation complete", state="complete", expanded=False)
             st.session_state.result, st.session_state.misses, st.session_state.before = r, misses, None
+            st.rerun()
 
-        with st.expander("➕ Add new evidence (live re-planning)"):
+        with st.expander("Add new evidence and re-check"):
             name = st.text_input("Document name", "new_notice.txt")
             text = st.text_area("Document text", placeholder="e.g. a follow-up email that changes the deadline or the fee")
             clicked = st.button("Add and re-plan")
@@ -173,33 +169,26 @@ with tab_inv:
     with right:
         r = st.session_state.result
         if r is None:
-            st.info("Pick an offer and press **Investigate**.")
+            st.subheader("Verdict")
+            st.markdown(style.empty_state(), unsafe_allow_html=True)
         else:
             v = r.verdict
-            col = COLORS[v.label]
-            st.markdown(
-                f"<div style='border:2px solid {col};border-radius:12px;padding:16px 20px;margin-bottom:8px'>"
-                f"<div style='font-size:1.6rem;font-weight:700;color:{col}'>{ICONS[v.label]} {v.label}</div>"
-                f"<div>Risk score <b>{v.risk_score}/100</b> · confidence <b>{v.confidence:.0%}</b>"
-                + (" · <b>sent to human review</b>" if v.human_review else "") + "</div></div>",
-                unsafe_allow_html=True)
-            st.progress(v.risk_score / 100)
+            st.subheader("Verdict")
+            st.markdown(style.stamp(v), unsafe_allow_html=True)
             if st.session_state.get("misses"):
                 st.caption(f"Cached mode: {st.session_state.misses} AI step(s) had no saved answer, so tools decided those parts.")
-            st.markdown("**Why**")
-            for reason in v.reasons:
-                st.markdown(f"- {reason}")
+            st.markdown("##### Why")
+            st.markdown("\n".join(f"- {reason}" for reason in v.reasons))
             if v.hard_rules:
                 st.markdown("**Safety rules applied:** " + "; ".join(v.hard_rules))
             fit = check_fit(r, StudentContext(today=today, max_fee=max_fee, can_travel=can_travel))
             if v.label != "Avoid" and fit.items:
-                icon = {True: "✅", False: "❌", None: "❔"}
-                st.markdown("**Fit for this student** · " + fit.summary)
-                for it in fit.items:
-                    st.markdown(f"- {icon[it.ok]} {it.check.title()}: {it.detail}")
-            st.markdown("**What to do next**")
-            for step in v.next_steps:
-                st.markdown(f"- {step}")
+                icon = {True: ":green[Yes]", False: ":red[No]", None: ":orange[Unclear]"}
+                st.markdown("##### Fit for this student")
+                st.caption(fit.summary)
+                st.markdown("\n".join(f"- {icon[it.ok]} · {it.check.capitalize()}: {it.detail}" for it in fit.items))
+            st.markdown("##### What to do next")
+            st.markdown("\n".join(f"- {step}" for step in v.next_steps))
 
             if st.session_state.before is not None:
                 d = evidence_diff(st.session_state.before, r)
@@ -207,12 +196,14 @@ with tab_inv:
                 st.markdown(f"Verdict **{d['verdict_before']} → {d['verdict_after']}**, "
                             f"risk {d['score_before']} → {d['score_after']}")
                 for e in d["added"]:
-                    st.markdown(f"- ➕ `{e.indicator}` ({e.risk:+d}): {e.explanation}")
+                    st.markdown(f"- New ({e.risk:+d}): {e.explanation}")
                 for e in d["removed"]:
-                    st.markdown(f"- ➖ `{e.indicator}` ({e.risk:+d}): {e.explanation}")
+                    st.markdown(f"- No longer applies ({e.risk:+d}): {e.explanation}")
 
-            st.markdown("#### Evidence table")
-            df = pd.DataFrame(demo.evidence_rows(r))
+            st.markdown("#### All evidence")
+            st.caption("Each row is one check. Points add to the risk score; negative points are reassuring evidence.")
+            df = pd.DataFrame(demo.evidence_rows(r))[["Points", "Why", "Risk indicator", "Status", "Source",
+                                                      "Agent", "Citation", "Registry", "Claim"]]
             st.dataframe(df, width="stretch", hide_index=True,
                          column_config={"Points": st.column_config.NumberColumn(format="%+d"),
                                         "Why": st.column_config.TextColumn(width="large")})
@@ -243,16 +234,43 @@ with tab_rev:
 
 # ------------------------------------------------------------------ results
 with tab_res:
-    st.subheader("Evaluation runs")
-    st.caption("Every run is saved in logs/runs with its predictions, settings and code version. "
-               "The test split was run once (v3, official). v4 was built from v3's test errors.")
+    st.subheader("How well it works")
+    SPLITS = {"test": "Frozen test set (40 cases)", "realworld": "Real fakes debunked by PIB Fact Check (24)",
+              "redteam": "Independent red team (24)", "dev": "Development set (20)", "posters": "Posters read by OCR (6)",
+              "disruption": "Disruption scenarios (15)"}
     runs = pd.DataFrame(demo.run_summaries())
     if runs.empty:
-        st.info("No runs yet.")
+        st.info("No evaluation runs saved yet.")
     else:
-        split = st.selectbox("Split", sorted(runs["Split"].unique()), index=sorted(runs["Split"].unique()).index("test")
-                             if "test" in set(runs["Split"]) else 0)
-        view = runs[runs["Split"] == split].drop(columns=["Run"])
-        st.dataframe(view, width="stretch", hide_index=True)
-        st.bar_chart(view.set_index(view["System"] + view["Version"].map(lambda x: f" {x}" if x else ""))["Macro-F1"],
-                     horizontal=True)
+        have = [k for k in SPLITS if k in set(runs["Split"])]
+        split = st.radio("Evaluation set", have, format_func=SPLITS.get, horizontal=True)
+        view = pd.DataFrame(demo.headline_runs(split))
+        metric = "Accuracy" if split in ("realworld", "disruption", "posters") else "Macro-F1"
+        if split == "test":
+            st.caption("The test set was frozen and run once, as v3. Later versions were improved using v3's mistakes, "
+                       "so their test scores (marked current) are not a fair test. They are shown for comparison only.")
+        import altair as alt
+        cur = view[view["Run"] != "current"] if split == "test" else view
+        chart_df = cur.assign(Highlight=cur["System"].str.startswith("OppCheck agents") & ~cur["System"].str.contains(","))
+        chart = (alt.Chart(chart_df).mark_bar(cornerRadiusEnd=3, height=18)
+                 .encode(x=alt.X(f"{metric}:Q", scale=alt.Scale(domain=[0, 1]), title=metric,
+                                 axis=alt.Axis(tickCount=5, format=".1f", gridColor="#E3E7ED", domain=False)),
+                         y=alt.Y("System:N", sort="-x", title=None,
+                                 axis=alt.Axis(labelLimit=280, labelFontSize=13, labelColor="#1B2236", ticks=False, domain=False)),
+                         color=alt.condition("datum.Highlight", alt.value("#24408E"), alt.value("#AEB6C6")),
+                         tooltip=["System", "Run", "Correct", alt.Tooltip(f"{metric}:Q", format=".2f"), "False alarms", "Fakes caught"])
+                 .properties(height=36 * len(chart_df) + 20))
+        text = chart.mark_text(align="left", dx=6, fontSize=13).encode(text=alt.Text(f"{metric}:Q", format=".2f"),
+                                                                     color=alt.value("#1B2236"))
+        st.altair_chart((chart + text).configure_view(strokeWidth=0), width="stretch")
+        table = view.drop(columns=["Folder"])
+        if metric == "Accuracy":  # these sets have no genuine Proceed offers, so macro-F1 and false alarms don't apply
+            table = table.drop(columns=["Macro-F1", "False alarms"])
+        st.dataframe(table, width="stretch", hide_index=True,
+                     column_config={"Accuracy": st.column_config.NumberColumn(format="%.2f"),
+                                    "Macro-F1": st.column_config.NumberColumn(format="%.2f"),
+                                    "False alarms": st.column_config.NumberColumn(format="percent"),
+                                    "Fakes caught": st.column_config.NumberColumn(format="percent")})
+        with st.expander("Every saved run"):
+            st.caption("Each run folder in logs/runs holds its predictions, settings and code version.")
+            st.dataframe(runs[runs["Split"] == split], width="stretch", hide_index=True)

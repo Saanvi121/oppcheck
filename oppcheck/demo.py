@@ -174,13 +174,51 @@ def save_review(case_id: str, verdict_label: str, decision: str, checklist_done:
                             "checklist_items_done": checklist_done, "note": note[:500]}) + "\n")
 
 
+FRIENDLY_SYSTEM = {
+    "keyword-baseline-v1": "Keyword filter (baseline)",
+    "single-llm-gemini": "Single LLM (baseline)",
+    "oppcheck-tools-only": "OppCheck, tools only",
+    "oppcheck-agents-gemini": "OppCheck agents",
+    "oppcheck-agents-gemini-noreview": "OppCheck agents, no reviewer",
+    "oppcheck-agents-gemini-noclassifier": "OppCheck agents, no classifier",
+}
+
+
+# The one official run of each system on the frozen test set (v3, before any test-driven fix).
+OFFICIAL_TEST_RUNS = {"20261225-075433_keyword-baseline-v1_test", "20261225-075434_oppcheck-tools-only_test",
+                      "20261225-080348_oppcheck-agents-gemini_test", "20261225-081359_single-llm-gemini_test",
+                      "20261225-081902_oppcheck-agents-gemini-noreview_test",
+                      "20261225-081905_oppcheck-agents-gemini-noclassifier_test"}
+
+
+def headline_runs(split: str) -> list[dict]:
+    """One row per system for a split: the official v3 run where it exists (test), else the latest run."""
+    rows = [r for r in run_summaries() if r["Split"] == split and not r["Run"].endswith("pre-rule5")]
+    best: dict[str, dict] = {}
+    for r in rows:  # run folders sort by time, so later rows replace earlier ones
+        key = r["System"] + ("|official" if r["Run"] in OFFICIAL_TEST_RUNS else "|latest")
+        best[key] = r
+    for key in [k for k in best if k.endswith("|latest")]:  # ablations were only run officially
+        if best[key]["Run"] in OFFICIAL_TEST_RUNS:
+            del best[key]
+    out = []
+    for key, r in best.items():
+        kind = "official v3 (run once)" if key.endswith("|official") else "current"
+        out.append({"System": FRIENDLY_SYSTEM.get(r["System"], r["System"]), "Run": kind, "Cases": r["Cases"],
+                    "Correct": f"{round(r['Accuracy'] * r['Cases'])}/{r['Cases']}", "Accuracy": r["Accuracy"],
+                    "Macro-F1": r["Macro-F1"], "False alarms": r["False alarms"],
+                    "Fakes caught": r["Fakes not waved through"], "Folder": r["Run"]})
+    order = list(FRIENDLY_SYSTEM.values())
+    return sorted(out, key=lambda x: (x["Run"] != "current", order.index(x["System"]) if x["System"] in order else 99))
+
+
 def run_summaries() -> list[dict]:
     out = []
     for d in sorted((ROOT / "logs" / "runs").glob("*/metrics.json")):
         m = json.loads(d.read_text())
         meta = json.loads((d.parent / "meta.json").read_text()) if (d.parent / "meta.json").exists() else {}
         name = d.parent.name
-        version = "v3" if name.endswith("_v3") else "v4" if name.endswith("_v4") else ""
+        version = next((v for v in ("v3", "v4", "v5") if name.endswith("_" + v)), "")
         out.append({
             "Run": name, "System": meta.get("system", ""), "Split": meta.get("split", ""), "Version": version,
             "Commit": meta.get("commit", ""), "Cases": m["n"], "Accuracy": m["accuracy"], "Macro-F1": m["macro_f1"],
