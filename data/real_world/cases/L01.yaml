@@ -1,0 +1,19 @@
+id: L01
+channel: email
+received: '2027-01-10'
+sender:
+  name: National Scholarship Portal
+  address: helpdesk@nsp.gov.in
+subject: Scholarship applications open
+message: 'Applications for central sector scholarships are open on the National Scholarship
+  Portal.
+
+  Apply only at scholarships.gov.in. There is no application fee.
+
+  Never share your OTP or password with anyone.
+
+  '
+links:
+- scholarships.gov.in
+logos: []
+attachments: []

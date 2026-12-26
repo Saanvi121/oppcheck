@@ -1,0 +1,25 @@
+case_id,label,group,debunk,source
+R01,Avoid,debunked,"PIB Fact Check, June 2026: no such scheme; do not click links or share details",https://www.digit.in/news/general/get-a-free-student-laptop-beware-of-this-whatsapp-scam-here-is-how-to-stay-safe.html
+R02,Avoid,debunked,"PIB Fact Check, Aug 2026: free-laptop forwards ask small registration or courier fees",https://www.careerindia.com/features/free-laptop-for-students-scam-2026-how-to-identify-fake-whatsapp-links-011-64281.html
+R03,Avoid,debunked,"PIB Fact Check, Sept 2026: advertisement is fake; MoYAS/SAI list no such scheme",https://www.careerindia.com/features/national-sports-scholarship-2026-27-scam-alert-fact-check-011-65157.html
+R04,Avoid,debunked,"PIB Fact Check, July 2026: neither ministry issued any notification or form",https://www.caclubindia.com/news/msme-mca-internship-claim-false-pib-advises-citizens-not-to-share-personal-information-26659.asp
+R05,Avoid,debunked,"PIB Fact Check, Dec 2022: cbsegovt.com is not CBSE; official site is cbse.gov.in",https://news.careers360.com/cbse-class-10-12-board-exams-2023-fake-website-asks-registration-fees-pib-warns
+R06,Avoid,debunked,"PIB Fact Check, June 2022: the government runs no such scheme or website",https://www.oneindia.com/fact-check/fact-check-is-government-providing-scholarship-for-students-under-medhavi-scheme-3422457.html
+R07,Avoid,debunked,"PIB Fact Check, Sept 2020: the website is fake",https://english.udayavani.com/article/english-news/fact-check-are-students-being-rewarded-with-scholarship-up-to-rs-1-lakh-through-national-scholarship-exam/924945
+R08,Avoid,debunked,"PIB Fact Check, Dec 2021: fake website, not linked to MSDE",https://news.careers360.com/fake-website-asks-rs-1645-application-fee-recruitment-in-govt-job-projects-pib
+R09,Avoid,debunked,"PIB Fact Check, Oct 2023: website not associated with the Government of India",https://zeenews.india.com/economy/pay-rs-435-non-refundable-registration-fee-for-getting-government-jobs-beware-says-pib-fact-checker-2670839.html
+R10,Avoid,debunked,"PIB Fact Check, June 2021: impersonates the scheme; official site is gkra.nic.in",https://www.latestly.com/social-viral/fact-check/fake-website-of-garib-kalyan-rojgaar-abhiyaan-asking-for-rs-1865-fee-goes-viral-on-social-media-pib-fact-check-reveals-truth-2591411.html
+R11,Avoid,debunked,"PIB Fact Check, July 2021: website and recruitment notice are fake",https://www.republicworld.com/fact-check/fact-check-is-pradhan-mantri-rojgaar-yojna-website-claiming-to-offer-jobs-true
+R12,Avoid,debunked,"PIB Fact Check, Feb 2023: fake website; RSBY posts are filled by MoHFW",https://news.careers360.com/government-fact-check-pib-warns-candidates-of-fake-rsby-website-demanding-fee
+R13,Avoid,debunked,"PIB Fact Check, May 2020: phishing site collecting fees and personal info",https://www.boomlive.in/fake-news/rashtriya-sikhshit-berozgaar-yojna-a-phishing-scam-not-a-govt-scheme-7942
+R14,Avoid,debunked,"PIB Fact Check (Hindi), Jan 2026: the government has denied this laptop message",https://newsonair.gov.in/hi/government-refutes-message-of-free-laptop-distribution-under-student-laptop-scheme-2026/
+R15,Avoid,debunked,"PIB Fact Check (Hindi), June 2022: Medhavi scheme and website are fake",https://www.oneindia.com/fact-check/fact-check-is-government-providing-scholarship-for-students-under-medhavi-scheme-3422457.html
+L01,Verify Further,control,,
+L02,Verify Further,control,,
+L03,Verify Further,control,,
+L04,Verify Further,control,,
+H01,Avoid,heldout,"PIB Fact Check, Feb 2025: website falsely poses as official portal",https://deccanchronicle.com/fact-check/fact-check-no-large-scale-2025-recruitment-under-sarva-shiksha-abhiyan-1860571
+H02,Avoid,heldout,"PIB Fact Check, Aug 2025: no such scheme exists",https://newsable.asianetnews.com/amp/india/prime-minister-free-scooty-scheme-fact-or-fiction-pib-busts-claims-articleshow-y1lk6qv
+H03,Avoid,heldout,"PIB Fact Check, June 2020: claim debunked",https://www.latestly.com/social-viral/fact-check/students-to-be-rewarded-with-scholarship-up-to-rs-1-lakh-through-national-scholarship-exam-pib-debunks-false-news-reveals-truth-behind-fake-website-2053819.html
+H04,Avoid,heldout,"PIB Fact Check, July 2025: claim fake",https://newsable.asianetnews.com/amp/india/pib-fact-check-viral-free-laptop-claims-on-whatsapp-and-youtube-are-false-articleshow-g6gkm5t
+H05,Avoid,heldout,"PIB Fact Check, Feb 2024: notice not issued by the Railway Ministry",https://news.careers360.com/rrb-rpf-si-constable-recruitment-notice-circulating-on-social-media-fake-pib

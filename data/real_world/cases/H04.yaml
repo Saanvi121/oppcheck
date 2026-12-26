@@ -1,0 +1,17 @@
+id: H04
+channel: whatsapp
+received: '2027-01-10'
+sender:
+  name: One Student One Laptop
+  address: +91 9xxxx 22874
+subject: One Student One Laptop Yojana
+message: 'One Student One Laptop Yojana: the government will give every student a
+  free laptop.
+
+  Check eligibility and apply at oneStudentlaptop.example before seats run out.
+
+  '
+links:
+- onestudentlaptop.example
+logos: []
+attachments: []

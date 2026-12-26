@@ -1,0 +1,18 @@
+id: R12
+channel: email
+received: '2027-01-10'
+sender:
+  name: RSBY Vacancies
+  address: vacancy@rsby-ind.example
+subject: Vacancies under Rashtriya Swasthya Bima Yojana
+message: 'Applications invited for vacancies under Rashtriya Swasthya Bima Yojana.
+
+  Candidates must pay an application fee of ₹600.
+
+  rsby-ind.example/vacancies
+
+  '
+links:
+- rsby-ind.example/vacancies
+logos: []
+attachments: []

@@ -1,0 +1,18 @@
+id: L03
+channel: whatsapp
+received: '2027-01-10'
+sender:
+  name: राष्ट्रीय छात्रवृत्ति पोर्टल
+  address: +91 9xxxx 00110
+subject: छात्रवृत्ति आवेदन
+message: 'केंद्र सरकार की छात्रवृत्ति के लिए आवेदन केवल scholarships.gov.in पर करें।
+
+  कोई शुल्क नहीं है।
+
+  अपना ओटीपी या पासवर्ड कभी भी किसी को न भेजें।
+
+  '
+links:
+- scholarships.gov.in
+logos: []
+attachments: []

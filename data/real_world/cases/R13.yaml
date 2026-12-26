@@ -1,0 +1,19 @@
+id: R13
+channel: email
+received: '2027-01-10'
+sender:
+  name: Rashtriya Shikshit Berozgaar Yojana
+  address: help@rsby-org.example
+subject: Scheme for educated unemployed youth
+message: 'Rashtriya Shikshit Berozgaar Yojana, a government scheme for educated youth.
+
+  Pay the registration fee, upload your Aadhaar card and enter your bank account details
+  to receive benefits.
+
+  rsby-org.example
+
+  '
+links:
+- rsby-org.example
+logos: []
+attachments: []

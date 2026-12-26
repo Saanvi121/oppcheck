@@ -1,0 +1,19 @@
+id: R05
+channel: email
+received: '2027-01-10'
+sender:
+  name: CBSE Registration
+  address: registration@cbsegovt.example
+subject: Board exam registration fee
+message: 'Dear Student,
+
+  Registration for the Class 10 and 12 board examinations is open.
+
+  Pay the board exam registration fee of ₹800 at cbsegovt.example/pay before 31 January
+  to receive your admit card.
+
+  '
+links:
+- cbsegovt.example/pay
+logos: []
+attachments: []

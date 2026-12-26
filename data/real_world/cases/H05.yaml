@@ -1,0 +1,18 @@
+id: H05
+channel: telegram
+received: '2027-01-10'
+sender:
+  name: Railway Recruitment Updates
+  address: '@rpf_recruitment_updates'
+subject: RPF SI and Constable recruitment notice
+message: 'Ministry of Railways notice: recruitment of Sub-Inspectors and Constables
+  in the Railway Protection Force.
+
+  Eligibility, pay, age limit and an examination fee of ₹500 are given below.
+
+  Apply through the official RRB websites.
+
+  '
+links: []
+logos: []
+attachments: []

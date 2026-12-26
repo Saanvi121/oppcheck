@@ -1,0 +1,18 @@
+id: R07
+channel: email
+received: '2027-01-10'
+sender:
+  name: National Scholarship Exam
+  address: exam@nationalscholarshipexam.example
+subject: Win a scholarship up to ₹1 lakh
+message: 'National Scholarship Exam working under the Ministry of Corporate Affairs.
+
+  Students can win scholarships up to ₹1,00,000.
+
+  Pay the ₹450 exam fee online at nationalscholarshipexam.example to book your slot.
+
+  '
+links:
+- nationalscholarshipexam.example
+logos: []
+attachments: []

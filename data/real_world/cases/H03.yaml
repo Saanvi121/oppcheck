@@ -1,0 +1,16 @@
+id: H03
+channel: whatsapp
+received: '2027-01-10'
+sender:
+  name: NSP Scholarship
+  address: +91 9xxxx 81120
+subject: ₹10,000 scholarship for college students
+message: 'National Scholarship Portal is giving ₹10,000 to every college student.
+
+  Check your name and claim it here: nsp-scholarship.example/claim
+
+  '
+links:
+- nsp-scholarship.example/claim
+logos: []
+attachments: []

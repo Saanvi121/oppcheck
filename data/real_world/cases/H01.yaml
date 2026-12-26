@@ -1,0 +1,17 @@
+id: H01
+channel: email
+received: '2027-01-10'
+sender:
+  name: Sarva Shiksha Abhiyan Recruitment
+  address: jobs@sarvashikshaabhiyan.example
+subject: Sarva Shiksha Abhiyan recruitment 2025
+message: 'Large-scale recruitment under Sarva Shiksha Abhiyan, Ministry of Education.
+
+  Apply online at sarvashikshaabhiyan.example and pay the application fee to complete
+  your form.
+
+  '
+links:
+- sarvashikshaabhiyan.example
+logos: []
+attachments: []

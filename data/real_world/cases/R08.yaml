@@ -1,0 +1,20 @@
+id: R08
+channel: email
+received: '2027-01-10'
+sender:
+  name: Rashtriya Unnati Kendra
+  address: hr@rashtriyaunnatikendra.example
+subject: Recruitment in government projects
+message: 'Associated with the Ministry of Skill Development.
+
+  Applications invited for recruitment in government projects.
+
+  The ₹1,645 application fee is mandatory for the examination.
+
+  rashtriyaunnatikendra.example/apply
+
+  '
+links:
+- rashtriyaunnatikendra.example/apply
+logos: []
+attachments: []

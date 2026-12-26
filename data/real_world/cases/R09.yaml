@@ -1,0 +1,20 @@
+id: R09
+channel: email
+received: '2027-01-10'
+sender:
+  name: Social Justice Jobs Portal
+  address: jobs@msjejobs.example
+subject: Government jobs, apply now
+message: 'Ministry of Social Justice and Empowerment is offering government jobs.
+
+  Enrol by paying a non-refundable registration fee of ₹435.
+
+  Last date to apply: 9 October.
+
+  msjejobs.example
+
+  '
+links:
+- msjejobs.example
+logos: []
+attachments: []

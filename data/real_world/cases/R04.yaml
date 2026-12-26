@@ -1,0 +1,19 @@
+id: R04
+channel: instagram
+received: '2027-01-10'
+sender:
+  name: MSME Internship Cell
+  address: '@msme.internship.cell'
+subject: Internship approved by MSME and MCA
+message: 'Internship programme approved by the Ministry of MSME and the Ministry of
+  Corporate Affairs for medical, healthcare and B.Tech students.
+
+  Register now with your Aadhaar number, college ID and phone number on the form.
+
+  msmeinternship.example/register
+
+  '
+links:
+- msmeinternship.example/register
+logos: []
+attachments: []

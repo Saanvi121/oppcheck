@@ -1,0 +1,20 @@
+id: R01
+channel: whatsapp
+received: '2027-01-10'
+sender:
+  name: Students Laptop Scheme
+  address: +91 9xxxx 10021
+subject: Free laptop for students
+message: 'National Student Laptop Scheme 2026 by the Government of India.
+
+  Applications are now open and students who applied are already getting laptops.
+
+  Fill your name, school, class and mobile number at the link to register.
+
+  studentlaptopyojana.example/apply
+
+  '
+links:
+- studentlaptopyojana.example/apply
+logos: []
+attachments: []

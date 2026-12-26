@@ -1,0 +1,18 @@
+id: R11
+channel: email
+received: '2027-01-10'
+sender:
+  name: Pradhan Mantri Rojgaar Yojna
+  address: apply@pmrojgaaryojna.example
+subject: Applications for various posts
+message: 'Pradhan Mantri Rojgaar Yojna invites applications for various posts.
+
+  Registration fee: ₹100, payable online.
+
+  pmrojgaaryojna.example
+
+  '
+links:
+- pmrojgaaryojna.example
+logos: []
+attachments: []

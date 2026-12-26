@@ -1,0 +1,18 @@
+id: H02
+channel: whatsapp
+received: '2027-01-10'
+sender:
+  name: प्रधानमंत्री फ्री स्कूटी योजना
+  address: +91 9xxxx 40912
+subject: छात्राओं के लिए फ्री स्कूटी
+message: 'प्रधानमंत्री फ्री स्कूटी योजना के तहत छात्राओं को मुफ्त स्कूटी मिलेगी।
+
+  नीचे दिए लिंक पर अपना नाम, मोबाइल नंबर और आधार नंबर भरें।
+
+  freescootyyojana.example
+
+  '
+links:
+- freescootyyojana.example
+logos: []
+attachments: []

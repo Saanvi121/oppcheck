@@ -1,0 +1,18 @@
+id: R06
+channel: email
+received: '2027-01-10'
+sender:
+  name: Medhavi National Scholarship Scheme
+  address: info@medhavionline.example
+subject: Medhavi scholarship for school and college students
+message: 'The Government of India is giving scholarships to school and college students
+  under the Medhavi National Scholarship Scheme.
+
+  Register on medhavionline.example and pay the ₹250 exam registration fee to sit
+  the scholarship test.
+
+  '
+links:
+- medhavionline.example
+logos: []
+attachments: []

@@ -1,0 +1,17 @@
+id: L04
+channel: email
+received: '2027-01-10'
+sender:
+  name: PM Internship Scheme
+  address: support@pminternship.mca.gov.in
+subject: Internship applications
+message: 'Applications for the PM Internship Scheme of the Ministry of Corporate Affairs
+  are accepted only on pminternship.mca.gov.in.
+
+  The scheme does not charge any registration fee.
+
+  '
+links:
+- pminternship.mca.gov.in
+logos: []
+attachments: []

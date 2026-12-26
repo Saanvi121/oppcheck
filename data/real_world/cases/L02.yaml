@@ -1,0 +1,17 @@
+id: L02
+channel: email
+received: '2027-01-10'
+sender:
+  name: CBSE
+  address: info@cbse.gov.in
+subject: Board exam registration through schools
+message: 'Registration of candidates for the board examinations is done by schools
+  through the e-Pariksha link on cbse.gov.in.
+
+  Students do not pay CBSE directly through any other website.
+
+  '
+links:
+- cbse.gov.in
+logos: []
+attachments: []
