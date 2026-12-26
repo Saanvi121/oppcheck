@@ -15,6 +15,7 @@ Sidebar: **Ananya's inbox**.
 ## 2:15–3:15 · Under the hood
 - Open **Agent trace**: extractor → verifier → fee analyst → reviewer.
 - "Four agents with structured hand-offs. Tools do the checking; the AI extracts claims, compares them with the registry and explains. Every AI finding must cite a line, and the reviewer rejects ones whose citation doesn't hold, then sends that agent back to re-check."
+- **Show the critic working:** sidebar **Red-team case → RT13** → Investigate → open the trace: the Fee Analyst quoted words that were not on its cited line, the Reviewer sent it back, and the corrected answer was accepted.
 - **Human review** tab: escalation checklist, reviewer decision is saved.
 
 ## 3:15–4:30 · Live constraint from the judges
@@ -22,6 +23,7 @@ Take their constraint, or use one of the prepared files (`data/demo/README.md` l
 - "The fee went up and must be paid to a UPI ID" → paste `fee_raised_upi.txt` → **Proceed → Avoid**, the panel shows exactly which evidence was added.
 - "The student already paid" → `already_paid.txt` → next steps switch to damage limitation.
 - "Make it stricter" → **Strictness** slider → re-investigate.
+- "She can't pay anything" / "her parents won't let her travel" / "say today is 1 March" → **Student's situation** panel: the Fit Check updates instantly (safety verdict unchanged; it says *why* the offer no longer fits, and points out waivers).
 - A brand-new offer → **Paste your own**.
 
 ## 4:30–5:45 · Evidence it works (Results tab, split = test)
@@ -32,6 +34,9 @@ Take their constraint, or use one of the prepared files (`data/demo/README.md` l
 ## 5:45–6:30 · Responsible AI and what's next
 - Sandbox only; no contacting organisations, no payments, no personal data; "risk indicators", never accusations; human review for high-stakes or unsure cases; prompt-injection detection; fairness check across formal English, informal English and Hinglish.
 - Next: screenshot input, a WhatsApp bot, an open dataset of Indian student-opportunity scams, a school pilot.
+
+## Disruption evidence (if asked "does it really re-plan?")
+15 scripted disruptions (`data/disruption/scenarios.yaml`): new documents (fee raised to UPI, conflicting deadline, ID request on WhatsApp, the company denying it sent the message, AI-injection in an attachment) and new constraints (budget, date, travel). Results: `docs/results.md`, Disruption section.
 
 ## Likely questions
 - **Why not just use one big prompt?** Same model, same registry: single prompt 0.66 macro-F1 on test and 1 of 9 Verify Further right; it collapses the middle category.

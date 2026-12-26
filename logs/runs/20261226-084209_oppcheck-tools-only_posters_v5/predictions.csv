@@ -1,0 +1,7 @@
+case_id,reference,predicted,confidence,reasons
+P01,Avoid,Avoid,1.0,risk 100 | payment requested to a personal account | sender_not_official | logo_mismatch | personal_payment | org_says_it_never_charges | guaranteed_outcome | pressure_wording | text_classifier
+P02,Proceed,Verify Further,0.63,risk 38 | third_party_sender_official_link | official_link | fee_channel_unclear | text_classifier
+P03,Avoid,Avoid,1.0,risk 100 | identity or bank details requested through an unsafe channel | sender_not_official | logo_mismatch | sensitive_data_unsafe_channel | sensitive_data_unsafe_channel | pressure_wording | text_classifier | image_text_unclear
+P04,Proceed,Proceed,0.62,risk 23 | third_party_sender_official_link | official_link | text_classifier
+P05,Avoid,Avoid,1.0,risk 100 | payment requested to a personal account | identity or bank details requested through an unsafe channel | sender_not_official | logo_mismatch | personal_payment | org_says_it_never_charges | sensitive_data_unsafe_channel | sensitive_data_unsafe_channel | text_classifier
+P06,Verify Further,Verify Further,0.6,risk 71 | no concrete red flag: an unknown or unverifiable offer is at most Verify Further | unverifiable_sender | unregistered_link | organisation_not_in_registry | fee_to_unverifiable_site | text_classifier

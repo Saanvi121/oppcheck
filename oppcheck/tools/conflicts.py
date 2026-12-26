@@ -49,8 +49,11 @@ def deadline_lines(sources: dict[str, str]) -> list[DatedLine]:
 
 def deadline_conflicts(sources: dict[str, str]) -> list[tuple[DatedLine, DatedLine]]:
     """Pairs of deadline statements from DIFFERENT sources that give different dates."""
-    lines = [d for d in deadline_lines(sources) if "deadline" in d.text.lower() or "close" in d.text.lower()
-             or "last date" in d.text.lower()]
+    def is_deadline(t: str) -> bool:
+        t = t.lower()
+        return ("deadline" in t or "close" in t or "last date" in t
+                or bool(re.search(r"\b(apply|register|submit)\b.*\b(by|before)\b", t)))
+    lines = [d for d in deadline_lines(sources) if is_deadline(d.text)]
     pairs = []
     for i, a in enumerate(lines):
         for b in lines[i + 1:]:

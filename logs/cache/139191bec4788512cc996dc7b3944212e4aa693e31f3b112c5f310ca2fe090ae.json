@@ -1,0 +1,1 @@
+{"text": "{\n  \"indicators\": [\n    {\n      \"type\": \"legitimate_terms\",\n      \"source\": \"message\",\n      \"line\": 3,\n      \"quote\": \"No fees.\",\n      \"explanation\": \"The terms explicitly state that there are no fees associated with the opportunity, which lowers the risk.\"\n    }\n  ]\n}", "model": "gemini-3.5-flash-lite"}

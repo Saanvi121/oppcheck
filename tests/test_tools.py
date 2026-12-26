@@ -153,3 +153,8 @@ def test_school_mention_is_not_school_payment():
 def test_same_upi_counted_once():
     p = find_payments("Registration fee Rs 999 only\nPay to UPI: someone@ybl")
     assert len(p) == 1 and p[0].amount == 999
+
+
+def test_apply_by_counts_as_deadline_for_conflicts():
+    srcs = {"message": "Apply at example.org by 25 February 2027.", "attachment:group": "Deadline is 10 February 2027."}
+    assert len(deadline_conflicts(srcs)) == 1

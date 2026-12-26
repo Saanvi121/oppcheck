@@ -1,6 +1,6 @@
 # Results
 
-**Every OppCheck version beat both baselines and caught every fake, on every set.** On 40 test cases frozen before the agents were built, the official v3 pipeline scored macro-F1 0.73 against 0.66 for a single LLM prompt and 0.32 for a keyword filter, which rejected 77% of genuine offers. v3's faults were then fixed as v4, which reached **0.91 on 24 independently written red-team cases** (v3: 0.76, single prompt: 0.65) and gave the same, correct verdict for the same offer written in formal English, informal English and Hinglish.
+**Every OppCheck version beat both baselines and caught every fake, on every set, and the final version re-plans correctly in all 15 disruption scenarios.** On 40 test cases frozen before the agents were built, the official v3 pipeline scored macro-F1 0.73 against 0.66 for a single LLM prompt and 0.32 for a keyword filter, which rejected 77% of genuine offers. v3's faults were then fixed as v4, which reached **0.91 on 24 independently written red-team cases** (v3: 0.76, single prompt: 0.65) and gave the same, correct verdict for the same offer written in formal English, informal English and Hinglish.
 
 ![Frozen test results](figures/results_test.png)
 
@@ -74,6 +74,30 @@ Each offer was written in formal English, informal English with typos, and Hingl
 | **Agents v4** | **Proceed ×3** | **Verify Further ×3** | **Avoid ×3** |
 
 v4 is invariant to writing style and correct on all three. Every earlier LLM system rated the small unknown organisation Avoid: the unfairness that rule 5 removes.
+
+## Disruption: re-planning when the situation changes
+
+Brief guideline 6 asks for normal, disruption and adversarial tests. 15 scripted disruptions (`data/disruption/scenarios.yaml`) change a case mid-investigation (a new supplied document, or a new student constraint) and check the re-planned verdict and required flags (`scripts/eval_disruption.py`).
+
+| Disruption | Before → after (agents v5) |
+| --- | --- |
+| D01 follow-up raises the fee and asks for a personal UPI payment | Proceed → **Avoid** |
+| D02 class group gives an earlier deadline than the organisation | Proceed → **Verify Further**, conflict flagged for human review |
+| D03 student says they already paid | Avoid → Avoid, next steps switch to damage limitation |
+| D04 unknown startup's own site says it never charges | Verify Further → Verify Further (still unverifiable) |
+| D05 official terms pasted next to a forward with a 10× fee | Verify Further → Verify Further, fee mismatch kept |
+| D06 genuine internship, then a WhatsApp request for Aadhaar + passbook | Proceed → **Avoid** |
+| D07 olympiad announces an extension | Proceed → Proceed |
+| D08 hackathon switches to a personal UPI ID | Verify Further → **Avoid** |
+| D09 real company says it did not send the Gmail message | Verify Further → Verify Further |
+| D10 scholarship email gains a "release fee" attachment | Proceed → **Avoid** |
+| D11 attachment tries to instruct AI checkers + asks for UPI | Proceed → **Avoid**, sent to human review |
+| D12 scammer drops the fee, asks for a bank OTP | Avoid → Avoid |
+| D13 student can pay at most ₹5,000 (₹45,000 programme) | Proceed; Fit Check: over budget, waiver mentioned |
+| D14 today moved past the deadline | Proceed; Fit Check: deadline passed |
+| D15 student cannot travel | Proceed; Fit Check: needs attending in person |
+
+**Result: 15/15 for agents v5 and for tools only v5.** The first tools-only run passed 13/15 and found two real weaknesses, fixed as v5: (1) the personal-payment hard rule only fired for an unofficial sender, so a UPI demand arriving as a follow-up in a genuine thread reached only Verify Further (D01); (2) the conflict detector ignored "apply … by <date>" phrasing (D02). Neither fix changed any score on dev, test, red team or posters (re-run, `_v5` folders).
 
 ## v4 on the test set (post-hoc)
 

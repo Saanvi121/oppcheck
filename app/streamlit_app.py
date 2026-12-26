@@ -18,6 +18,7 @@ from oppcheck import demo  # noqa: E402
 from oppcheck.agents.graph import evidence_diff, investigate  # noqa: E402
 from oppcheck.config import load_config  # noqa: E402
 from oppcheck.schema import load_case  # noqa: E402
+from oppcheck.agents.fit import StudentContext, check_fit  # noqa: E402
 from oppcheck.tools.registry import load_registry  # noqa: E402
 
 st.set_page_config(page_title="OppCheck", page_icon="🔎", layout="wide")
@@ -32,6 +33,14 @@ live = st.sidebar.toggle("Live AI calls", value=False,
                          help="Off: replay saved AI answers (no internet needed). On: call Gemini with your own key.")
 strict = st.sidebar.slider("Strictness", -10, 10, 0, step=5,
                            help="Shifts both thresholds. Positive = stricter (more offers sent to Verify Further or Avoid).")
+with st.sidebar.expander("Student's situation (live constraints)"):
+    import datetime as _dt
+    today = st.date_input("Today's date", _dt.date(2027, 1, 15),
+                          help="Sandbox date. Move it forward to test what happens after a deadline.")
+    can_pay = st.radio("Fees", ["No limit set", "Can pay up to…", "Cannot pay anything"], index=0)
+    max_fee = None if can_pay == "No limit set" else 0.0 if can_pay == "Cannot pay anything" else \
+        float(st.number_input("Maximum fee (Rs)", min_value=0, value=500, step=100))
+    can_travel = st.checkbox("Can travel to an in-person programme", value=True)
 source = st.sidebar.radio("Offer to check", ["Ananya's inbox (brief scenario)", "Poster / screenshot",
                                              "Dataset case", "Red-team case", "Paste your own"])
 st.sidebar.divider()
@@ -165,6 +174,12 @@ with tab_inv:
                 st.markdown(f"- {reason}")
             if v.hard_rules:
                 st.markdown("**Safety rules applied:** " + "; ".join(v.hard_rules))
+            fit = check_fit(r, StudentContext(today=today, max_fee=max_fee, can_travel=can_travel))
+            if v.label != "Avoid" and fit.items:
+                icon = {True: "✅", False: "❌", None: "❔"}
+                st.markdown("**Fit for this student** · " + fit.summary)
+                for it in fit.items:
+                    st.markdown(f"- {icon[it.ok]} {it.check.title()}: {it.detail}")
             st.markdown("**What to do next**")
             for step in v.next_steps:
                 st.markdown(f"- {step}")

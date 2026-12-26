@@ -133,3 +133,20 @@ def test_unknown_org_without_concrete_flag_is_not_avoid():
     r = investigate(mk("Astronomy camp, fee Rs 300 on our website stargazers.example.in. Hurry, last date today!",
                        sender="@stargazers.camp", links=["stargazers.example.in"]), CFG)
     assert r.verdict.label == "Verify Further"
+
+
+def test_fit_check_deadline_cost_travel():
+    from datetime import date
+    from oppcheck.agents.fit import StudentContext, check_fit
+    case = mk("Two-week lab immersion at our Bengaluru lab. Apply at apply.asterlifesciences.com by 25 Feb 2027.\n"
+              "A processing fee of Rs 200 is payable on the portal. Waived for government schools.",
+              sender="outreach@asterlifesciences.com", links=["apply.asterlifesciences.com"])
+    r = investigate(case, CFG)
+    ok = check_fit(r, StudentContext())
+    assert ok.fits
+    late = check_fit(r, StudentContext(today=date(2027, 3, 5)))
+    assert not late.fits and "passed" in late.summary
+    poor = check_fit(r, StudentContext(max_fee=0))
+    assert not poor.fits and "waiver" in poor.summary
+    home = check_fit(r, StudentContext(can_travel=False))
+    assert not home.fits and "in person" in home.summary

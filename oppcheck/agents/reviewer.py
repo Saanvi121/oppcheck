@@ -137,8 +137,10 @@ def decide(state: RunState, config: dict, llm: LLM | None = None) -> Verdict:
     label = "Proceed" if score < lo else "Avoid" if score > hi else "Verify Further"
     hard: list[str] = []
     sender_official = "official_sender" in inds
-    if inds & PERSONAL_PAY and not sender_official:
-        hard.append("payment to a personal account from an unofficial sender")
+    if inds & PERSONAL_PAY:
+        # v5: no registry organisation takes payment into a personal UPI ID, QR code or bank account, so this
+        # holds even inside a thread that started from an official address (labelling guide, Avoid rule 1).
+        hard.append("payment requested to a personal account")
     if inds & IMITATION:
         hard.append("an address imitates a registered organisation")
     if "sensitive_data_unsafe_channel" in inds:

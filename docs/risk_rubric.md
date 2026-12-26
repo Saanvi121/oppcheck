@@ -1,4 +1,4 @@
-# Opportunity-risk rubric (v4)
+# Opportunity-risk rubric (v5)
 
 _v3 (the version run on the frozen test) had rules 1–4 and no `guaranteed_outcome`, `image_text_unclear` or count-once logic._
 
@@ -57,11 +57,15 @@ LLM indicators are capped at +40 and −15 in total per message. Since v4, an LL
 
 ## Hard rules (override the score)
 
-1. Payment to a personal account (UPI ID, QR code, bank account) from a sender that is not official → **Avoid**.
+1. Payment to a personal account (UPI ID, QR code, bank account) → **Avoid**. (v5: unconditional. v3–v4 required an unofficial sender, which missed a UPI demand arriving as a follow-up in a thread that began from an official address; found by disruption scenario D01.)
 2. Any sender or link imitating a registry organisation (lookalike, lookalike characters, subdomain trick) → **Avoid**.
 3. ID or bank details requested by reply, chat or form → **Avoid**.
 4. A message from a verified organisation's own address cannot be **Avoid** on fees or tone alone; it needs a direct contradiction → otherwise **Verify Further**.
 5. (v4) Without at least one **concrete red flag**, an offer cannot be **Avoid**, however many soft concerns add up → **Verify Further**. Concrete flags: personal payment, any imitation address, ID or bank details by an unsafe channel, "the organisation never charges", a copied logo, a personal email claiming to be an organisation, a fee on a site the organisation does not own, a manipulation attempt, a checked registry contradiction, a guaranteed outcome, an impossible promise or an unsolicited win. This protects small genuine organisations: being unknown, informal or unverifiable is a reason to check, not proof of fraud.
+
+## Fit Check (separate from safety)
+
+After the safety verdict, a deterministic Fit Check compares a safe offer with the student's situation: today's date (has the official deadline passed?), the most they can pay (0 = nothing; waivers are pointed out), and whether they can travel. It never changes the safety label: an expensive genuine programme is not a scam, and a free fake is still a fake.
 
 ## Confidence and human review
 
