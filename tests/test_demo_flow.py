@@ -113,3 +113,11 @@ def test_human_review_saves(tmp_path, monkeypatch):
 def test_results_tab_has_official_test_runs():
     at = app()
     assert any(getattr(d, "value", None) is not None for d in at.dataframe)
+
+
+def test_real_pib_debunked_hindi_case():
+    at = app()
+    by_label(at.sidebar.radio, "Offer to check").set_value("Real fake (PIB-debunked)").run()
+    by_label(at.sidebar.selectbox, "Case").set_value("R14").run()
+    text = investigate(at)
+    assert "Avoid</div>" in text

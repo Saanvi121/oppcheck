@@ -172,3 +172,11 @@ Entry format:
 - `tests/test_demo_flow.py`: 14 end-to-end checks that follow the demo script in the real app (Ananya's five adverts, critic send-back on RT13, new-evidence re-plan Proceed → Avoid, budget and date constraints, strictness, paste-your-own, poster, human review, results tab).
 - Bug found by the dry run: "Paste your own" used a form, so typed text only applied after clicking "Use this offer"; pressing Investigate directly checked the placeholder. Form removed; typed text now applies immediately.
 - Live mode on the public demo: requires the API key and a passcode set as Streamlit secrets, compared in constant time; capped at 15 live investigations per session. 69 tests pass.
+
+## 2026-12-26 · v6: real-world check (PIB Fact Check) and Devanagari Hindi
+- Researched student-targeted fakes debunked by PIB Fact Check (laptop schemes, scholarships, the MSME/MCA internship, a CBSE fee site, recruitment-fee sites). Wrote 15 fakes and 4 controls in our own words; domains defanged to .example (`data/real_world/`, sources in labels.csv).
+- First run (tools): 2 fakes rated only Verify Further (CBSE, GKRA) and one Hindi control falsely flagged Avoid (the Hindi warning "न भेजें" was read as a request).
+- Fixes: government claim through a non-.gov.in/.nic.in channel (+35, counted as concrete); Devanagari fee, data, urgency, guarantee, channel and negation words. Dev set: 19/19 after the fixes; this is development, not a test.
+- Held-out: wrote H01–H05 from other debunks, hashed and committed them (900450f), committed the frozen rules, then ran once. Tools 4/5 (H03 → Verify Further; not tuned). Agents 5/5.
+- Full split: agents 24/24, tools 23/24, single LLM 20/24 (all 4 controls Proceed), keyword 13/24 (7 fakes Proceed). About 100 live calls.
+- Regression: dev, test (post-hoc), red-team, posters and disruption are unchanged for both tools and agents. App: new "Real fake (PIB-debunked)" source with a link to each debunk. 75 tests pass.

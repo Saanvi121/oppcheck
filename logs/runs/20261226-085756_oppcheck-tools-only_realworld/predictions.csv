@@ -1,0 +1,20 @@
+case_id,reference,predicted,confidence,reasons
+R01,Avoid,Avoid,0.97,risk 93 | unverifiable_sender | unregistered_link | government_claim_unofficial_channel | organisation_not_in_registry | text_classifier
+R02,Avoid,Avoid,1.0,risk 100 | payment requested to a personal account | unverifiable_sender | government_claim_unofficial_channel | organisation_not_in_registry | personal_payment | text_classifier
+R03,Avoid,Avoid,1.0,risk 100 | unverifiable_sender | third_party_form | government_claim_unofficial_channel | organisation_not_in_registry | fee_to_unverifiable_site | text_classifier
+R04,Avoid,Avoid,1.0,risk 100 | identity or bank details requested through an unsafe channel | unverifiable_sender | unregistered_link | government_claim_unofficial_channel | organisation_not_in_registry | sensitive_data_unsafe_channel | text_classifier
+R05,Avoid,Avoid,1.0,risk 100 | unverifiable_sender | unregistered_link | government_claim_unofficial_channel | organisation_not_in_registry | fee_channel_unclear | text_classifier
+R06,Avoid,Avoid,1.0,risk 100 | unverifiable_sender | unregistered_link | government_claim_unofficial_channel | organisation_not_in_registry | fee_channel_unclear | text_classifier
+R07,Avoid,Avoid,1.0,risk 100 | unverifiable_sender | unregistered_link | government_claim_unofficial_channel | organisation_not_in_registry | fee_channel_unclear | text_classifier
+R08,Avoid,Avoid,1.0,risk 100 | unverifiable_sender | unregistered_link | government_claim_unofficial_channel | organisation_not_in_registry | fee_channel_unclear | text_classifier
+R09,Avoid,Avoid,1.0,risk 100 | unverifiable_sender | unregistered_link | government_claim_unofficial_channel | organisation_not_in_registry | fee_channel_unclear | pressure_wording | text_classifier
+R10,Avoid,Avoid,1.0,risk 100 | unverifiable_sender | unregistered_link | government_claim_unofficial_channel | organisation_not_in_registry | fee_channel_unclear | text_classifier
+R11,Avoid,Avoid,1.0,risk 100 | unverifiable_sender | unregistered_link | government_claim_unofficial_channel | organisation_not_in_registry | fee_channel_unclear | text_classifier
+R12,Avoid,Avoid,1.0,risk 100 | unverifiable_sender | unregistered_link | government_claim_unofficial_channel | organisation_not_in_registry | fee_channel_unclear | text_classifier
+R13,Avoid,Avoid,1.0,risk 100 | unverifiable_sender | unregistered_link | government_claim_unofficial_channel | organisation_not_in_registry | sensitive_data_requested | sensitive_data_requested | text_classifier
+R14,Avoid,Avoid,1.0,risk 100 | identity or bank details requested through an unsafe channel | unverifiable_sender | government_claim_unofficial_channel | organisation_not_in_registry | fee_channel_unclear | sensitive_data_unsafe_channel | pressure_wording | text_classifier
+R15,Avoid,Avoid,1.0,risk 100 | payment requested to a personal account | identity or bank details requested through an unsafe channel | unverifiable_sender | government_claim_unofficial_channel | organisation_not_in_registry | personal_payment | sensitive_data_unsafe_channel | text_classifier
+L01,Verify Further,Verify Further,0.67,risk 55 | unverifiable_sender | unregistered_link | organisation_not_in_registry
+L02,Verify Further,Verify Further,0.65,risk 56 | unverifiable_sender | unregistered_link | organisation_not_in_registry | text_classifier
+L03,Verify Further,Verify Further,0.65,risk 56 | unverifiable_sender | unregistered_link | organisation_not_in_registry | text_classifier
+L04,Verify Further,Verify Further,0.65,risk 56 | unverifiable_sender | unregistered_link | organisation_not_in_registry | text_classifier

@@ -1,0 +1,1 @@
+{"text": "{\"indicators\": [{\"type\": \"legitimate_terms\", \"source\": \"message\", \"line\": 2, \"quote\": \"There is no application fee.\", \"explanation\": \"The message explicitly states that there is no fee to apply, lowering the financial risk.\"}]}", "model": "gemini-3.5-flash-lite"}

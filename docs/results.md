@@ -108,6 +108,10 @@ Brief guideline 6 asks for normal, disruption and adversarial tests. 15 scripted
 
 Optimistic, because v4 was designed from v3's test errors. Remaining errors: C019 (genuine principal's circular) → Verify Further; C059 (SMS "typing job" with a ₹450 fee) → Verify Further instead of Avoid. C059 is the cost of rule 5: with no concrete red flag in the text, the fairness rule caps it at Verify Further. The student is still told not to pay and to check first.
 
+## Real fakes debunked by PIB Fact Check (v6)
+
+24 reconstructions: 20 real student-targeted fakes, written in our own words from the fact-check coverage, plus 4 genuine-style government controls. 5 of the fakes were held out: written and hashed before a single run, then run once. Agents 24/24 (held-out 5/5). Tools only 23/24 (held-out 4/5). Single LLM 20/24: it called all 4 controls Proceed without being able to check them. Keyword baseline 13/24, waving 7 fakes through. v6 adds the government-claim rule and Devanagari Hindi detection. Dev, test, red-team, poster and disruption results are unchanged after v6. Full write-up: `docs/real_world.md`.
+
 ## Posters and screenshots (OCR)
 
 6 fictional posters, including rotated+noisy, small-text, low-contrast and Hinglish versions. OCR character error rate 0% on five, 18% on the rotated+noisy one, which was flagged unclear (confidence 58) and sent to human review. Agents v4: 6 of 6 correct; tools only v4: 5 of 6.

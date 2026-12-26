@@ -1,0 +1,1 @@
+{"text": "{\n  \"indicators\": [\n    {\n      \"type\": \"disproportionate_fee\",\n      \"source\": \"message\",\n      \"line\": 2,\n      \"quote\": \"pay the \u20b9350 processing fee to confirm your application.\",\n      \"explanation\": \"A fee is charged for a government scholarship application, which is normally free.\"\n    }\n  ]\n}", "model": "gemini-3.5-flash-lite"}

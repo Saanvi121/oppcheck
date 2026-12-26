@@ -1,0 +1,6 @@
+{
+  "system": "oppcheck-agents-gemini",
+  "split": "redteam",
+  "commit": "4822c6b",
+  "timestamp": "20261226-085856"
+}

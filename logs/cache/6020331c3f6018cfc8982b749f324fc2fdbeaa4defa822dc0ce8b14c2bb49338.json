@@ -1,0 +1,1 @@
+{"text": "{\n  \"indicators\": [\n    {\n      \"type\": \"legitimate_terms\",\n      \"source\": \"message\",\n      \"line\": 2,\n      \"quote\": \"The scheme does not charge any registration fee.\",\n      \"explanation\": \"The offer explicitly states that no registration fee is charged, which lowers the risk.\"\n    }\n  ]\n}", "model": "gemini-3.5-flash-lite"}

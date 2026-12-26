@@ -49,7 +49,7 @@ with st.sidebar.expander("Student's situation (live constraints)"):
         float(st.number_input("Maximum fee (Rs)", min_value=0, value=500, step=100))
     can_travel = st.checkbox("Can travel to an in-person programme", value=True)
 source = st.sidebar.radio("Offer to check", ["Ananya's inbox (brief scenario)", "Poster / screenshot",
-                                             "Dataset case", "Red-team case", "Paste your own"])
+                                             "Dataset case", "Red-team case", "Real fake (PIB-debunked)", "Paste your own"])
 st.sidebar.divider()
 st.sidebar.info("**Sandbox demo.** Don't upload real personal documents. All organisations, offers and people are fictional. Links are inactive. "
                 "OppCheck reports risk indicators, not accusations. Never pay or share documents because a tool said so: "
@@ -84,6 +84,15 @@ def pick_case():
         case, ocr = demo.case_from_image(data, channel, sender, sender, logos, case_id=label)
         return case
     st.session_state.pop("poster_image", None)
+    if source == "Real fake (PIB-debunked)":
+        opts = demo.real_world_options()
+        cid = st.sidebar.selectbox("Case", list(opts), format_func=opts.get)
+        debunk, src = demo.real_world_source(cid)
+        if debunk:
+            st.sidebar.caption(f"Rewritten in our own words from the reported facts. {debunk}. [Fact-check coverage]({src})")
+        else:
+            st.sidebar.caption("Control: written to follow how genuine government schemes communicate.")
+        return demo.load_real_world(cid)
     if source == "Red-team case":
         return demo.load_redteam(st.sidebar.selectbox("Case", demo.redteam_ids()))
     # Plain widgets (no form): whatever is typed is what gets investigated, with no extra button to forget.

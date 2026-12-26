@@ -1,0 +1,1 @@
+{"text": "{\n  \"label\": \"Proceed\",\n  \"confidence\": 1.0,\n  \"reasons\": [\n    \"The offer comes from the official National Scholarship Portal domain (scholarships.gov.in).\",\n    \"It correctly states that there is no application fee.\",\n    \"It includes standard safety advice regarding OTPs and passwords.\"\n  ]\n}", "model": "gemini-3.5-flash-lite"}

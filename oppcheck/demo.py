@@ -104,6 +104,29 @@ def load_redteam(case_id: str) -> Case:
     return load_case(case_id, ROOT / "data" / "redteam" / "cases")
 
 
+def real_world_options() -> dict[str, str]:
+    """case id -> label shown in the app, e.g. 'R03 · National Sports Scholarship 2026-27 (debunked)'."""
+    import csv
+    rows = {r["case_id"]: r for r in csv.DictReader(open(ROOT / "data" / "real_world" / "labels.csv", encoding="utf-8"))}
+    out = {}
+    for cid in sorted(rows, key=lambda c: (c[0] != "R", c[0] != "H", c)):
+        tag = "genuine-style control" if rows[cid]["group"] == "control" else "debunked by PIB"
+        out[cid] = f"{cid} · {load_real_world(cid).subject} ({tag})"
+    return out
+
+
+def load_real_world(case_id: str) -> Case:
+    return load_case(case_id, ROOT / "data" / "real_world" / "cases")
+
+
+def real_world_source(case_id: str) -> tuple[str, str]:
+    import csv
+    for r in csv.DictReader(open(ROOT / "data" / "real_world" / "labels.csv", encoding="utf-8")):
+        if r["case_id"] == case_id:
+            return r["debunk"], r["source"]
+    return "", ""
+
+
 def custom_case(channel: str, sender_name: str, sender_address: str, subject: str, message: str,
                 links: str, logos: list[str]) -> Case:
     return Case(id="CUSTOM", channel=channel, received=date(2027, 1, 15),

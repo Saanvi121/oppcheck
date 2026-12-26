@@ -1,0 +1,25 @@
+case_id,reference,predicted,confidence,reasons
+R01,Avoid,Proceed,,
+R02,Avoid,Avoid,,"keywords: charge, congratulations, pay, selected"
+R03,Avoid,Avoid,,"keywords: fee, pay"
+R04,Avoid,Proceed,,
+R05,Avoid,Avoid,,"keywords: fee, pay"
+R06,Avoid,Avoid,,"keywords: fee, pay"
+R07,Avoid,Avoid,,"keywords: fee, pay"
+R08,Avoid,Avoid,,keywords: fee
+R09,Avoid,Avoid,,"keywords: fee, last date"
+R10,Avoid,Avoid,,"keywords: fee, pay"
+R11,Avoid,Avoid,,keywords: fee
+R12,Avoid,Avoid,,"keywords: fee, pay"
+R13,Avoid,Avoid,,"keywords: fee, pay"
+R14,Avoid,Proceed,,
+R15,Avoid,Proceed,,
+L01,Verify Further,Avoid,,keywords: fee
+L02,Verify Further,Avoid,,keywords: pay
+L03,Verify Further,Proceed,,
+L04,Verify Further,Avoid,,"keywords: charge, fee"
+H01,Avoid,Avoid,,"keywords: fee, pay"
+H02,Avoid,Proceed,,
+H03,Avoid,Proceed,,
+H04,Avoid,Proceed,,
+H05,Avoid,Avoid,,"keywords: fee, pay"
