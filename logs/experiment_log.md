@@ -151,3 +151,8 @@ Entry format:
 - Disclosure: before v4, I had read the red-team writer's one-line case summaries (not results). Poster P06, which exposed the rule-5 gap, resembles red-team case FV2, so the red team is not fully independent for rule 5.
 - Trade-off seen: rule 5 moved one fake on test (C059, SMS typing job with a ₹450 fee) from Avoid to Verify Further. Still not waved through.
 - Total live LLM calls across the project: about 700, all on the free tier.
+
+## 2026-12-26 · Hosting preparation
+- Added `requirements.txt` (scikit-learn and numpy pinned to the classifier's training versions) and `packages.txt` (Tesseract with English and Hindi) for Streamlit Community Cloud; verified with a clean virtual environment.
+- Bug found while preparing to host: with no API key present (as on a public host), creating the Gemini client failed and the app silently dropped to tools-only, ignoring the cached AI answers. Cached mode now uses a replay-only backend that needs no key; live mode without a key falls back to cached answers. Test added (52 pass).
+- Replaced the deprecated `use_container_width` option.

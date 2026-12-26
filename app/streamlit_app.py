@@ -123,7 +123,7 @@ with tab_inv:
             with st.expander(f"📎 {a.name}"):
                 st.code(a.text, language=None, wrap_lines=True)
 
-        if st.button("Investigate", type="primary", use_container_width=True):
+        if st.button("Investigate", type="primary", width="stretch"):
             with st.status("Agents at work…", expanded=True) as s:
                 r, misses = run(c)
                 for line in r.trace:
@@ -181,7 +181,7 @@ with tab_inv:
 
             st.markdown("#### Evidence table")
             df = pd.DataFrame(demo.evidence_rows(r))
-            st.dataframe(df, use_container_width=True, hide_index=True,
+            st.dataframe(df, width="stretch", hide_index=True,
                          column_config={"Points": st.column_config.NumberColumn(format="%+d"),
                                         "Why": st.column_config.TextColumn(width="large")})
             with st.expander("Agent trace"):
@@ -221,6 +221,6 @@ with tab_res:
         split = st.selectbox("Split", sorted(runs["Split"].unique()), index=sorted(runs["Split"].unique()).index("test")
                              if "test" in set(runs["Split"]) else 0)
         view = runs[runs["Split"] == split].drop(columns=["Run"])
-        st.dataframe(view, use_container_width=True, hide_index=True)
+        st.dataframe(view, width="stretch", hide_index=True)
         st.bar_chart(view.set_index(view["System"] + view["Version"].map(lambda x: f" {x}" if x else ""))["Macro-F1"],
                      horizontal=True)

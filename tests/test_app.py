@@ -28,3 +28,14 @@ def test_ocr_case_from_poster():
     data = (Path(__file__).resolve().parent.parent / "data" / "posters" / "P01.png").read_bytes()
     case, r = case_from_image(data, "whatsapp", "+91 98xxx", "+91 98xxx", ["nexora-blue-hexagon"])
     assert "UPI" in case.message and r.confidence > 80
+
+
+def test_cached_mode_needs_no_key(monkeypatch):
+    from oppcheck import demo
+    from oppcheck.schema import load_case
+    from oppcheck.agents.graph import investigate
+    from oppcheck.config import load_config
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    llm = demo.DemoLLM(load_config(), live=False)
+    r = investigate(load_case("C003"), load_config(), llm)
+    assert llm.misses == 0 and r.verdict.label == "Proceed"

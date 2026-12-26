@@ -26,13 +26,25 @@ ESCALATION_CHECKLIST = [
 ]
 
 
+class _ReplayOnly:
+    """Backend used in cached mode: never calls the network (offline mode stops before generate())."""
+
+    def __init__(self, name: str):
+        self.name = name
+
+    def generate(self, **kw):
+        raise OfflineCacheMiss("cached mode")
+
+
 class DemoLLM(LLM):
     """LLM client for the demo. In cached mode it never calls the API: a missing answer degrades to
     'no AI input' for that step (the deterministic tools still give a full verdict)."""
 
     def __init__(self, config: dict, live: bool):
         cfg = {**config, "llm": {**config["llm"], "offline": not live}}
-        super().__init__(cfg)
+        # Cached mode needs no API key: a stand-in backend with the provider's name, so cache keys match.
+        backend = None if live else _ReplayOnly(config["llm"]["provider"])
+        super().__init__(cfg, backend=backend)
         self.misses = 0
 
     def complete(self, prompt, **kw):
@@ -44,11 +56,12 @@ class DemoLLM(LLM):
 
 
 def make_llm(live: bool) -> DemoLLM | None:
+    """Live mode needs a key; without one it falls back to cached answers rather than failing."""
     cfg = load_config()
     try:
         return DemoLLM(cfg, live)
-    except Exception:  # e.g. no API key and SDK unavailable: run tools only
-        return None
+    except Exception:  # no API key, or the SDK is missing
+        return DemoLLM(cfg, live=False) if live else None
 
 
 def brief_inbox() -> list[tuple[str, str, Case]]:
