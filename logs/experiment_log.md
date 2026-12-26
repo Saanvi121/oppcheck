@@ -156,3 +156,7 @@ Entry format:
 - Added `requirements.txt` (scikit-learn and numpy pinned to the classifier's training versions) and `packages.txt` (Tesseract with English and Hindi) for Streamlit Community Cloud; verified with a clean virtual environment.
 - Bug found while preparing to host: with no API key present (as on a public host), creating the Gemini client failed and the app silently dropped to tools-only, ignoring the cached AI answers. Cached mode now uses a replay-only backend that needs no key; live mode without a key falls back to cached answers. Test added (52 pass).
 - Replaced the deprecated `use_container_width` option.
+
+## 2026-12-26 · Public demo
+- Deployed to https://oppcheck.streamlit.app (Streamlit Community Cloud, Python 3.13, no secrets: cached mode only). Checked in the browser: Aster offer → Proceed (risk 0) with cached AI reasons; poster P01 → OCR confidence 94 on the cloud, verdict Avoid (risk 100).
+- Privacy wording fixed: the app said uploaded images are read "on this computer", which is untrue on the hosted version. It now says the image is read by the app's own OCR, never sent to an AI service, and not stored, and warns against uploading real personal documents.

@@ -35,7 +35,7 @@ strict = st.sidebar.slider("Strictness", -10, 10, 0, step=5,
 source = st.sidebar.radio("Offer to check", ["Ananya's inbox (brief scenario)", "Poster / screenshot",
                                              "Dataset case", "Red-team case", "Paste your own"])
 st.sidebar.divider()
-st.sidebar.info("**Sandbox demo.** All organisations, offers and people are fictional. Links are inactive. "
+st.sidebar.info("**Sandbox demo.** Don't upload real personal documents. All organisations, offers and people are fictional. Links are inactive. "
                 "OppCheck reports risk indicators, not accusations. Never pay or share documents because a tool said so: "
                 "check with a parent or teacher.")
 
@@ -52,7 +52,7 @@ def pick_case():
         import yaml
         pdir = Path(__file__).resolve().parent.parent / "data" / "posters"
         posters = yaml.safe_load((pdir / "posters.yaml").read_text(encoding="utf-8"))
-        up = st.sidebar.file_uploader("Upload an image (stays on this computer)", type=["png", "jpg", "jpeg"])
+        up = st.sidebar.file_uploader("Upload an image (read by this app only, not saved)", type=["png", "jpg", "jpeg"])
         if up is not None:
             channel = st.sidebar.selectbox("Received via", ["whatsapp", "instagram", "telegram", "email", "sms"])
             sender = st.sidebar.text_input("Sender (number, @handle or email)", "unknown")
@@ -109,7 +109,7 @@ with tab_inv:
         if st.session_state.get("poster_image") and source == "Poster / screenshot":
             st.image(st.session_state["poster_image"], width=320)
             oc = c.ocr_confidence
-            st.caption(f"Text read from the image on this computer (OCR confidence {oc:.0f}/100)"
+            st.caption(f"Text read from the image by the app's own OCR, not sent to any AI service (OCR confidence {oc:.0f}/100)"
                        + (": **unclear, a person should check it**" if oc is not None and oc < 60 else ""))
         st.markdown(f"**{c.channel.title()}** · from **{c.sender.name}** `{c.sender.address}` · received {c.received}")
         if c.subject:

@@ -25,6 +25,9 @@ Four agents with deterministic tools, coordinated as a state machine:
 
 ## Run the demo
 
+**Live demo:** https://oppcheck.streamlit.app (cached mode, fictional sandbox data only).
+
+
 ```bash
 streamlit run app/streamlit_app.py
 ```
