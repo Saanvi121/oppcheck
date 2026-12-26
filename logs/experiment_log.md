@@ -166,3 +166,9 @@ Entry format:
 - Fit Check: deterministic stage after the safety verdict (official deadline vs today, fee vs the student's limit with waiver hint, travel). Never changes the safety label. App panel "Student's situation" re-plans instantly.
 - Disruption suite: 15 scenarios. Tools only first run 13/15. Failures: D01 (UPI demand as a follow-up inside a thread from an official sender → only Verify Further, because hard rule 1 required an unofficial sender) and D02 (deadline conflict missed: "Apply … by 25 February" not recognised as a deadline). v5 fixes: personal-payment rule unconditional (matches the labelling guide); conflict detector reads "apply/register/submit … by/before <date>".
 - Regression check, tools only v5: dev 0.80, posters 0.78, red team 0.81, test 0.89 (unchanged). Agents v5: disruption 15/15; dev 0.94, red team 0.91, posters 6/6, test 0.94 (unchanged from v4).
+
+## 2026-12-26 · Demo hardening
+- Mentor approved the dataset (recorded in the datasheet).
+- `tests/test_demo_flow.py`: 14 end-to-end checks that follow the demo script in the real app (Ananya's five adverts, critic send-back on RT13, new-evidence re-plan Proceed → Avoid, budget and date constraints, strictness, paste-your-own, poster, human review, results tab).
+- Bug found by the dry run: "Paste your own" used a form, so typed text only applied after clicking "Use this offer"; pressing Investigate directly checked the placeholder. Form removed; typed text now applies immediately.
+- Live mode on the public demo: requires the API key and a passcode set as Streamlit secrets, compared in constant time; capped at 15 live investigations per session. 69 tests pass.

@@ -30,7 +30,14 @@ ICONS = {"Proceed": "✅", "Verify Further": "🔍", "Avoid": "⛔"}
 st.sidebar.title("🔎 OppCheck")
 st.sidebar.caption("Checks internship, scholarship, competition and course offers for school students.")
 live = st.sidebar.toggle("Live AI calls", value=False,
-                         help="Off: replay saved AI answers (no internet needed). On: call Gemini with your own key.")
+                         help="Off: replay saved AI answers (no internet needed). On: call Gemini for new offers.")
+if live:
+    ok, why = demo.live_allowed(st.sidebar.text_input("Demo passcode", type="password")
+                                if demo.passcode_required() else None,
+                                st.session_state.get("live_calls", 0))
+    if not ok:
+        st.sidebar.warning(why)
+        live = False
 strict = st.sidebar.slider("Strictness", -10, 10, 0, step=5,
                            help="Shifts both thresholds. Positive = stricter (more offers sent to Verify Further or Avoid).")
 with st.sidebar.expander("Student's situation (live constraints)"):
@@ -79,15 +86,14 @@ def pick_case():
     st.session_state.pop("poster_image", None)
     if source == "Red-team case":
         return demo.load_redteam(st.sidebar.selectbox("Case", demo.redteam_ids()))
-    with st.sidebar.form("custom"):
-        channel = st.selectbox("Channel", ["email", "whatsapp", "instagram", "telegram", "sms", "linkedin"])
-        sname = st.text_input("Sender name", "Internship Team")
-        saddr = st.text_input("Sender email / phone / @handle", "hr@example.org")
-        subject = st.text_input("Subject", "")
-        message = st.text_area("Message", "Paste the offer text here.", height=160)
-        links = st.text_input("Links (comma separated)", "")
-        logos = st.multiselect("Logos shown", [o.logo_id for o in load_registry()])
-        st.form_submit_button("Use this offer")
+    # Plain widgets (no form): whatever is typed is what gets investigated, with no extra button to forget.
+    channel = st.sidebar.selectbox("Channel", ["email", "whatsapp", "instagram", "telegram", "sms", "linkedin"])
+    sname = st.sidebar.text_input("Sender name", "Internship Team")
+    saddr = st.sidebar.text_input("Sender email / phone / @handle", "hr@example.org")
+    subject = st.sidebar.text_input("Subject", "")
+    message = st.sidebar.text_area("Message", "Paste the offer text here.", height=160)
+    links = st.sidebar.text_input("Links (comma separated)", "")
+    logos = st.sidebar.multiselect("Logos shown", [o.logo_id for o in load_registry()])
     return demo.custom_case(channel, sname, saddr, subject, message, links, logos)
 
 
@@ -100,6 +106,8 @@ if "result" not in st.session_state or st.session_state.get("case_key") != (case
 
 def run(c):
     llm = demo.make_llm(live)
+    if live:
+        st.session_state["live_calls"] = st.session_state.get("live_calls", 0) + 1
     cfg = load_config()
     cfg["scoring"]["proceed_below"] -= strict
     cfg["scoring"]["avoid_above"] -= strict

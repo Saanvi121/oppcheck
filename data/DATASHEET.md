@@ -68,7 +68,7 @@ A **separate AI model instance**, given only the labelling guide, the registry a
 
 ## Approval
 
-The brief asks for a teacher-approved dataset. **Status: pending.** The mentor should review this datasheet, the registry and a sample of cases, and the approval date should be recorded here.
+The brief asks for a teacher-approved dataset. **Status: approved by the NAIO mentor on 2026-12-26** (reported by Saurabh). Scope of approval: this datasheet, the sandbox registry and the case pack.
 
 ## Limitations
 

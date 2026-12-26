@@ -39,3 +39,17 @@ def test_cached_mode_needs_no_key(monkeypatch):
     llm = demo.DemoLLM(load_config(), live=False)
     r = investigate(load_case("C003"), load_config(), llm)
     assert llm.misses == 0 and r.verdict.label == "Proceed"
+
+
+def test_live_mode_gating(monkeypatch):
+    from oppcheck import demo
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    monkeypatch.delenv("DEMO_PASSCODE", raising=False)
+    assert demo.live_allowed(None, 0)[0] is False                      # no key
+    monkeypatch.setenv("GEMINI_API_KEY", "k")
+    assert demo.live_allowed(None, 0)[0] is True                       # local run: key, no passcode
+    monkeypatch.setenv("DEMO_PASSCODE", "judges2027")
+    assert demo.live_allowed(None, 0)[0] is False                      # hosted: passcode required
+    assert demo.live_allowed("wrong", 0)[0] is False
+    assert demo.live_allowed("judges2027", 0)[0] is True
+    assert demo.live_allowed("judges2027", demo.LIVE_LIMIT_PER_SESSION)[0] is False

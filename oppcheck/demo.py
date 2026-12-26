@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import csv
+import hmac
 import json
+import os
 import re
 from datetime import date, datetime
 from pathlib import Path
@@ -53,6 +55,27 @@ class DemoLLM(LLM):
         except OfflineCacheMiss:
             self.misses += 1
             return LLMResponse("{}", self.backend.name, "cache-miss", True, 0.0)
+
+
+LIVE_LIMIT_PER_SESSION = 15  # protects the free-tier quota on the public demo
+
+
+def passcode_required() -> bool:
+    return bool(os.environ.get("DEMO_PASSCODE", "").strip())
+
+
+def live_allowed(passcode: str | None, calls_so_far: int) -> tuple[bool, str]:
+    """Live AI calls need an API key; on the public demo they also need the passcode, and are capped per session."""
+    if not os.environ.get("GEMINI_API_KEY", "").strip():
+        return False, "Live mode needs an API key on this server, so saved answers are used instead."
+    if passcode_required():
+        if not passcode:
+            return False, "Enter the demo passcode to use live AI calls."
+        if not hmac.compare_digest(passcode.strip(), os.environ["DEMO_PASSCODE"].strip()):
+            return False, "Wrong passcode: using saved answers."
+    if calls_so_far >= LIVE_LIMIT_PER_SESSION:
+        return False, f"Live limit of {LIVE_LIMIT_PER_SESSION} investigations reached for this session: using saved answers."
+    return True, ""
 
 
 def make_llm(live: bool) -> DemoLLM | None:
