@@ -191,3 +191,5 @@ Entry format:
 - New "Download report for a parent or teacher" button: one self-contained HTML page with the verdict stamp, reasons, next steps, the marked-up message and the evidence in plain wording ("line 4", not "message L4"). Prints cleanly to A4 or PDF. Message text is HTML-escaped (tested).
 - Found on the live app: Streamlit Community Cloud had put the demo to sleep after inactivity, so a judge opening the link cold would see a "wake up" page and wait about a minute. Added `.github/workflows/keep-awake.yml`, which opens the app every 6 hours and clicks the wake button if needed.
 - Avoid verdicts no longer accept model-written steps containing "yet" ("do not pay yet" implies paying later is fine). 77 tests pass.
+
+- Phone layout: once there is a verdict, it is shown above the message on narrow screens (columns stack on phones, so the answer was below the whole letter). Tighter gutters on phones. Fit Check sources now read "attachment terms.md, line 9" instead of a file path.

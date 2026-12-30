@@ -128,7 +128,9 @@ tab_inv, tab_rev, tab_res = st.tabs(["Investigate", "Human review", "Results"])
 
 # ------------------------------------------------------------------ investigate
 with tab_inv:
-    left, right = st.columns([5, 6], gap="large")
+    # On a phone the columns stack; once there is a verdict, CSS moves it above the message.
+    inv = st.container(key="inv-done" if st.session_state.result is not None else "inv")
+    left, right = inv.columns([5, 6], gap="large")
     c = st.session_state.active_case
     with left:
         st.subheader("The offer")

@@ -75,7 +75,14 @@ h1, h2, h3, h4 {{ letter-spacing: -0.01em; color: {INK}; }}
 
 .oc-safety {{ font-size: .8rem; line-height: 1.5; color: {MUTED}; border-top: 1px solid {RULE}; padding-top: .9rem; margin-top: .6rem; }}
 .oc-safety b {{ color: {INK}; }}
-@media (max-width: 640px) {{ .oc-stamp-label {{ font-size: 1.6rem; }} .oc-paper {{ font-size: .96rem; }} }}
+@media (max-width: 640px) {{
+  .oc-stamp-label {{ font-size: 1.6rem; }}
+  .oc-paper {{ font-size: .96rem; padding-right: .8rem; }}
+  .oc-subject {{ padding-left: 1.2rem; }}
+  .oc-line {{ grid-template-columns: 1.6rem 1fr; column-gap: .75rem; }}
+  .oc-line.flag::before {{ left: 1.95rem; }}
+  .st-key-inv-done [data-testid="stHorizontalBlock"] > div:nth-child(2) {{ order: -1; }}
+}}
 @media (prefers-reduced-motion: reduce) {{ * {{ transition: none !important; }} }}
 </style>
 """

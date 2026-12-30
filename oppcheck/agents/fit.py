@@ -59,8 +59,14 @@ def _official_deadlines(state: RunState) -> list[tuple[date, str]]:
         for d in deadline_lines(sources):
             low = d.text.lower()
             if "deadline" in low or "closes" in low or "apply" in low:
-                out.append((d.when, f"{d.source} L{d.line}"))
+                out.append((d.when, _where(d.source, d.line)))
     return out
+
+
+def _where(source: str, line: int) -> str:
+    """'documents/terms.md', 9 -> 'attachment terms.md, line 9'; 'message', 3 -> 'message, line 3'."""
+    name = source.split("/", 1)[1] if source.startswith("documents/") else source
+    return f"{'attachment ' if source.startswith('documents/') else ''}{name}, line {line}"
 
 
 def check_fit(state: RunState, ctx: StudentContext) -> Fit:
@@ -70,7 +76,7 @@ def check_fit(state: RunState, ctx: StudentContext) -> Fit:
     # 1. Deadline: official deadlines win over the message's; the latest official one is used
     #    (extensions are announced as later dates).
     official = _official_deadlines(state)
-    msg = [(d.when, f"{d.source} L{d.line}") for d in deadline_lines(case.documents())]
+    msg = [(d.when, _where(d.source, d.line)) for d in deadline_lines(case.documents())]
     if official:
         when, src = max(official)
         basis = f"official deadline {when:%d %b %Y} ({src})"
