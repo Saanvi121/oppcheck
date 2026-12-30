@@ -7,11 +7,14 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+      # Same setup as the hosted demo: Python 3.13, pinned requirements, Tesseract OCR (English + Hindi).
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.11"
-      - run: pip install -e ".[dev]"
-      # Tests use the mock LLM only: no API keys, no network.
+          python-version: "3.13"
+      - run: sudo apt-get update && sudo apt-get install -y $(grep -v '^#' packages.txt)
+      - run: pip install -r requirements.txt pytest && pip install -e . --no-deps
+      # Tests use the mock LLM and the saved cache only: no API keys, no network calls to AI services.
       - run: pytest -q
