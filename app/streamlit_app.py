@@ -189,6 +189,12 @@ with tab_inv:
                 st.markdown("\n".join(f"- {icon[it.ok]} · {it.check.capitalize()}: {it.detail}" for it in fit.items))
             st.markdown("##### What to do next")
             st.markdown("\n".join(f"- {step}" for step in v.next_steps))
+            from datetime import date
+            st.download_button("Download report for a parent or teacher",
+                               style.report(c, r, date.today().strftime("%d %B %Y")).encode("utf-8"),
+                               file_name=f"oppcheck-report-{c.id}.html", mime="text/html",
+                               help="A single page with the marked-up message, the verdict and the evidence. "
+                                    "Open it in any browser to read, print or save as PDF.")
 
             if st.session_state.before is not None:
                 d = evidence_diff(st.session_state.before, r)

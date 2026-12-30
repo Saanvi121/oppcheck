@@ -67,7 +67,7 @@ NEXT_STEPS = {
 STEP_CONFLICT = {
     "Proceed": re.compile(r"\b(do not|don't|never)\b.*\b(pay|apply|share)\b|\bavoid\b|\byet\b", re.I),
     "Verify Further": re.compile(r"^(?!.*\b(do not|don't|never|before|until|only after)\b).*\b(pay|apply now|send)\b", re.I),
-    "Avoid": re.compile(r"^(?!.*\b(do not|don't|never|not)\b).*\b(apply|pay|send|reply|click)\b", re.I),
+    "Avoid": re.compile(r"^(?!.*\b(do not|don't|never|not)\b).*\b(apply|pay|send|reply|click)\b|\byet\b", re.I),
 }
 
 

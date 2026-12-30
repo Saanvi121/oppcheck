@@ -53,3 +53,21 @@ def test_live_mode_gating(monkeypatch):
     assert demo.live_allowed("wrong", 0)[0] is False
     assert demo.live_allowed("judges2027", 0)[0] is True
     assert demo.live_allowed("judges2027", demo.LIVE_LIMIT_PER_SESSION)[0] is False
+
+
+def test_parent_report_is_self_contained_and_escaped():
+    import sys
+    from pathlib import Path
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "app"))
+    import style
+    from oppcheck import demo
+    from oppcheck.agents.graph import investigate
+    from oppcheck.config import load_config
+    c = demo.brief_inbox()[2][2]
+    c = c.model_copy(update={"subject": "<script>alert(1)</script> offer"})
+    r = investigate(c, load_config(), demo.make_llm(False))
+    page = style.report(c, r, "30 December 2026")
+    assert page.startswith("<!DOCTYPE html>") and "Avoid</div>" in page
+    assert "<script>" not in page  # message text is escaped
+    assert "line 4" in page and "message L4" not in page
+    assert style.where("documents/aster_terms.md L9") == "attachment aster_terms.md L9"

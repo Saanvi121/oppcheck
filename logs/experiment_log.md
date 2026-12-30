@@ -186,3 +186,8 @@ Entry format:
 - Theme: ink navy on cool grey paper, Public Sans for the interface, Source Serif for the letter. Sidebar reordered (offer first, settings after); quieter safety note; emoji removed.
 - Results tab rebuilt: one row per system per evaluation set (official v3 runs marked as such), a single bar chart with the agents highlighted, and plain system names. The old chart added duplicate runs together.
 - Bug found while redesigning: the reviewer model could write next steps that contradict the verdict (a Proceed showing "Do not pay or share documents yet"). Model-written steps that conflict with the label are now replaced by the reviewed steps for that label. Labels and scores are unchanged. 76 tests pass.
+
+## 2026-12-30 · Parent/teacher report, keep-awake job
+- New "Download report for a parent or teacher" button: one self-contained HTML page with the verdict stamp, reasons, next steps, the marked-up message and the evidence in plain wording ("line 4", not "message L4"). Prints cleanly to A4 or PDF. Message text is HTML-escaped (tested).
+- Found on the live app: Streamlit Community Cloud had put the demo to sleep after inactivity, so a judge opening the link cold would see a "wake up" page and wait about a minute. Added `.github/workflows/keep-awake.yml`, which opens the app every 6 hours and clicks the wake button if needed.
+- Avoid verdicts no longer accept model-written steps containing "yet" ("do not pay yet" implies paying later is fine). 77 tests pass.

@@ -168,3 +168,59 @@ def empty_state() -> str:
     return ("<div class='oc-empty'>Press <b>Investigate</b> to check this offer. Four agents read it, "
             "compare it with the organisation's official pages, check the fees and terms, and then "
             "a reviewer agent checks their work. Every warning sign is marked on the message itself.</div>")
+
+
+REPORT_EXTRA = f"""
+<style>
+body {{ margin: 0; background: #F3F5F8; color: {INK}; font: 15px/1.55 'Public Sans', -apple-system, 'Segoe UI', Arial, sans-serif; }}
+main {{ max-width: 760px; margin: 0 auto; padding: 40px 28px 60px; }}
+h1 {{ font-size: 1.5rem; margin: 0 0 .2rem; }}
+h2 {{ font-size: 1.05rem; margin: 2rem 0 .6rem; }}
+.intro {{ color: {MUTED}; margin: 0 0 1.6rem; }}
+ul {{ padding-left: 1.2rem; margin: .3rem 0; }} li {{ margin: .25rem 0; }}
+table {{ width: 100%; border-collapse: collapse; font-size: .85rem; }}
+th, td {{ text-align: left; vertical-align: top; padding: .45rem .5rem; border-bottom: 1px solid {RULE}; }}
+th {{ font-weight: 600; color: {MUTED}; }}
+td.pts {{ text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }}
+.foot {{ margin-top: 2.4rem; font-size: .8rem; color: {MUTED}; border-top: 1px solid {RULE}; padding-top: .8rem; }}
+@media print {{ body {{ background: #fff; }} main {{ padding: 0; }} .oc-paper {{ box-shadow: none; }}
+  h2, table, .oc-line {{ break-inside: avoid; }} }}
+</style>
+"""
+
+
+def where(source: str) -> str:
+    """Plain wording for an evidence source: 'message L4' -> 'line 4'."""
+    m = re.fullmatch(r"message L(\d+)", source or "")
+    if m:
+        return f"line {m.group(1)}"
+    return {"meta": "sender, links and logos", "message": "whole message", "registry": "official record"}.get(
+        source, re.sub(r"^documents/", "attachment ", source or ""))
+
+
+def report(case, result, checked_on: str) -> str:
+    """A self-contained page to print or forward to a parent or teacher."""
+    v = result.verdict
+    rows = "".join(
+        f"<tr><td class='pts'>{e.risk:+d}</td><td>{esc(e.explanation)}</td><td>{esc(where(e.source))}</td></tr>"
+        for e in sorted(result.evidence, key=lambda e: -abs(e.risk)) if e.risk != 0)
+    lis = lambda xs: "<ul>" + "".join(f"<li>{esc(x)}</li>" for x in xs) + "</ul>"
+    css = CSS.replace(".block-container", ".unused")
+    return f"""<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OppCheck report: {esc(case.subject or case.sender.name)}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+{css}{REPORT_EXTRA}</head><body><main>
+<h1>OppCheck report</h1>
+<p class="intro">A student asked OppCheck to check this offer on {esc(checked_on)}. Please look at it together before anyone pays, replies or shares documents.</p>
+{stamp(v)}
+<h2>Why</h2>{lis(v.reasons)}
+<h2>What to do next</h2>{lis(v.next_steps)}
+<h2>The message, with the warning signs marked</h2>
+{letter(case, result.evidence)}
+<h2>Evidence</h2>
+<table><thead><tr><th>Points</th><th>Finding</th><th>Where</th></tr></thead><tbody>{rows or "<tr><td colspan=3>No risk indicators found.</td></tr>"}</tbody></table>
+<p class="foot">OppCheck reports warning signs, not accusations, and can be wrong. Risk score {v.risk_score} of 100, confidence {v.confidence:.0%}.
+Links in the message were not opened. Check the organisation's official website yourself (type the address, don't click it).</p>
+</main></body></html>"""

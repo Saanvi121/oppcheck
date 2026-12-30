@@ -43,3 +43,8 @@ Take their constraint, or use one of the prepared files (`data/demo/README.md` l
 - **Why did tools beat agents on test?** Prompt changes were tuned on a 20-case dev set; on new cases the AI over-counted evidence. That's why we report the frozen v3 number and validated v4 separately.
 - **What if the AI is wrong?** Tools give a full verdict on their own; AI findings need a checkable citation; uncertain or high-stakes cases go to a person.
 - **Could it be unfair to small organisations?** Unknown or informal is at most Verify Further unless there is a concrete red flag (personal payment, imitation, ID request). Tested with informal and Hinglish rewrites.
+
+## Before the demo
+- Open https://oppcheck.streamlit.app 5 minutes early. If it says the app has gone to sleep, click the wake-up button and wait about a minute. (A GitHub job visits it every 6 hours to prevent this, but check anyway.)
+- Run `pytest -q tests/test_demo_flow.py`.
+- Optional close: after an Avoid verdict, click **Download report for a parent or teacher** to show what a student would hand to an adult.
