@@ -224,6 +224,8 @@ with right:
         if used.get("failed"):
             st.warning(f"The AI model couldn't be used for this message: {used.get('why', '')} "
                        "The tool checks decided those steps, so the verdict is still complete.")
+        elif used.get("misses") and getattr(r, "carried_over", 0):
+            pass   # explained under "What changed after the new evidence"
         elif used.get("misses"):
             st.caption(f"{used['misses']} AI step(s) had no saved answer and the live model wasn't used, so the "
                        "deterministic tool checks decided those parts. The verdict is still complete.")

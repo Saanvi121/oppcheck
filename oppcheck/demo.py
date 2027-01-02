@@ -170,8 +170,7 @@ def carry_over(before, after, config: dict):
             continue
         if any(e.source.startswith(n) for n in attached):
             continue
-        after.evidence.append(e.model_copy(update={"explanation": e.explanation + " (carried over from the first check: "
-                                                                                  "that part of the case didn't change)"}))
+        after.evidence.append(e.model_copy(update={"explanation": e.explanation + " (kept from the first check)"}))
         moved += 1
     if moved:
         after.carried_over = moved

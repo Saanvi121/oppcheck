@@ -251,7 +251,8 @@ def decide(state: RunState, config: dict, llm: LLM | None = None) -> Verdict:
     notes = []
     if state.ai_steps_missed:
         conf = min(conf, 0.75)
-        notes.append(f"{state.ai_steps_missed} AI step(s) didn't run, so claims were checked by the tools only")
+        notes.append(f"{state.ai_steps_missed} AI step(s) didn't run on this version of the case, so the tools "
+                     f"checked those parts")
     if rule_changed:
         conf = min(conf, 0.55)
         notes.append("a safety rule overrode the score, so a person should look at it")
