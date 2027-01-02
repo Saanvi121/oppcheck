@@ -66,6 +66,7 @@ class RunState(BaseModel):
     verdict: Verdict | None = None
     trace: list[str] = Field(default_factory=list)          # human-readable log of hand-offs
     scam_probability: float | None = None
+    carried_over: int = 0          # AI findings reused when re-planning (the message itself didn't change)
     ai_steps_missed: int = 0       # AI steps that returned nothing (no saved answer, model unavailable or no model)
 
     def log(self, who: str, msg: str):

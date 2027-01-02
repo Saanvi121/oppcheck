@@ -34,25 +34,41 @@ else:
     split = st.radio("Evaluation set", have, format_func=SPLITS.get, horizontal=True)
     view = pd.DataFrame(demo.headline_runs(split))
     metric = "Accuracy" if split in ("realworld", "disruption", "posters") else "Macro-F1"
+    TAKEAWAY = {
+        "test": "Run once, frozen, as v3: the plain-code tools beat the agents (0.82 vs 0.73 macro-F1) and the single "
+                "prompt found few Verify Further cases. We published that, found three faults, and fixed them; later "
+                "versions are checked on the red team and the other sets, not re-scored here as if fair.",
+        "redteam": "24 hard cases written by someone who hadn't seen the code, after v3. It tests whether the fixes hold "
+                   "on cases nobody tuned on.",
+        "realworld": "Reconstructions of fakes that India's PIB Fact Check publicly debunked. None is a genuine offer, so only "
+                     "accuracy applies.",
+        "dev": "The development set the rules were built on: good for spotting regressions, not a test of accuracy.",
+        "posters": "Images read by the app's own OCR, then investigated like any message.",
+        "disruption": "What happens to each verdict when a new document arrives mid-investigation.",
+    }
+    st.markdown(f"<p class='vs-lede' style='font-size:1rem'>{TAKEAWAY.get(split, '')}</p>", unsafe_allow_html=True)
     if split == "test":
-        st.caption("The test set was frozen and run once, as v3. Later versions were improved using v3's mistakes, so their "
-                   "test scores (marked current) are not a fair test. They are shown in the table for comparison only.")
-    cur = view[view["Run"] != "current"] if split == "test" else view
+        st.caption("Later versions were improved using v3's mistakes, so their test scores are post-hoc and not a fair "
+                   "test. They're in the expander below, not in the chart.")
+    cur = view[~view["Run"].str.contains("post-hoc")] if split == "test" else view
     chart_df = cur.assign(Highlight=cur["System"].str.startswith("Veriscope agents") & ~cur["System"].str.contains(","))
-    bars = (alt.Chart(chart_df).mark_bar(cornerRadiusEnd=2, height=16)
+    chart_df = chart_df.assign(System=chart_df["System"] + chart_df["Run"].map(
+        lambda k: "" if k.startswith("official") or k in ("latest", "") else f" ({k})"))
+    bars = (alt.Chart(chart_df).mark_bar(cornerRadiusEnd=2)
             .encode(x=alt.X(f"{metric}:Q", scale=alt.Scale(domain=[0, 1]), title=metric,
                             axis=alt.Axis(tickCount=5, format=".1f", gridColor=T["border"], domain=False,
                                           labelColor=T["muted"], titleColor=T["muted"])),
-                    y=alt.Y("System:N", sort="-x", title=None,
-                            axis=alt.Axis(labelLimit=300, labelFontSize=13, labelColor=T["text"], ticks=False, domain=False)),
+                    y=alt.Y("System:N", sort="-x", title=None, scale=alt.Scale(paddingInner=0.35),
+                            axis=alt.Axis(labelLimit=320, labelFontSize=13, labelColor=T["text"], ticks=False,
+                                          domain=False, labelOverlap=False)),
                     color=alt.condition("datum.Highlight", alt.value(T["lime"]), alt.value(T["faint"])),
                     tooltip=["System", "Run", "Correct", alt.Tooltip(f"{metric}:Q", format=".2f"), "False alarms", "Fakes caught"])
-            .properties(height=36 * len(chart_df) + 20))
+            .properties(height=44 * len(chart_df) + 20))
     labels = bars.mark_text(align="left", dx=6, fontSize=13).encode(text=alt.Text(f"{metric}:Q", format=".2f"),
                                                                    color=alt.value(T["text"]))
     st.altair_chart((bars + labels).configure_view(strokeWidth=0).configure(background="transparent",
                                                                            font="Inter"), width="stretch")
-    table = view.drop(columns=["Folder"])
+    table = (cur if split == "test" else view).drop(columns=["Folder"])
     if metric == "Accuracy":  # these sets have no genuine Proceed offers, so macro-F1 and false alarms don't apply
         table = table.drop(columns=["Macro-F1", "False alarms"])
     st.dataframe(table, width="stretch", hide_index=True,
@@ -60,6 +76,10 @@ else:
                                 "Macro-F1": st.column_config.NumberColumn(format="%.2f"),
                                 "False alarms": st.column_config.NumberColumn(format="percent"),
                                 "Fakes caught": st.column_config.NumberColumn(format="percent")})
+    if split == "test":
+        with st.expander("Later versions on the test set (post-hoc, for comparison only)"):
+            st.dataframe(view[view["Run"].str.contains("post-hoc")].drop(columns=["Folder"]), width="stretch",
+                         hide_index=True)
     with st.expander("Every saved run"):
         st.caption("Each run folder in logs/runs holds its predictions, settings and code version.")
         st.dataframe(runs[runs["Split"] == split], width="stretch", hide_index=True)

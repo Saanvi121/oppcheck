@@ -11,7 +11,7 @@ import re
 
 from ..llm import LLM
 from ..tools.citations import Citation, citation_holds
-from ..tools.domains import check_domain
+from ..tools.domains import registrable, check_domain
 from ..tools.government import channels as gov_channels, government_claim
 from ..tools.logos import check_logos
 from ..tools.registry import Org, load_registry, org_by_slug
@@ -54,6 +54,14 @@ INCIDENTAL_BEFORE = re.compile(r"(\b(?:at|near|opposite|beside|inside|outside|ho
                                r"visit to|trip to|talk by someone from)\s+(?:the\s+)?)$", re.I)
 INCIDENTAL_AFTER = re.compile(r"^\s*(?:'s)?\s*(office|offices|campus|auditorium|building|premises|hall|centre|"
                               r"center|headquarters|hq|lab|labs)\b", re.I)
+INSTITUTION_CLAIM_RE = re.compile(
+    r"(?i:in (?:association|partnership|collaboration|alliance|tie-?up) with|partner(?:ed|ing)? with|affiliated (?:to|with)|"
+    r"certified by|certificates? (?:from|by|issued by|signed by)|endorsed by|approved by|recogni[sz]ed by|accredited by|"
+    r"backed by|mentors? from|faculty (?:from|of)|professors? from|associated with)\s+(?:the\s+)?"
+    r"(?P<inst>(?:[A-Z][\w.&'-]*\s+){0,5}?(?:University|IIT|IIM|NIT|IISc|IISER|AIIMS|College|Institute|Academy)"
+    r"(?:\s+(?:of\s+)?[A-Z][\w.-]*){0,3})")
+SHORTENERS = {"bit.ly", "tinyurl.com", "t.ly", "cutt.ly", "rb.gy", "is.gd", "shorturl.at", "tiny.cc", "goo.gl",
+              "rebrand.ly", "linktr.ee", "ow.ly", "s.id"}
 ROLE_RANK = {"identity": 3, "affiliation": 2, "incidental": 1}
 
 
@@ -208,6 +216,11 @@ def _deterministic(state: RunState) -> list[Evidence]:
                                indicator="third_party_form",
                                explanation="applications through an anonymous online form, not an organisation's site",
                                agent="verifier"))
+        elif registrable(d.domain) in SHORTENERS:
+            ev.append(Evidence(claim_id=lcid, claim=f"link {link}", source="meta", status="unverified", risk=10,
+                               indicator="link_shortener", agent="verifier",
+                               explanation=f"{registrable(d.domain)} is a link shortener, so the real destination is "
+                                           f"hidden; don't open it, find the organisation's own website instead"))
         else:
             ev.append(Evidence(claim_id=lcid, claim=f"link {link}", source="meta", status="unverified", risk=5,
                                indicator="unregistered_link", explanation=d.detail, agent="verifier"))
@@ -247,6 +260,20 @@ def _deterministic(state: RunState) -> list[Evidence]:
             ev.append(Evidence(claim_id=cid, claim=f"mentions {o.name}", source="meta", status="info", risk=0,
                                indicator="organisation_mentioned", agent="verifier",
                                explanation=f"mentions {o.name} only as a place or reference, not as the sender"))
+
+    # Partnerships with institutions that aren't in the registry (audit S1): "in collaboration with IIT Delhi"
+    named = {o.name.lower() for o, _ in roles.values()}
+    for src, text in case.documents().items():
+        for i, line in enumerate(text.splitlines(), start=1):
+            for m in INSTITUTION_CLAIM_RE.finditer(line):
+                inst = m.group("inst").strip(" ,.&")
+                if any(inst.lower() in n or n in inst.lower() for n in named):
+                    continue
+                ev.append(Evidence(claim_id=f"{src}:L{i}", claim=line.strip()[:120], source=f"{src} L{i}",
+                                   status="unverified", risk=15, indicator="unverified_affiliation", agent="verifier",
+                                   explanation=f"claims a link with {inst}, which can't be confirmed here; check "
+                                               f"{inst}'s own website for this programme"))
+                break
 
     # The offer's checkable facts against the official record, with no AI needed (A1/J1)
     from ..tools.registry_facts import check as check_facts

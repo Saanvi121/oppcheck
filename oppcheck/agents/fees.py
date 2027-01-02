@@ -75,9 +75,10 @@ def run(state: RunState, llm: LLM | None = None, focus: list[str] | None = None)
     state.evidence += new
     if focus is None:
         state.evidence += _post_checks(state)   # v7 tool checks, added after the AI step so its prompt is unchanged
-    state.log("fees", f"{sum(1 for c in state.claims if c.kind == 'fee')} payment requests, "
-              f"{sum(1 for c in state.claims if c.kind == 'data_request')} data requests, "
-              f"{len(new)} terms indicators from the LLM")
+    n_fee = sum(1 for c in state.claims if c.kind == 'fee')
+    n_data = sum(1 for c in state.claims if c.kind == 'data_request')
+    state.log("fees", f"{n_fee} payment request{'s' * (n_fee != 1)}, {n_data} data request{'s' * (n_data != 1)}, "
+              f"{len(new)} terms indicator{'s' * (len(new) != 1)} from the LLM")
     return state
 
 

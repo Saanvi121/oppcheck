@@ -102,8 +102,10 @@ CATEGORIES = [
      "positive": ["The link is on the organisation's official website (−10)"],
      "warning": ["A lookalike domain, look-alike characters (Cyrillic “е” for Latin “e”) or the real name used as a subdomain of someone else's site (+60, always Avoid)",
                  "An anonymous form such as a Google Form (+15)", "A website Veriscope can't find in any record (+5)"],
-     "counts": "Lookalike links are a hard rule. An unknown site on its own only adds a little: unknown is not the same as fake.",
-     "indicators": ["official_link", "unregistered_link", "third_party_form", "link_lookalike", "link_homoglyph", "link_subdomain_trick"]},
+     "counts": "Lookalike links are a hard rule. An unknown site on its own only adds a little: unknown is not the same as fake. "
+               "A link shortener such as bit.ly adds a little more (+10), because it hides where it goes.",
+     "indicators": ["official_link", "unregistered_link", "third_party_form", "link_lookalike", "link_homoglyph", "link_subdomain_trick",
+                    "link_shortener"]},
     {"id": "record", "title": "The official record",
      "summary": "Do the offer's claims match what the organisation itself publishes?",
      "examines": "Each claim (programme name, dates, fees, seats, what's included) against the organisation's pages in the registry. An AI agent compares them, and its finding only counts if the registry line it cites really says so.",
@@ -112,7 +114,7 @@ CATEGORIES = [
                  "A limitation the offer hides, such as a journal that isn't indexed (+15)",
                  "Two supplied documents giving different dates (+15, and a person reviews it)",
                  "An organisation that isn't in the registry at all, so nothing can be checked (+15, counted once, not again for the sender and link)",
-                 "A claimed partner, certifier or sponsor that can't be confirmed from the partner's own record (+15)"],
+                 "A claimed partner, certifier, university or sponsor that can't be confirmed from its own record (+15)"],
      "counts": "A checked contradiction is a concrete red flag, and it stops a Proceed even from a verified address. "
                "Stipend, selection, guarantee and indexing claims are also checked by a plain-code tool against the "
                "record. An organisation that is only mentioned (\u201chosted at\u201d, \u201clike\u201d) is noted, not treated as the sender. "

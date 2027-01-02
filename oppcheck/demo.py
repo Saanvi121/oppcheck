@@ -154,11 +154,37 @@ def with_attachment(case: Case, name: str, text: str) -> Case:
     return c
 
 
+def carry_over(before, after, config: dict):
+    """Re-planning after new evidence: the original message didn't change, so AI findings about it stay valid.
+    When the AI steps couldn't run on the updated case (no saved answer, or no model), its findings about the
+    message and sender are carried over, marked as such, and the verdict is decided again. Findings about the new
+    document come from the tools, and any AI step that did run on the update always wins."""
+    if not after.ai_steps_missed:
+        return after
+    from .agents.reviewer import decide
+    have = {(e.indicator, e.claim) for e in after.evidence}
+    attached = {a.name for a in after.case.attachments}
+    moved = 0
+    for e in before.evidence:
+        if e.citation_ok is None or e.agent == "reviewer" or (e.indicator, e.claim) in have:
+            continue
+        if any(e.source.startswith(n) for n in attached):
+            continue
+        after.evidence.append(e.model_copy(update={"explanation": e.explanation + " (carried over from the first check: "
+                                                                                  "that part of the case didn't change)"}))
+        moved += 1
+    if moved:
+        after.carried_over = moved
+        after.verdict = decide(after, config, None)
+    return after
+
+
 def evidence_rows(state) -> list[dict]:
     rows = []
     for e in sorted(state.evidence, key=lambda e: -abs(e.risk)):
         rows.append({
-            "Points": e.risk, "Status": e.status, "Risk indicator": e.indicator, "Why": e.explanation,
+            "Points": e.risk, "Status": e.status, "Risk indicator": e.indicator,
+            "Why": e.explanation[:1].upper() + e.explanation[1:],
             "Source": e.source, "Registry": e.registry_ref, "Agent": e.agent,
             "Citation": {True: "checked", False: "failed", None: "tool"}[e.citation_ok], "Claim": e.claim,
         })
@@ -181,6 +207,8 @@ FRIENDLY_SYSTEM = {
     "oppcheck-agents-gemini": "Veriscope agents",
     "oppcheck-agents-gemini-noreview": "Veriscope agents, no reviewer",
     "oppcheck-agents-gemini-noclassifier": "Veriscope agents, no classifier",
+    "v7-posthoc-tools-only": "Veriscope, tools only",
+    "v7-posthoc-agents-cached": "Veriscope agents",
 }
 
 
@@ -192,24 +220,31 @@ OFFICIAL_TEST_RUNS = {"20261225-075433_keyword-baseline-v1_test", "20261225-0754
 
 
 def headline_runs(split: str) -> list[dict]:
-    """One row per system for a split: the official v3 run where it exists (test), else the latest run."""
+    """One row per system for a split: the official v3 run where it exists (test), and the latest run."""
     rows = [r for r in run_summaries() if r["Split"] == split and not r["Run"].endswith("pre-rule5")]
     best: dict[str, dict] = {}
     for r in rows:  # run folders sort by time, so later rows replace earlier ones
-        key = r["System"] + ("|official" if r["Run"] in OFFICIAL_TEST_RUNS else "|latest")
+        friendly = FRIENDLY_SYSTEM.get(r["System"], r["System"])
+        key = friendly + ("|official" if r["Run"] in OFFICIAL_TEST_RUNS else "|latest")
         best[key] = r
     for key in [k for k in best if k.endswith("|latest")]:  # ablations were only run officially
         if best[key]["Run"] in OFFICIAL_TEST_RUNS:
             del best[key]
     out = []
     for key, r in best.items():
-        kind = "official v3 (run once)" if key.endswith("|official") else "current"
-        out.append({"System": FRIENDLY_SYSTEM.get(r["System"], r["System"]), "Run": kind, "Cases": r["Cases"],
+        if key.endswith("|official"):
+            kind = "official v3 (run once)"
+        elif split == "test":
+            kind = f"{r['Version'] or 'later'} (post-hoc, not a fair test)"
+        else:
+            kind = r["Version"] or "latest"
+        out.append({"System": key.split("|")[0], "Run": kind, "Cases": r["Cases"],
                     "Correct": f"{round(r['Accuracy'] * r['Cases'])}/{r['Cases']}", "Accuracy": r["Accuracy"],
                     "Macro-F1": r["Macro-F1"], "False alarms": r["False alarms"],
-                    "Fakes caught": r["Fakes not waved through"], "Folder": r["Run"]})
-    order = list(FRIENDLY_SYSTEM.values())
-    return sorted(out, key=lambda x: (x["Run"] != "current", order.index(x["System"]) if x["System"] in order else 99))
+                    "Fakes caught": r["Fakes not waved through"], "Verify Further found": r["Verify Further correct"],
+                    "Folder": r["Run"]})
+    order = list(dict.fromkeys(FRIENDLY_SYSTEM.values()))
+    return sorted(out, key=lambda x: ("post-hoc" in x["Run"], order.index(x["System"]) if x["System"] in order else 99))
 
 
 def run_summaries() -> list[dict]:
@@ -218,7 +253,9 @@ def run_summaries() -> list[dict]:
         m = json.loads(d.read_text())
         meta = json.loads((d.parent / "meta.json").read_text()) if (d.parent / "meta.json").exists() else {}
         name = d.parent.name
-        version = next((v for v in ("v3", "v4", "v5") if name.endswith("_" + v)), "")
+        version = "v7" if "v7-posthoc" in name else next((v for v in ("v3", "v4", "v5", "v6") if name.endswith("_" + v)), "")
+        if not version and name.startswith("20261226"):
+            version = "v6"
         out.append({
             "Run": name, "System": meta.get("system", ""), "Split": meta.get("split", ""), "Version": version,
             "Commit": meta.get("commit", ""), "Cases": m["n"], "Accuracy": m["accuracy"], "Macro-F1": m["macro_f1"],
@@ -233,7 +270,7 @@ def run_summaries() -> list[dict]:
 MAX_FILES, MAX_BYTES, MAX_TEXT = 6, 8_000_000, 20_000
 IMAGE_EXT = {".png", ".jpg", ".jpeg", ".webp", ".gif", ".bmp"}
 TEXT_EXT = {".txt", ".md", ".eml", ".csv", ".html", ".htm"}
-LINK_RE = re.compile(r"\b(?:https?://)?(?:[\w\-]+\.)+(?:in|com|org|io|co|online|net|edu|gov|info|xyz|site|app|ac\.in|org\.in|co\.in)"
+LINK_RE = re.compile(r"\b(?:https?://)?(?:[\w\-]+\.)+(?:in|com|org|io|co|online|net|edu|gov|info|xyz|site|app|ly|gl|gy|cc|id|at|ee|ac\.in|org\.in|co\.in)\b"
                      r"(?:/[\w\-./?=&%]*)?", re.I)
 
 

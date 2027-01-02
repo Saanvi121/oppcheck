@@ -29,6 +29,7 @@ IMITATION = {"sender_lookalike", "sender_homoglyph", "sender_subdomain_trick",
 
 # Plain-language wording for the fallback explanation (used when the LLM explanation is unavailable).
 PLAIN = {
+    "link_shortener": "the link is shortened, so you can't see where it really goes",
     "unverified_affiliation": "it claims a partner or certifier that can't be confirmed from that organisation's record",
     "personal_details_by_chat": "it asks for personal details such as a school ID, marksheets or parents' numbers by chat",
     "official_sender": "the sender's address belongs to the organisation, as listed in the registry",
@@ -173,7 +174,7 @@ THIN_WORDS = 10
 OFFER_KINDS = {"fee", "data_request", "deadline", "promise", "pressure"}
 
 
-V7_ROWS = {"unverified_affiliation", "organisation_mentioned", "personal_details_by_chat"}
+V7_ROWS = {"link_shortener", "unverified_affiliation", "organisation_mentioned", "personal_details_by_chat"}
 
 
 def _v7_row(e) -> bool:
@@ -340,6 +341,7 @@ STEP_FOR = {
     "sources_disagree": "The documents give different dates: check the current date on the official page.",
     "organisation_not_in_registry": "Search for the organisation yourself: an official website, a named team, and past "
                                     "participants a teacher can vouch for.",
+    "link_shortener": "Don't open the shortened link; search for the programme on the organisation's own website.",
     "third_party_form": "Don't fill in the form until you find the same programme on an official website.",
     "logo_mismatch": "The logo belongs to a different organisation from the sender: check with that organisation "
                      "through its own website.",
@@ -371,5 +373,11 @@ def specific_steps(label: str, counted) -> list[str]:
             break
     base = NEXT_STEPS[label]
     if label == "Avoid":
-        return [base[0]] + out + [base[1]] if out else base
+        steps = [base[0]] + out + [base[1]] if out else list(base)
+        money = any(e.indicator in ("personal_payment", "fee_to_unofficial_site", "org_says_it_never_charges",
+                                    "sensitive_data_unsafe_channel") and e.risk > 0 for e in counted)
+        if money:
+            steps.append("A parent can report it on the national cybercrime portal (cybercrime.gov.in) or the 1930 "
+                         "helpline; if anything was already paid, contact the bank at once.")
+        return steps
     return (out + [s for s in base if s not in out])[:3] if out else base

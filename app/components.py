@@ -158,8 +158,8 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--vs-lime); o
 .ad-body { padding: 1.2rem 1.25rem .6rem; }
 .ad-eyebrow { font: 600 .72rem/1 Arial, sans-serif; letter-spacing: .14em; text-transform: uppercase; color: #9A7A2C; margin-bottom: .5rem; }
 .ad-title { font-size: 1.7rem; line-height: 1.12; margin: 0 0 .6rem; color: #14233F; }
-.ad-list { margin: .9rem 0 .9rem 1.1rem; padding: 0; font-size: .98rem; line-height: 1.45; }
-.ad-list li { margin: .35rem 0; }
+.ad-list { margin: .9rem 0; padding: 0 0 0 1.2rem; font-size: .98rem; line-height: 1.45; }
+.ad-list li { margin: .35rem 0; list-style: disc outside; }
 .ad-fee { background: #F1EBDA; border-left: 3px solid #C9A54B; padding: .7rem .8rem; margin: .8rem 0 .6rem; font-size: .92rem; }
 .ad-foot { border-top: 1px solid #E2DCCB; padding: .7rem 1.25rem .9rem; font: .82rem/1.3 Arial, sans-serif; color: #4B5468; }
 
@@ -250,6 +250,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--vs-lime); o
   .stats { grid-template-columns: repeat(2, 1fr); }
   .toolbar { flex-direction: column; align-items: stretch; }
   .acts { justify-content: space-between; }
+  .chip, .btn, .btn.small { min-height: 44px; }
 }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 """
@@ -353,20 +354,31 @@ export default function (component) {
     else path.classList.remove("draw");
   }
 
+  // Steps through every claim in turn, then shows the summary. Any click stops the tour.
+  let tour = null;
+  function stopTour() { if (tour) { clearTimeout(tour); tour = null; } }
   function investigateAll() {
+    stopTour();
     setMode("forensic", true);
-    const next = ids.find((id) => !st.seen.has(id)) || ids[0];
-    setTimeout(() => select(next), reduce ? 0 : 950);
+    const gap = reduce ? 0 : 1100;
+    let k = 0;
+    const stepTo = () => {
+      if (k >= ids.length) { tour = null; select(null); $(".summary").hidden = false; return; }
+      select(ids[k++]);
+      tour = setTimeout(stepTo, gap);
+    };
+    tour = setTimeout(stepTo, reduce ? 0 : 950);
   }
 
   function reset() {
-    st.seen.clear(); select(null); $(".summary").hidden = true; setMode("advert");
+    stopTour(); st.seen.clear(); select(null); $(".summary").hidden = true; setMode("advert");
     foren.classList.remove("reveal");
   }
 
   // ---- events (delegated, so they survive re-rendering of the detail panel) ----
   root.addEventListener("click", (e) => {
     const t = e.target.closest("button, [data-claim]"); if (!t || !root.contains(t)) return;
+    if (t.dataset.act !== "all") stopTour();
     if (t.dataset.claim) return select(st.sel === t.dataset.claim && t.classList.contains("claim") ? null : t.dataset.claim);
     if (t.dataset.mode) return setMode(t.dataset.mode, t.dataset.mode === "forensic");
     if (t.dataset.step) { const i = ids.indexOf(st.sel) + Number(t.dataset.step); if (ids[i]) select(ids[i]); return; }

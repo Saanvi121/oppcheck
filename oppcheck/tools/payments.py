@@ -94,7 +94,10 @@ def find_payments(text: str) -> list[Payment]:
             continue   # a UPI ID or wallet number is examined even without a fee word (audit A2)
         amount = amounts[0] if amounts else None
         nxt = lines[i] if i < len(lines) else ""
-        upi = upi or (UPI_RE.search(nxt) if not LINK_RE.search(line) else None)
+        upi_line = i
+        if not upi and not LINK_RE.search(line):
+            upi = UPI_RE.search(nxt)
+            upi_line = i + 1          # cite the line the UPI ID is on (audit S6)
         if wallet and not upi:
             out.append(Payment(amount, "personal_upi", f"pay to a phone number on {wallet.group(1)}", i))
             continue
@@ -103,7 +106,7 @@ def find_payments(text: str) -> list[Payment]:
             if handle in used_upi:
                 continue
             used_upi.add(handle)
-            out.append(Payment(amount, "personal_upi", f"pay to UPI ID {upi.group(0)}", i))
+            out.append(Payment(amount, "personal_upi", f"pay to UPI ID {upi.group(0)}", upi_line))
         elif QR_RE.search(line) or QR_RE.search(nxt):
             out.append(Payment(amount, "qr_code", "pay by QR code", i))
         elif BANK_RE.search(line) or BANK_RE.search(nxt) or "bank transfer" in line.lower():

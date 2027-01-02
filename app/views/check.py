@@ -132,11 +132,16 @@ if "result" not in st.session_state or st.session_state.get("case_key") != key_n
     st.session_state.update(result=None, before=None, case_key=key_now, active_case=case)
 
 
-def run(c, progress=None):
+def _cfg_for_run():
     cfg = load_config()
-    llm = demo.AutoLLM(cfg, allow_live=live) if ai_mode == "Automatic" else demo.DemoLLM(cfg, live=False)
     cfg["scoring"]["proceed_below"] -= strict
     cfg["scoring"]["avoid_above"] -= strict
+    return cfg
+
+
+def run(c, progress=None):
+    cfg = _cfg_for_run()
+    llm = demo.AutoLLM(cfg, allow_live=live) if ai_mode == "Automatic" else demo.DemoLLM(cfg, live=False)
     r = None
     for node, state in demo.investigate_steps(c, cfg, llm):
         r = state
@@ -189,7 +194,8 @@ with left:
             st.code(a.text, language=None, wrap_lines=True)
 
     st.write("")
-    if st.button("Investigate", type="primary", width="stretch"):
+    if st.button("Investigate" if r is None else "Run the investigation again",
+                 type="primary" if r is None else "secondary", width="stretch"):
         do_investigate(c)
         st.rerun()
 
@@ -203,6 +209,7 @@ with left:
             before = st.session_state.result or run(c)[0]
             updated = demo.with_attachment(c, name, text)
             r2, misses = run(updated)
+            r2 = demo.carry_over(before, r2, _cfg_for_run())
             st.session_state.update(active_case=updated, result=r2, misses=misses, before=before)
             st.rerun()
 
@@ -235,21 +242,34 @@ with right:
             for e in d["added"]:
                 st.markdown(f"- New ({e.risk:+d}): {e.explanation}")
             for e in d["removed"]:
-                st.markdown(f"- No longer applies ({e.risk:+d}): {e.explanation}")
+                if e.risk != 0:
+                    st.markdown(f"- No longer applies ({e.risk:+d}): {e.explanation}")
+            if getattr(r, "carried_over", 0):
+                st.caption(f"{r.carried_over} AI finding(s) about the original message were carried over: the message "
+                           "didn't change, so they still hold. The new document was checked by the tools.")
 
-        st.markdown("##### Findings by category")
-        st.markdown(style.categories(r), unsafe_allow_html=True)
-        for kind in ("concern", "check", "good"):
-            st.markdown(style.findings(r, kind), unsafe_allow_html=True)
-
-        fit = check_fit(r, StudentContext(today=today, max_fee=max_fee, can_travel=can_travel))
-        if v.label != "Avoid" and fit.items:
-            icon = {True: ":green[Yes]", False: ":orange[No]", None: "Unclear"}
-            st.markdown("##### Fit for this student")
-            st.caption(fit.summary + " This never changes the safety assessment.")
-            st.markdown("\n".join(f"- {icon[it.ok]} · {it.check.capitalize()}: {it.detail}" for it in fit.items))
+        if any("send back" in t for t in r.trace):
+            st.markdown("<div class='vs-review'>The reviewer agent rejected a finding and sent it back to be redone. "
+                        "See <b>How this verdict was reached</b> below.</div>", unsafe_allow_html=True)
         st.markdown("##### What to do next")
         st.markdown("\n".join(f"- {step}" for step in v.next_steps))
+
+        fit = check_fit(r, StudentContext(today=today, max_fee=max_fee, can_travel=can_travel))
+        if fit.items:
+            icon = {True: ":green[Yes]", False: ":orange[No]", None: "Unclear"}
+            st.markdown("##### Fit for this student")
+            summary = fit.summary.rstrip(".") + "."
+            st.caption(summary + " This never changes the safety assessment."
+                       + (" It's shown for completeness: the offer should be avoided either way." if v.label == "Avoid" else ""))
+            st.markdown("\n".join(f"- {icon[it.ok]} · {it.check.capitalize()}: {it.detail}" for it in fit.items))
+
+        st.markdown("##### Findings by category")
+        st.caption("The official record is the organisation's own published details (fees, dates, contacts), "
+                   "kept in the registry this check uses.")
+        st.markdown(style.categories(r), unsafe_allow_html=True)
+        for kind in ("concern", "check"):
+            st.markdown(style.findings(r, kind), unsafe_allow_html=True)
+        st.markdown(style.findings(r, "good", limit=3), unsafe_allow_html=True)
         st.download_button("Download report for a parent or teacher",
                            style.report(c, r, date.today().strftime("%d %B %Y")).encode("utf-8"),
                            file_name=f"veriscope-report-{c.id}.html", mime="text/html",
@@ -258,22 +278,21 @@ with right:
 
 if r is not None:
     st.markdown("<div class='vs-section'></div>", unsafe_allow_html=True)
-    a, b = st.columns([6, 5], gap="large")
-    with a:
-        st.markdown("#### All evidence")
-        st.caption("Each row is one check. Points add to the risk score; negative points are reassuring. "
-                   "Registry references point to the line in the organisation's official record that was checked.")
-        df = pd.DataFrame(demo.evidence_rows(r))[["Points", "Why", "Status", "Source", "Registry", "Citation", "Agent",
-                                                  "Risk indicator", "Claim"]]
-        st.dataframe(df, width="stretch", hide_index=True,
-                     column_config={"Points": st.column_config.NumberColumn(format="%+d"),
-                                    "Why": st.column_config.TextColumn(width="large")})
-    with b:
-        st.markdown("#### How this verdict was reached")
-        st.caption("The agent steps that actually ran for this message, in order, including any send-backs by the reviewer.")
-        st.markdown(style.steps(r), unsafe_allow_html=True)
-        if st.button("Send to human review"):
-            common.go("review")
+    st.markdown("#### All evidence")
+    st.caption("Each row is one check: the claim, where it was found, whether it was verified, and the risk indicator. "
+               "Points add to the risk score; negative points are reassuring. Registry references point to the line in "
+               "the organisation's official record that was checked.")
+    df = pd.DataFrame(demo.evidence_rows(r))[["Claim", "Source", "Status", "Risk indicator", "Points", "Why",
+                                              "Registry", "Citation", "Agent"]]
+    st.dataframe(df, width="stretch", hide_index=True,
+                 column_config={"Points": st.column_config.NumberColumn(format="%+d", width="small"),
+                                "Claim": st.column_config.TextColumn(width="medium"),
+                                "Why": st.column_config.TextColumn(width="medium")})
+    st.markdown("#### How this verdict was reached")
+    st.caption("The agent steps that actually ran for this message, in order, including any send-backs by the reviewer.")
+    st.markdown(style.steps(r), unsafe_allow_html=True)
+    if st.button("Send to human review"):
+        common.go("review")
 
 hist = st.session_state.get("history", [])
 if hist:

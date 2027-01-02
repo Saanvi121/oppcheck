@@ -15,7 +15,7 @@ from content import CATEGORIES
 from theme import FONTS, GLOBAL_CSS, LOGO_SVG, T
 
 VERDICT_LINE = {
-    "Proceed": "Safe to apply through the official channel.",
+    "Proceed": "No warning signs in what could be checked. Apply only through the official link.",
     "Verify Further": "Not proven safe or unsafe. Check it with a teacher or parent before you act.",
     "Avoid": "Do not pay, reply or share documents.",
 }
@@ -93,6 +93,9 @@ CSS = GLOBAL_CSS + """
 .vs-steps li::before { content: counter(s, decimal-leading-zero); font: 600 .75rem/1.6 var(--vs-display); color: var(--vs-lime); }
 .vs-steps .a { font: 600 .82rem/1.6 var(--vs-display); }
 .vs-steps .d { color: var(--vs-muted); }
+.vs-steps li.sb { border-left: 3px solid var(--vs-orange); padding-left: .5rem; }
+.vs-steps li.sb .d { color: var(--vs-text); }
+.vs-sentback { font: 600 .7rem/1 var(--vs-display); color: var(--vs-obsidian); background: var(--vs-orange); border-radius: 2px; padding: .15rem .35rem; margin-right: .3rem; }
 
 .oc-empty { border: 1px dashed var(--vs-border); border-radius: 4px; padding: 2rem 1.5rem; color: var(--vs-muted); font-size: .95rem; line-height: 1.6; }
 .oc-empty b { color: var(--vs-text); }
@@ -145,6 +148,10 @@ def safety_note() -> str:
 # --------------------------------------------------------------------------- evidence helpers
 def severity(e) -> str:
     """'concern' | 'check' | 'good' | 'none' for one evidence row."""
+    if e.indicator == "text_classifier" and e.risk < 15:
+        return "none"      # a weak background signal, shown only in the evidence table
+    if e.risk == 0 and ("counted once" in e.explanation or "already counted" in e.explanation):
+        return "none"      # the same fact is already listed once with its points
     if e.status in ("contradicted", "conflict") or e.risk >= 30:
         return "concern"
     if e.risk > 0 or e.status == "unverified":
@@ -267,8 +274,23 @@ def stamp(v) -> str:
             f"<span style='background:var(--vs-green)'></span><span style='background:var(--vs-faint)'></span>"
             f"<span style='background:var(--vs-orange)'></span><i style='left:calc({pos}% - 1px)'></i></div>"
             f"<div class='oc-scale'><span>Proceed under 30</span><span>Verify further</span><span>Avoid over 65</span></div>"
-            f"<div class='oc-facts'>Risk score <b>{pos}</b> of 100. Confidence <b>{v.confidence:.0%}</b>: how far the score "
-            f"sits from the nearest threshold. It is not a probability that the offer is fake.</div>{review}</div>")
+            + (f"<div class='oc-facts'><b>{esc(v.label)} by safety rule.</b> " + esc("; ".join(v.hard_rules)).capitalize()
+               + (f" (the score alone would be {esc(score_label(pos))})." if score_label(pos) != v.label else ".")
+               + "</div>" if v.hard_rules else "")
+            + f"<div class='oc-facts'>Risk score <b>{pos}</b> of 100. How clear-cut: <b title='{v.confidence:.2f}'>"
+            f"{esc(clarity(v.confidence))}</b>. This says how far the score sits from a threshold and how much could be "
+            f"checked. It is not a probability that the offer is fake."
+            + (" " + esc(_cap("; ".join(getattr(v, "confidence_notes", []) or []))) + "." if getattr(v, "confidence_notes", None) else "")
+            + f"</div>{review}</div>")
+
+
+def score_label(score: int, lo: int = 30, hi: int = 65) -> str:
+    return "Proceed" if score < lo else "Avoid" if score > hi else "Verify Further"
+
+
+def clarity(conf: float) -> str:
+    """Confidence in words; never shown as 100%."""
+    return "Clear-cut" if conf >= 0.85 else "Fairly clear" if conf >= 0.65 else "Borderline"
 
 
 def categories(result) -> str:
@@ -319,14 +341,15 @@ def findings(result, kind: str, limit: int | None = None) -> str:
         if e.registry_ref:
             bits.append(f"checked against the {esc(registry_ref(e.registry_ref))}")
         if e.citation_ok is True:
-            bits.append("citation checked by the reviewer")
+            bits.append("quote checked against that line")
         elif e.citation_ok is False:
             bits.append("citation failed, not counted")
-        items.append(f"<div class='vs-item'><div class='pts' style='color:{col}'>{e.risk:+d}</div>"
+        pts = f"{e.risk:+d}" if e.risk else ("✓" if kind == "good" else "")
+        items.append(f"<div class='vs-item'><div class='pts' style='color:{col}'>{pts}</div>"
                      f"<div><div class='e'>{esc(_cap(e.explanation))}</div><div class='w'>{' · '.join(bits)}</div></div></div>")
     return (f"<div class='vs-find'><h5><span class='vs-dot' style='background:{col}'></span>{FIND_TITLE[kind]} "
             f"<span class='n'>{total}</span></h5>{''.join(items)}"
-            + (f"<div class='vs-item'><div></div><div class='w'>and {total - len(rows)} more in the full report</div></div>"
+            + (f"<div class='vs-item'><div></div><div class='w'>and {total - len(rows)} more in the evidence table below</div></div>"
                if total > len(rows) else "") + "</div>")
 
 
@@ -340,7 +363,12 @@ def steps(result) -> str:
     for line in result.trace:
         m = re.match(r"\[(\w+)\]\s*(.*)", line)
         agent, text = (m.group(1), m.group(2)) if m else ("", line)
-        items.append(f"<li><span class='a'>{esc(AGENT_NAMES.get(agent, agent.title()))}</span><span class='d'>{esc(text)}</span></li>")
+        text = re.sub(r"\bLLM\b", "AI", text)
+        text = re.sub(r"\s*\((?:t\d+(?:,\s*)?)+\)", "", text)
+        sent_back = "send back" in text or "sent back" in text
+        badge = "<span class='vs-sentback'>Sent back</span> " if sent_back else ""
+        items.append(f"<li{' class=sb' if sent_back else ''}><span class='a'>{esc(AGENT_NAMES.get(agent, agent.title()))}</span>"
+                     f"<span class='d'>{badge}{esc(text)}</span></li>")
     return "<ol class='vs-steps'>" + "".join(items) + "</ol>"
 
 

@@ -122,3 +122,35 @@ def test_specific_next_steps():
     v = verdict("Young Coders internship. Stipend Rs 80,000 per month.", "Nexora Careers", "careers@nexoratech.in",
                 links="careers.nexoratech.in/young-coders")
     assert any("official record" in s for s in v.next_steps)
+
+
+# --- P1: re-planning keeps what didn't change -----------------------------------------------------------------
+def test_replan_keeps_verified_facts_about_the_unchanged_message():
+    from oppcheck.agents.graph import evidence_diff
+    c = demo.brief_inbox()[0][2]
+    before = investigate(c, CFG, demo.DemoLLM(CFG, live=False))
+    u = demo.with_attachment(c, "fee_raised_upi.txt", open("data/demo/fee_raised_upi.txt", encoding="utf-8").read())
+    after = demo.carry_over(before, investigate(u, CFG, demo.DemoLLM(CFG, live=False)), CFG)
+    d = evidence_diff(before, after)
+    assert (d["verdict_before"], d["verdict_after"]) == ("Proceed", "Avoid")
+    assert not [e for e in d["removed"] if e.indicator == "registry_supported"]
+
+
+# --- S1/S2/S6 -------------------------------------------------------------------------------------------------
+def test_university_claim_and_shortener_are_flagged():
+    msg = ("Research Path 2027: summer research internship\nIn collaboration with Ashoka University & IIT Delhi "
+           "faculty!\nApply: bit.ly/research-path-2027")
+    case, _, _ = demo.build_case("instagram", "researchpath", "@researchpath", "", msg, "", [], [])
+    inds = {e.indicator for e in investigate(case, CFG, None).evidence}
+    assert {"unverified_affiliation", "link_shortener"} <= inds
+
+
+def test_avoid_with_money_gives_a_reporting_route():
+    v = verdict("Internship confirmed! Pay the Rs 2,000 registration fee to UPI ID: hr.desk@okaxis today.",
+                "HR", "hr.jobs@gmail.com")
+    assert v.label == "Avoid" and any("1930" in s for s in v.next_steps)
+
+
+def test_upi_finding_cites_the_upi_line():
+    text = "Registration fee: Rs 4,999 (limited seats)\nPay to researchpath.official@ybl"
+    assert [p.line for p in find_payments(text)] == [2]
