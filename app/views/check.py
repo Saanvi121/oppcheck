@@ -149,7 +149,7 @@ def run(c, progress=None):
     hist.insert(0, {"Time": _dt.datetime.now().strftime("%H:%M"), "Opportunity": c.subject or c.message.splitlines()[0][:60],
                     "Sender": c.sender.name, "Verdict": r.verdict.label, "Risk": r.verdict.risk_score})
     st.session_state["ai_used"] = {"live": getattr(llm, "live_calls", 0), "misses": llm.misses,
-                                   "failed": getattr(llm, "failed", 0), "why": demo.LAST_AI_ERROR.get("why", "")}
+                                   "failed": getattr(llm, "failed", 0), "why": getattr(demo, "LAST_AI_ERROR", {}).get("why", "")}
     return r, llm.misses
 
 
