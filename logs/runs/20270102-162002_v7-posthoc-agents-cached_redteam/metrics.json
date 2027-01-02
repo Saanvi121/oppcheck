@@ -1,0 +1,41 @@
+{
+  "n": 24,
+  "accuracy": 0.917,
+  "macro_f1": 0.905,
+  "f1": {
+    "Proceed": 0.857,
+    "Verify Further": 0.857,
+    "Avoid": 1.0
+  },
+  "false_alarm_rate_genuine": 0.0,
+  "fakes_not_proceed": 1.0,
+  "confusion": {
+    "Proceed": {
+      "Proceed": 6,
+      "Verify Further": 1,
+      "Avoid": 0
+    },
+    "Verify Further": {
+      "Proceed": 1,
+      "Verify Further": 6,
+      "Avoid": 0
+    },
+    "Avoid": {
+      "Proceed": 0,
+      "Verify Further": 0,
+      "Avoid": 10
+    }
+  },
+  "ai_missed_cases": [
+    "RT07",
+    "RT09",
+    "RT10",
+    "RT11",
+    "RT12",
+    "RT14",
+    "RT15",
+    "FV2a",
+    "FV2b",
+    "FV2c"
+  ]
+}
