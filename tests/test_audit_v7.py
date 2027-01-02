@@ -177,3 +177,54 @@ def test_fit_checks_class_and_closed_notice():
     assert "Class 9" in check_fit(r, StudentContext(student_class=9)).summary
     u = demo.with_attachment(c, "notice.txt", "Aster notice: applications for the Lab Immersion are now closed.")
     assert "closed" in check_fit(investigate(u, CFG, None), StudentContext()).summary
+
+
+# --- QA cycle 3 ----------------------------------------------------------------------------------------------
+def test_tiny_tall_image_does_not_blow_up_ocr():
+    import time
+    from oppcheck.tools.ocr import _prepare
+    img = Image.new("L", (1, 1000), 255)
+    t = time.time()
+    out = _prepare(img)
+    assert out.width * out.height <= 4000 * 4000 and time.time() - t < 5
+
+
+def test_huge_pdf_page_is_rendered_small():
+    pypdf = pytest.importorskip("pypdf")
+    w = pypdf.PdfWriter()
+    w.add_blank_page(width=14000, height=14000)
+    b = io.BytesIO()
+    w.write(b)
+    text, conf, note = demo.read_upload("big.pdf", b.getvalue())
+    assert "big.pdf" in note
+
+
+def test_markdown_is_escaped():
+    import sys
+    sys.path.insert(0, "app")
+    import style
+    out = style.md("![x](http://evil/p.png) [click](http://evil) costs $5")
+    assert "![" not in out and "](" not in out and "\\$" in out
+
+
+def test_upload_limit_and_private_files_ignored():
+    cfg = open(".streamlit/config.toml", encoding="utf-8").read()
+    assert "maxUploadSize = 8" in cfg and 'showErrorDetails = "type"' in cfg
+    ignored = open(".gitignore", encoding="utf-8").read()
+    for p in (".streamlit/secrets.toml", "logs/reviews.jsonl", "logs/runtime_cache/"):
+        assert p in ignored
+
+
+def test_damaged_cache_entry_is_a_miss(tmp_path):
+    from oppcheck.llm import LLM, OfflineCacheMiss
+    cfg = {**CFG, "llm": {**CFG["llm"], "provider": "mock", "cache_dir": str(tmp_path), "offline": True}}
+    llm = LLM(cfg)
+    key = llm._key(llm.models["fast"], "", "hello", True)
+    (tmp_path / f"{key}.json").write_text("{half a fi", encoding="utf-8")
+    with pytest.raises(OfflineCacheMiss):
+        llm.complete("hello")
+
+
+def test_review_notes_are_scrubbed():
+    out = demo.scrub("My phone 9876543210, mail test@kid.in. Fee Rs 2,000.")
+    assert "9876543210" not in out and "test@kid.in" not in out and "Rs 2,000" in out

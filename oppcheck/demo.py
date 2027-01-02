@@ -198,7 +198,13 @@ def save_review(case_id: str, verdict_label: str, decision: str, checklist_done:
     with open(REVIEWS, "a", encoding="utf-8") as f:
         f.write(json.dumps({"time": datetime.now().isoformat(timespec="seconds"), "case": case_id,
                             "system_verdict": verdict_label, "human_decision": decision,
-                            "checklist_items_done": checklist_done, "note": note[:500]}) + "\n")
+                            "checklist_items_done": checklist_done, "note": scrub(note)[:500]}) + "\n")
+
+
+def scrub(text: str) -> str:
+    """Remove phone numbers and email addresses from a review note before it's stored (audit Q6)."""
+    text = re.sub(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+", "[email removed]", text)
+    return re.sub(r"(?<!\d)(?:\+?\d[\d\s-]{8,}\d)(?!\d)", "[number removed]", text)
 
 
 FRIENDLY_SYSTEM = {

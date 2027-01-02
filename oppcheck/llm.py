@@ -148,7 +148,8 @@ class LLM:
         # New answers are written here. Evaluation runs write to the committed cache; the web app sets
         # OPPCHECK_RUNTIME_CACHE so answers about students' own messages stay out of git (audit Q8).
         rt = os.environ.get("OPPCHECK_RUNTIME_CACHE", "").strip()
-        self.write_dir = (ROOT / rt) if rt else self.cache_dir
+        default_dir = c.get("cache_dir", "logs/cache") == "logs/cache"
+        self.write_dir = (ROOT / rt) if rt and default_dir else self.cache_dir
         self.call_log = call_log
         self._last_call = 0.0
 
