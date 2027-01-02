@@ -46,6 +46,6 @@ Take their constraint, or use one of the prepared files (`data/demo/README.md` l
 - **Could it be unfair to small organisations?** Unknown or informal is at most Verify Further unless there is a concrete red flag (personal payment, imitation, ID request). Tested with informal and Hinglish rewrites.
 
 ## Before the demo
-- Open https://oppcheck.streamlit.app 5 minutes early. If it says the app has gone to sleep, click the wake-up button and wait about a minute. (A GitHub job visits it every 6 hours to prevent this, but check anyway.)
+- Open https://oppcheck.streamlit.app 5 minutes early and check that **Check an opportunity** says "AI agents are live" in the sidebar. If it says the app has gone to sleep, click the wake-up button and wait about a minute. (A GitHub job visits it every 6 hours to prevent this, but check anyway.)
 - Run `pytest -q tests/test_demo_flow.py`.
 - Optional close: after an Avoid verdict, click **Download report for a parent or teacher** to show what a student would hand to an adult.

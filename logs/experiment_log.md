@@ -208,3 +208,5 @@ Entry format:
 - AI agents: new "Automatic" mode (saved answers first, then the live model for anything new, within a daily budget of 350 calls and 15 new investigations per session) replaces the passcode toggle. Without a key the site says the agents are offline and the tool checks decide the AI steps. Progress is now real: the pipeline is streamed and each agent's step is shown as it finishes. 106 tests pass.
 
 - Key pickup: the app now reads the Gemini key straight from Streamlit secrets (several common names accepted), fails fast on a rejected key or missing model instead of retrying for minutes, stops calling the model for the rest of a check after a failure, and tells the student why in plain words. Tested with a working and a wrong key through AppTest secrets.
+
+- 2 Jan: Gemini key added to Streamlit secrets. Verified on the public site: a brand-new message ran all four agents live (4 AI calls), verdict Avoid. A hot redeploy had left an old core module loaded (AttributeError); fixed by a reboot and made the page tolerant of it.

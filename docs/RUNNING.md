@@ -65,6 +65,8 @@ Quota protection is automatic: a daily budget of 350 model calls (Gemini's free 
 `VERISCOPE_DAILY_AI_CALLS`) and 15 new investigations per browser session. When either runs out the site falls back to
 the tool checks and says so. Optional: also set `DEMO_PASSCODE = "..."` to require a passcode before any live call.
 
+If the site shows an error right after new code was pushed, open share.streamlit.io → the app's ⋮ menu → **Reboot**: a hot redeploy can keep an older copy of the core module in memory.
+
 Never put the key in the repository. Delete the secret (and the key in AI Studio) after the competition.
 
 ## Demo dry run
