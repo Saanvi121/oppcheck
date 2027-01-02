@@ -73,14 +73,14 @@ CSS = GLOBAL_CSS + """
 .vs-cat { border: 1px solid var(--vs-border); border-radius: 4px; padding: .75rem .85rem; background: var(--vs-obsidian); }
 .vs-cat .t { font: 600 .9rem/1.2 var(--vs-display); margin-bottom: .45rem; display:flex; justify-content:space-between; gap:.5rem; }
 .vs-cat .s { font-size: .8rem; color: var(--vs-muted); line-height: 1.4; }
-.vs-cat.none { opacity: .5; }
+.vs-cat.none { color: var(--vs-muted); border-style: dashed; }
 .vs-cat.bad { border-color: var(--vs-orange); }
 .vs-cat.good { border-color: var(--vs-green); }
 
 /* ---- findings lists ---- */
 .vs-find { margin: 0 0 1.3rem; }
-.vs-find h5 { font: 600 .95rem/1 var(--vs-display); margin: 0 0 .6rem; display:flex; align-items:center; gap:.5rem; }
-.vs-find h5 .n { color: var(--vs-faint); font-weight: 500; }
+.vs-find h4 { font: 600 .95rem/1 var(--vs-display); margin: 0 0 .6rem; display:flex; align-items:center; gap:.5rem; }
+.vs-find h4 .n { color: var(--vs-faint); font-weight: 500; }
 .vs-item { display:grid; grid-template-columns: 3.2rem 1fr; gap: .8rem; padding: .6rem 0; border-top: 1px solid var(--vs-border); }
 .vs-item .pts { font: 600 .85rem/1.4 var(--vs-display); text-align: right; }
 .vs-item .e { font-size: .92rem; line-height: 1.5; }
@@ -124,7 +124,7 @@ CSS = GLOBAL_CSS + """
 # Light palette for the printed report: same classes, same structure, readable on paper.
 PRINT_VARS = """
 :root { --vs-obsidian:#FFFFFF; --vs-graphite:#FFFFFF; --vs-raised:#F4F4F2; --vs-lime:#4E6B00; --vs-text:#15171A;
-  --vs-muted:#55585C; --vs-faint:#7A7D80; --vs-border:#D6D7D9; --vs-orange:#B04A14; --vs-green:#2E7345;
+  --vs-muted:#55585C; --vs-faint:#6B6E71; --vs-border:#D6D7D9; --vs-orange:#B04A14; --vs-green:#2E7345;
   --vs-display:'Space Grotesk', 'Inter', sans-serif; --vs-body:'Inter', system-ui, sans-serif; }
 """
 
@@ -146,6 +146,11 @@ def safety_note() -> str:
 
 
 # --------------------------------------------------------------------------- evidence helpers
+def md(text) -> str:
+    """Escape Markdown so text from a message or an AI model can't add links, images or formatting (audit Q4)."""
+    return re.sub(r"([\\`*_\[\]()!#<>|~{}+:$-])", r"\\\1", str(text))
+
+
 def severity(e) -> str:
     """'concern' | 'check' | 'good' | 'none' for one evidence row."""
     if e.indicator == "text_classifier" and e.risk < 15:
@@ -261,7 +266,8 @@ def file_header(case, result) -> str:
     return "<div class='vs-file'>" + "".join(f"<div><div class='k'>{k}</div><div class='v'>{v}</div></div>" for k, v in cells) + "</div>"
 
 
-def stamp(v) -> str:
+def stamp(v, lo: int = 30, hi: int = 65) -> str:
+    """The verdict panel. lo/hi are the thresholds actually used (Strictness moves them, audit Q16)."""
     col = VERDICT_VAR[v.label]
     pos = max(0, min(100, v.risk_score))
     review = ""
@@ -270,12 +276,13 @@ def stamp(v) -> str:
     return (f"<div class='vs-assess'><div class='k'>Overall assessment</div>"
             f"<div class='oc-stamp-label' style='color:{col}'>{esc(v.label)}</div>"
             f"<div class='oc-stamp-sub'>{esc(VERDICT_LINE[v.label])}</div>"
-            f"<div class='oc-meter' role='img' aria-label='Risk score {pos} out of 100'>"
+            f"<div class='oc-meter' role='img' aria-label='Risk score {pos} out of 100' "
+            f"style='grid-template-columns:{lo}fr {hi - lo}fr {100 - hi}fr'>"
             f"<span style='background:var(--vs-green)'></span><span style='background:var(--vs-faint)'></span>"
             f"<span style='background:var(--vs-orange)'></span><i style='left:calc({pos}% - 1px)'></i></div>"
-            f"<div class='oc-scale'><span>Proceed under 30</span><span>Verify further</span><span>Avoid over 65</span></div>"
+            f"<div class='oc-scale'><span>Proceed under {lo}</span><span>Verify further</span><span>Avoid over {hi}</span></div>"
             + (f"<div class='oc-facts'><b>{esc(v.label)} by safety rule.</b> " + esc("; ".join(v.hard_rules)).capitalize()
-               + (f" (the score alone would be {esc(score_label(pos))})." if score_label(pos) != v.label else ".")
+               + (f" (the score alone would be {esc(score_label(pos, lo, hi))})." if score_label(pos, lo, hi) != v.label else ".")
                + "</div>" if v.hard_rules else "")
             + f"<div class='oc-facts'>Risk score <b>{pos}</b> of 100. How clear-cut: <b title='{v.confidence:.2f}'>"
             f"{esc(clarity(v.confidence))}</b>. This says how far the score sits from a threshold and how much could be "
@@ -347,8 +354,8 @@ def findings(result, kind: str, limit: int | None = None) -> str:
         pts = f"{e.risk:+d}" if e.risk else ("✓" if kind == "good" else "")
         items.append(f"<div class='vs-item'><div class='pts' style='color:{col}'>{pts}</div>"
                      f"<div><div class='e'>{esc(_cap(e.explanation))}</div><div class='w'>{' · '.join(bits)}</div></div></div>")
-    return (f"<div class='vs-find'><h5><span class='vs-dot' style='background:{col}'></span>{FIND_TITLE[kind]} "
-            f"<span class='n'>{total}</span></h5>{''.join(items)}"
+    return (f"<div class='vs-find'><h4><span class='vs-dot' style='background:{col}'></span>{FIND_TITLE[kind]} "
+            f"<span class='n'>{total}</span></h4>{''.join(items)}"
             + (f"<div class='vs-item'><div></div><div class='w'>and {total - len(rows)} more in the evidence table below</div></div>"
                if total > len(rows) else "") + "</div>")
 

@@ -15,7 +15,7 @@ T = {
     "lime_dim": "#8FA945",
     "text": "#F0F0EC",
     "muted": "#999B9D",
-    "faint": "#6F7275",
+    "faint": "#878A8D",
     "border": "#343638",
     "orange": "#E58A59",
     "green": "#8FC79B",

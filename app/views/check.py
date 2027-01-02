@@ -37,6 +37,13 @@ if pending is not None and st.session_state.pop("select_pending", False):
 source = st.sidebar.radio("Offer to check", options, key="offer_source")
 
 
+@st.cache_data(show_spinner="Reading the image…", max_entries=16)
+def _poster_case(data: bytes, channel: str, sender: str, logos: tuple, label: str):
+    if len(data) > demo.MAX_BYTES:
+        raise ValueError("too large")
+    return demo.case_from_image(data, channel, sender, sender, list(logos), case_id=label)
+
+
 def pick_case():
     if source == PENDING:
         st.sidebar.caption("The message you sent from the home page. Choose another source above to switch.")
@@ -65,7 +72,12 @@ def pick_case():
             data, label = (pdir / f"{pid}.png").read_bytes(), pid
             channel, sender, logos = meta["channel"], meta["sender"], meta["logos"]
         st.session_state["poster_image"] = data
-        case, _ = demo.case_from_image(data, channel, sender, sender, logos, case_id=label)
+        try:
+            case, _ = _poster_case(data, channel, sender, tuple(logos), label)
+        except Exception:   # audit Q3: a damaged or oversized image is a message, not a crash
+            st.sidebar.warning("This image couldn't be read (damaged, too large or too slow to read). "
+                               "Try a PNG or JPG screenshot under 8 MB.")
+            return None
         return case
     st.session_state.pop("poster_image", None)
     if source == "Real fake (PIB-debunked)":
@@ -128,8 +140,8 @@ if source == OWN:
             st.caption(n)
 
 # ------------------------------------------------------------------ state
-key_now = (case.id, case.message, tuple(a.text for a in case.attachments), case.sender.address, tuple(case.links),
-           tuple(case.logos)) if case is not None else None
+# The whole case (and the strictness) decides whether a shown result is still current (audit Q2/Q16).
+key_now = (case.model_dump_json(exclude={"received"}), strict) if case is not None else None
 if "result" not in st.session_state or st.session_state.get("case_key") != key_now:
     st.session_state.update(result=None, before=None, case_key=key_now, active_case=case)
 
@@ -149,14 +161,14 @@ def run(c, progress=None):
         r = state
         if progress is not None and node in demo.STAGE:
             who, what = demo.STAGE[node]
-            progress.write(f"**{who}** finished {what}: {state.trace[-1].split('] ', 1)[-1] if state.trace else ''}")
+            progress.write(f"**{who}** finished {what}: {style.md(state.trace[-1].split('] ', 1)[-1]) if state.trace else ''}")
     if getattr(llm, "live_calls", 0):
         st.session_state["live_calls"] = st.session_state.get("live_calls", 0) + 1
     hist = st.session_state.setdefault("history", [])
     hist.insert(0, {"Time": _dt.datetime.now().strftime("%H:%M"), "Opportunity": c.subject or c.message.splitlines()[0][:60],
                     "Sender": c.sender.name, "Verdict": r.verdict.label, "Risk": r.verdict.risk_score})
     st.session_state["ai_used"] = {"live": getattr(llm, "live_calls", 0), "misses": llm.misses,
-                                   "failed": getattr(llm, "failed", 0), "why": getattr(demo, "LAST_AI_ERROR", {}).get("why", "")}
+                                   "failed": getattr(llm, "failed", 0), "why": getattr(llm, "error", "")}
     return r, llm.misses
 
 
@@ -192,7 +204,7 @@ with left:
                    + (": **unclear, a person should check it**" if oc is not None and oc < 60 else ""))
     st.markdown(style.letter(c, r.evidence if r is not None else None), unsafe_allow_html=True)
     for a in c.attachments:
-        with st.expander(f"Attachment: {a.name}"):
+        with st.expander(f"Attachment: {style.md(a.name)}"):
             st.code(a.text, language=None, wrap_lines=True)
 
     st.write("")
@@ -221,7 +233,7 @@ with right:
         st.markdown(style.empty_state(live), unsafe_allow_html=True)
     else:
         v = r.verdict
-        st.markdown(style.stamp(v), unsafe_allow_html=True)
+        st.markdown(style.stamp(v, 30 - strict, 65 - strict), unsafe_allow_html=True)
         used = st.session_state.get("ai_used") or {}
         if used.get("failed"):
             st.warning(f"The AI model couldn't be used for this message: {used.get('why', '')} "
@@ -234,9 +246,9 @@ with right:
         elif used.get("live"):
             st.caption(f"All four agents ran live on this message ({used['live']} AI calls).")
         st.markdown("##### Why")
-        st.markdown("\n".join(f"- {reason}" for reason in v.reasons))
+        st.markdown("\n".join(f"- {style.md(reason)}" for reason in v.reasons))
         if v.hard_rules:
-            st.markdown("**Safety rules applied:** " + "; ".join(v.hard_rules))
+            st.markdown("**Safety rules applied:** " + style.md("; ".join(v.hard_rules)))
 
         if st.session_state.before is not None:
             d = evidence_diff(st.session_state.before, r)
@@ -244,10 +256,10 @@ with right:
             st.markdown(f"Verdict **{d['verdict_before']} → {d['verdict_after']}**, "
                         f"risk {d['score_before']} → {d['score_after']}")
             for e in d["added"]:
-                st.markdown(f"- New ({e.risk:+d}): {e.explanation}")
+                st.markdown(f"- New ({e.risk:+d}): {style.md(e.explanation)}")
             for e in d["removed"]:
                 if e.risk != 0:
-                    st.markdown(f"- No longer applies ({e.risk:+d}): {e.explanation}")
+                    st.markdown(f"- No longer applies ({e.risk:+d}): {style.md(e.explanation)}")
             if getattr(r, "carried_over", 0):
                 st.caption(f"{r.carried_over} AI finding(s) about the original message were carried over: the message "
                            "didn't change, so they still hold. The new document was checked by the tools.")
@@ -256,7 +268,7 @@ with right:
             st.markdown("<div class='vs-review'>The reviewer agent rejected a finding and sent it back to be redone. "
                         "See <b>How this verdict was reached</b> below.</div>", unsafe_allow_html=True)
         st.markdown("##### What to do next")
-        st.markdown("\n".join(f"- {step}" for step in v.next_steps))
+        st.markdown("\n".join(f"- {style.md(step)}" for step in v.next_steps))
 
         fit = check_fit(r, StudentContext(today=today, max_fee=max_fee, can_travel=can_travel,
                                                      student_class=student_class))
@@ -266,7 +278,7 @@ with right:
             summary = fit.summary.rstrip(".") + "."
             st.caption(summary + " This never changes the safety assessment."
                        + (" It's shown for completeness: the offer should be avoided either way." if v.label == "Avoid" else ""))
-            st.markdown("\n".join(f"- {icon[it.ok]} · {it.check.capitalize()}: {it.detail}" for it in fit.items))
+            st.markdown("\n".join(f"- {icon[it.ok]} · {it.check.capitalize()}: {style.md(it.detail)}" for it in fit.items))
 
         st.markdown("##### Findings by category")
         st.caption("The official record is the organisation's own published details (fees, dates, contacts), "

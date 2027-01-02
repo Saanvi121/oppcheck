@@ -19,11 +19,11 @@ common.bootstrap("Veriscope")
 V = "views/"
 pages = {
     "home": st.Page(V + "home.py", title="Home", default=True),
+    "check": st.Page(V + "check.py", title="Check an opportunity", url_path="check"),
     "method": st.Page(V + "method.py", title="Behind the verdict", url_path="behind-the-verdict"),
     "results": st.Page(V + "results.py", title="Does it work?", url_path="results"),
     "review": st.Page(V + "review.py", title="Human review", url_path="review"),
     "about": st.Page(V + "about.py", title="About", url_path="about"),
-    "check": st.Page(V + "check.py", title="Check an opportunity", url_path="check"),
 }
 common.PAGES.update(pages)
 st.logo(common.LOGO, icon_image=common.LOGO, size="large")

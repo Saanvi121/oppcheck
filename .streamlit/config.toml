@@ -4,6 +4,12 @@ gatherUsageStats = false
 
 [client]
 toolbarMode = "minimal"
+# Errors show their type only, never server paths or tracebacks (audit Q3).
+showErrorDetails = "type"
+
+[server]
+# The app reads files up to 8 MB; refuse bigger uploads at the door (audit Q5).
+maxUploadSize = 8
 
 # Veriscope design tokens (mirrored in app/theme.py, the single source for custom CSS).
 [theme]
@@ -23,7 +29,7 @@ font = "Inter:https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&di
 headingFont = "Space Grotesk:https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&display=swap"
 headingFontWeights = [600, 600, 600, 600, 500, 500]
 headingFontSizes = ["2.6rem", "1.9rem", "1.35rem", "1.1rem", "1rem", "0.9rem"]
-chartCategoricalColors = ["#C8F15A", "#6F7275", "#8FC79B", "#E58A59", "#F0F0EC"]
+chartCategoricalColors = ["#C8F15A", "#878A8D", "#8FC79B", "#E58A59", "#F0F0EC"]
 
 [theme.sidebar]
 backgroundColor = "#111214"

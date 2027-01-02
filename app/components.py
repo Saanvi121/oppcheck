@@ -22,7 +22,8 @@ esc = lambda s: html.escape(str(s), quote=True)  # noqa: E731
 def _claim(cid: str, inner: str, cls: str = "") -> str:
     c = next(x for x in HERO_CLAIMS if x["id"] == cid)
     return (f'<button type="button" class="claim {cls}" data-claim="{cid}" data-n="{c["n"]}" '
-            f'aria-pressed="false" aria-label="Claim {c["n"]}: {esc(c["title"])}">{inner}</button>')
+            f'aria-pressed="false" aria-describedby="claimdesc-{cid}">{inner}'
+            f'<span class="sr" id="claimdesc-{cid}">claim {c["n"]}, {esc(c["title"])}</span></button>')
 
 
 def _advert() -> str:
@@ -156,7 +157,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--vs-lime); o
 .ad-org { font-size: 1.15rem; font-weight: 700; letter-spacing: .01em; }
 .ad-org2 { font-size: .8rem; color: #C9A54B; letter-spacing: .12em; text-transform: uppercase; }
 .ad-body { padding: 1.2rem 1.25rem .6rem; }
-.ad-eyebrow { font: 600 .72rem/1 Arial, sans-serif; letter-spacing: .14em; text-transform: uppercase; color: #9A7A2C; margin-bottom: .5rem; }
+.ad-eyebrow { font: 600 .72rem/1 Arial, sans-serif; letter-spacing: .14em; text-transform: uppercase; color: #7D6321; margin-bottom: .5rem; }
 .ad-title { font-size: 1.7rem; line-height: 1.12; margin: 0 0 .6rem; color: #14233F; }
 .ad-list { margin: .9rem 0; padding: 0 0 0 1.2rem; font-size: .98rem; line-height: 1.45; }
 .ad-list li { margin: .35rem 0; list-style: disc outside; }
@@ -201,6 +202,8 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--vs-lime); o
 .handle { position:absolute; top:0; bottom:0; width:2px; background: var(--vs-lime); display:none; pointer-events:none; }
 .handle span { position:absolute; top:50%; left:50%; width:30px; height:30px; margin:-15px 0 0 -15px; border-radius:50%; background: var(--vs-obsidian); border: 2px solid var(--vs-lime); }
 .compare .handle { display:block; }
+.layers:has(.slider:focus-visible) .handle span { box-shadow: 0 0 0 3px var(--vs-lime); }
+.sr { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
 .slider { position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor: ew-resize; margin:0; }
 .compare .slider { pointer-events: auto; }
 .compare .orig .claim { pointer-events: none; }
@@ -381,7 +384,15 @@ export default function (component) {
     if (t.dataset.act !== "all") stopTour();
     if (t.dataset.claim) return select(st.sel === t.dataset.claim && t.classList.contains("claim") ? null : t.dataset.claim);
     if (t.dataset.mode) return setMode(t.dataset.mode, t.dataset.mode === "forensic");
-    if (t.dataset.step) { const i = ids.indexOf(st.sel) + Number(t.dataset.step); if (ids[i]) select(ids[i]); return; }
+    if (t.dataset.step) {
+      const dir = t.dataset.step, i = ids.indexOf(st.sel) + Number(dir);
+      if (ids[i]) {
+        select(ids[i]);
+        const again = $(`.detail [data-step="${dir}"]:not([disabled])`) || $(".detail .dtitle");
+        if (again) { if (!again.matches("button")) again.setAttribute("tabindex", "-1"); again.focus(); }
+      }
+      return;
+    }
     if (t.dataset.act === "all") return investigateAll();
     if (t.dataset.act === "reset") return reset();
     if (t.dataset.cta) return setTriggerValue("cta", t.dataset.cta);
@@ -400,7 +411,10 @@ export default function (component) {
       const i = ids.indexOf(st.sel) + (e.key === "ArrowRight" ? 1 : -1); if (ids[i]) { e.preventDefault(); select(ids[i]); }
     }
   });
-  $(".slider").addEventListener("input", (e) => setPos(Number(e.target.value)));
+  $(".slider").addEventListener("input", (e) => {
+    setPos(Number(e.target.value));
+    e.target.setAttribute("aria-valuetext", `${Math.round(Number(e.target.value))}% forensic view`);
+  });
   const ro = new ResizeObserver(() => wireTo()); ro.observe($(".board"));
   window.addEventListener("resize", () => wireTo());
   setMode("advert");
@@ -411,8 +425,8 @@ export default function (component) {
 
 def _hero_html() -> str:
     chips = "".join(
-        f'<button type="button" class="chip" role="listitem" data-claim="{c["id"]}" aria-pressed="false" '
-        f'style="--c:{HERO_STATUS[c["status"]][1]}"><span class="dot"></span>{c["n"]} {esc(c["title"])}</button>'
+        f'<span role="listitem"><button type="button" class="chip" data-claim="{c["id"]}" aria-pressed="false" '
+        f'style="--c:{HERO_STATUS[c["status"]][1]}"><span class="dot"></span>{c["n"]} {esc(c["title"])}</button></span>'
         for c in HERO_CLAIMS)
     counts = {k: sum(c["status"] == k for c in HERO_CLAIMS) for k in HERO_STATUS}
     stats = "".join(f'<div class="stat"><b>{n}</b><span>{lab}</span></div>' for n, lab in [

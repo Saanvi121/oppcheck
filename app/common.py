@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import os
+
 import sys
 from pathlib import Path
 
@@ -49,6 +51,7 @@ def load_secrets() -> None:
 
 
 def bootstrap(title: str) -> None:
+    os.environ.setdefault("OPPCHECK_RUNTIME_CACHE", "logs/runtime_cache")   # audit Q8
     load_secrets()
     st.set_page_config(page_title=f"{title} · Veriscope", page_icon=ICON, layout="wide")
     st.markdown(style.CSS, unsafe_allow_html=True)

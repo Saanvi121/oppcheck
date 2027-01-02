@@ -21,3 +21,8 @@ data/public/*
 .vscode/
 .idea/
 logs/usage/
+
+# Runtime data written by the live app: never commit (audit Q6-Q8)
+.streamlit/secrets.toml
+logs/reviews.jsonl
+logs/runtime_cache/

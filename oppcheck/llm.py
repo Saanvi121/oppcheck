@@ -12,7 +12,9 @@ Agents only ever call `LLM.complete(...)`; they never import a provider SDK dire
 from __future__ import annotations
 
 import hashlib
+import os
 import json
+import threading
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -143,6 +145,10 @@ class LLM:
         self.offline = bool(c.get("offline", False))
         self.cache_dir = ROOT / c.get("cache_dir", "logs/cache")
         self.cache_dir.mkdir(parents=True, exist_ok=True)
+        # New answers are written here. Evaluation runs write to the committed cache; the web app sets
+        # OPPCHECK_RUNTIME_CACHE so answers about students' own messages stay out of git (audit Q8).
+        rt = os.environ.get("OPPCHECK_RUNTIME_CACHE", "").strip()
+        self.write_dir = (ROOT / rt) if rt else self.cache_dir
         self.call_log = call_log
         self._last_call = 0.0
 
@@ -161,16 +167,27 @@ class LLM:
         model = self.models[tier]
         key = self._key(model, system, prompt, json_mode)
         cache_file = self.cache_dir / f"{key}.json"
+        if not cache_file.exists() and self.write_dir != self.cache_dir:
+            cache_file = self.write_dir / f"{key}.json"
         start = time.monotonic()
 
+        text = None
         if cache_file.exists():
-            text = json.loads(cache_file.read_text(encoding="utf-8"))["text"]
+            try:
+                text = json.loads(cache_file.read_text(encoding="utf-8"))["text"]
+            except (json.JSONDecodeError, KeyError, OSError):
+                text = None     # a damaged or half-written entry is a cache miss (audit Q8)
+        if text is not None:
             resp = LLMResponse(text, self.backend.name, model, True, 0.0)
         elif self.offline:
             raise OfflineCacheMiss(f"No cached response for {tag or 'call'} ({key[:10]}).")
         else:
             text = self._call_with_retries(model, system, prompt, json_mode)
-            cache_file.write_text(json.dumps({"text": text, "model": model}), encoding="utf-8")
+            self.write_dir.mkdir(parents=True, exist_ok=True)
+            out = self.write_dir / f"{key}.json"
+            tmp = out.with_suffix(f".{os.getpid()}.{threading.get_ident()}.tmp")
+            tmp.write_text(json.dumps({"text": text, "model": model}), encoding="utf-8")
+            os.replace(tmp, out)      # atomic, so another session never reads half a file
             resp = LLMResponse(text, self.backend.name, model, False,
                                round(time.monotonic() - start, 3))
 

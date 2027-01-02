@@ -6,6 +6,8 @@ import csv
 import hmac
 import json
 import os
+import time
+import threading
 import re
 from datetime import date, datetime
 from pathlib import Path
@@ -293,9 +295,11 @@ def read_upload(name: str, data: bytes) -> tuple[str, float | None, str]:
         import pypdfium2 as pdfium
         from .tools.ocr import read_image
         pdf, texts, confs = pdfium.PdfDocument(data), [], []
-        for i in range(min(len(pdf), 5)):
+        for i in range(min(len(pdf), 3)):
             buf = io.BytesIO()
-            pdf[i].render(scale=2).to_pil().save(buf, format="PNG")
+            w, h = pdf[i].get_size()
+            scale = min(2.0, 3000 / max(w, h, 1))       # audit Q1: cap the bitmap at 3000 px
+            pdf[i].render(scale=scale).to_pil().save(buf, format="PNG")
             r = read_image(buf.getvalue())
             texts.append(r.text)
             confs.append(r.confidence)
@@ -340,6 +344,8 @@ def build_case(channel: str, sender_name: str, sender_address: str, subject: str
         if conf is not None:
             ocr_conf = conf if ocr_conf is None else min(ocr_conf, conf)
         attachments.append(Attachment(name=Path(name).name, text=text))
+    if len(message) > MAX_TEXT:
+        notes.append(f"The message is long, so only the first {MAX_TEXT:,} characters were checked.")
     if not message:
         return None, notes, ("Paste the text of the offer, or add a screenshot of it. "
                              "Without a message there is nothing to investigate.")
@@ -382,13 +388,26 @@ def _used_today() -> int:
         return 0
 
 
+_USAGE_LOCK = threading.Lock()
+
+
 def _count_live_call() -> None:
-    _USAGE.mkdir(parents=True, exist_ok=True)
-    f = _USAGE / f"{date.today().isoformat()}.json"
-    f.write_text(json.dumps({"calls": _used_today() + 1}))
+    """Server-wide daily counter; the lock keeps concurrent sessions from losing counts (audit Q9)."""
+    with _USAGE_LOCK:
+        _USAGE.mkdir(parents=True, exist_ok=True)
+        f = _USAGE / f"{date.today().isoformat()}.json"
+        tmp = f.with_suffix(".tmp")
+        tmp.write_text(json.dumps({"calls": _used_today() + 1}))
+        os.replace(tmp, f)
 
 
-LAST_AI_ERROR: dict = {}   # most recent live-model failure on this server, shown to the user in plain words
+LAST_AI_ERROR: dict = {}   # most recent live-model failure on this server, for the status line only
+CIRCUIT_MINUTES = 5
+_CIRCUIT = {"until": 0.0}  # after a failure, new checks skip the live model for a few minutes (audit Q9)
+
+
+def _circuit_open() -> bool:
+    return time.time() < _CIRCUIT["until"]
 
 
 def explain_ai_error(exc: Exception) -> str:
@@ -415,11 +434,14 @@ class AutoLLM(DemoLLM):
             super().__init__(config, live=False)
         self.live_calls = 0
         self.failed = 0
+        self.error = ""                 # this check's own failure, if any (audit Q10)
+        if _circuit_open():
+            self.can_go_live = False
 
     def complete(self, prompt, **kw):
         model = self.models[kw.get("tier", "fast")]
         key = self._key(model, kw.get("system", ""), prompt, kw.get("json_mode", True))
-        cached = (self.cache_dir / f"{key}.json").exists()
+        cached = (self.cache_dir / f"{key}.json").exists() or (self.write_dir / f"{key}.json").exists()
         if not cached and (not self.can_go_live or _used_today() >= DAILY_LIVE_BUDGET):
             self.misses += 1
             return LLMResponse("{}", self.backend.name, "cache-miss", True, 0.0)
@@ -429,7 +451,9 @@ class AutoLLM(DemoLLM):
             self.failed += 1
             self.misses += 1
             self.can_go_live = False            # don't keep a student waiting on a service that just failed
-            LAST_AI_ERROR.update(time=datetime.now().isoformat(timespec="seconds"), why=explain_ai_error(exc))
+            self.error = explain_ai_error(exc)
+            LAST_AI_ERROR.update(time=datetime.now().isoformat(timespec="seconds"), why=self.error)
+            _CIRCUIT["until"] = time.time() + CIRCUIT_MINUTES * 60
             return LLMResponse("{}", self.backend.name, "unavailable", True, 0.0)
         if not resp.cached:
             self.live_calls += 1
