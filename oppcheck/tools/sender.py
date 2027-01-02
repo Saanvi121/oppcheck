@@ -40,4 +40,6 @@ def check_sender(address: str) -> SenderCheck:
         if dc.status in {"lookalike", "homoglyph", "subdomain_trick"}:
             return SenderCheck("email", dc.status, dc.org, dc.detail)
         return SenderCheck("email", "unregistered", None, f"{domain} is not in the registry")
+    if a.lower() in ("", "unknown", "none", "n/a"):
+        return SenderCheck("unknown", "unverifiable", None, "no sender was given, so who sent it can't be checked")
     return SenderCheck("unknown", "unverifiable", None, "unrecognised sender format")

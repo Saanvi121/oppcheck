@@ -276,8 +276,19 @@ def _deterministic(state: RunState) -> list[Evidence]:
                 break
 
     # The offer's checkable facts against the official record, with no AI needed (A1/J1)
-    from ..tools.registry_facts import check as check_facts
+    from ..tools.registry_facts import check as check_facts, check_channel
     for o in claimed.values():
+        # Only when the message itself acts for the organisation: a forward that points to the official site
+        # (a teacher sharing a notice on WhatsApp) isn't the organisation recruiting there.
+        acts_for_org = claims_identity_personally(case, o) or not any(
+            check_domain(l).status == "official" and check_domain(l).org and check_domain(l).org.slug == o.slug
+            for l in case.links)
+        f = check_channel(o, case.channel, case.sender.address, case.links) if acts_for_org else None
+        if f:
+            ev.append(Evidence(claim_id=cid, claim="channel claim", source="meta", status="contradicted", risk=30,
+                               indicator="registry_contradicted", agent="verifier",
+                               registry_ref=f"{o.page}:L{f.reg_line}" if f.reg_line else o.page,
+                               explanation=f"{f.explanation} (checked by a deterministic tool)"))
         for f in check_facts(o, case.documents()):
             caution = f.topic == "caution"
             ev.append(Evidence(claim_id=cid, claim=f"{f.topic} claim", source=f"{f.source} L{f.msg_line}",

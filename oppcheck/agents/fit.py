@@ -29,6 +29,12 @@ class StudentContext(BaseModel):
     today: date = date(2027, 1, 15)
     max_fee: float | None = None      # None = no limit set; 0 = cannot pay anything
     can_travel: bool = True
+    student_class: int | None = None  # 6-12; None = not given
+
+
+CLASS_RANGE_RE = re.compile(r"\bclass(?:es)?\s+(\d{1,2})(?:\s*(?:-|–|to|and|&|or)\s*(\d{1,2}))?\b", re.I)
+CLOSED_RE = re.compile(r"\b(?:applications?|registrations?|entries)\b[^.]{0,60}?\b(?:are|is|have been|has been)\s+"
+                       r"(?:now\s+)?closed\b|\bno longer accepting\b", re.I)
 
 
 class FitItem(BaseModel):
@@ -65,8 +71,9 @@ def _official_deadlines(state: RunState) -> list[tuple[date, str]]:
 
 def _where(source: str, line: int) -> str:
     """'documents/terms.md', 9 -> 'attachment terms.md, line 9'; 'message', 3 -> 'message, line 3'."""
-    name = source.split("/", 1)[1] if source.startswith("documents/") else source
-    return f"{'attachment ' if source.startswith('documents/') else ''}{name}, line {line}"
+    if source.startswith("documents/") or source.endswith(".md"):
+        return f"official record {source.split('/')[-1]}, line {line}"   # a registry document (audit J8)
+    return f"{source}, line {line}"
 
 
 def check_fit(state: RunState, ctx: StudentContext) -> Fit:
@@ -93,6 +100,14 @@ def check_fit(state: RunState, ctx: StudentContext) -> Fit:
         days = (when - ctx.today).days
         items.append(FitItem(check="deadline", ok=True, detail=f"{days} day(s) left: {basis}"))
 
+    # 1b. A notice that applications have closed (audit J8)
+    for src, text in case.documents().items():
+        for i, line in enumerate(text.splitlines(), 1):
+            if CLOSED_RE.search(line):
+                items = [it for it in items if it.check != "deadline"]
+                items.append(FitItem(check="deadline", ok=False, detail=f"applications are closed ({_where(src, i)})"))
+                break
+
     # 2. Fee vs what the student can pay
     fees = []
     for text in case.documents().values():
@@ -115,6 +130,22 @@ def check_fit(state: RunState, ctx: StudentContext) -> Fit:
     if not ctx.can_travel:
         items.append(FitItem(check="travel", ok=not in_person,
                              detail="needs attending in person" if in_person else "can be done remotely or locally"))
+
+    # 4. Eligibility by class (audit J8)
+    if ctx.student_class is not None:
+        ranges = []
+        for m in CLASS_RANGE_RE.finditer(text):
+            a, b = int(m.group(1)), int(m.group(2) or m.group(1))
+            if 1 <= a <= 12 and 1 <= b <= 12:
+                ranges.append((min(a, b), max(a, b)))
+        if not ranges:
+            items.append(FitItem(check="eligibility", ok=None, detail="the offer doesn't say which classes can apply"))
+        else:
+            lo, hi = min(r[0] for r in ranges), max(r[1] for r in ranges)
+            ok = lo <= ctx.student_class <= hi
+            items.append(FitItem(check="eligibility", ok=ok,
+                                 detail=f"open to Class {lo}" + (f" to {hi}" if hi != lo else "")
+                                        + f"; the student is in Class {ctx.student_class}"))
 
     bad = [i for i in items if i.ok is False]
     label = state.verdict.label if state.verdict else ""

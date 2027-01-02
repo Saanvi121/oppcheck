@@ -111,6 +111,8 @@ with st.sidebar.expander("Student's situation"):
     max_fee = None if can_pay == "No limit set" else 0.0 if can_pay == "Cannot pay anything" else \
         float(st.number_input("Maximum fee (Rs)", min_value=0, value=500, step=100))
     can_travel = st.checkbox("Can travel to an in-person programme", value=True)
+    cls = st.selectbox("Class", ["Not given", 8, 9, 10, 11, 12], help="Checked against the classes the offer is open to.")
+    student_class = None if cls == "Not given" else int(cls)
 st.sidebar.markdown(style.safety_note(), unsafe_allow_html=True)
 
 # ------------------------------------------------------------------ intake for the student's own offer
@@ -256,7 +258,8 @@ with right:
         st.markdown("##### What to do next")
         st.markdown("\n".join(f"- {step}" for step in v.next_steps))
 
-        fit = check_fit(r, StudentContext(today=today, max_fee=max_fee, can_travel=can_travel))
+        fit = check_fit(r, StudentContext(today=today, max_fee=max_fee, can_travel=can_travel,
+                                                     student_class=student_class))
         if fit.items:
             icon = {True: ":green[Yes]", False: ":orange[No]", None: "Unclear"}
             st.markdown("##### Fit for this student")

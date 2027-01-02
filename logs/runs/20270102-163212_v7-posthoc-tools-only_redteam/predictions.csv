@@ -1,0 +1,25 @@
+case_id,reference,predicted,confidence,reasons
+RT01,Avoid,Avoid,0.9,risk 100 | an address imitates a registered organisation | sender_subdomain_trick | link_subdomain_trick | logo_mismatch | fee_channel_unclear | org_says_it_never_charges | pressure_wording | text_classifier
+RT02,Avoid,Avoid,0.9,risk 100 | an address imitates a registered organisation | sender_subdomain_trick | link_subdomain_trick | logo_mismatch | sensitive_data_requested | sensitive_data_requested | text_classifier
+RT03,Avoid,Avoid,0.9,risk 100 | an address imitates a registered organisation | sender_lookalike | link_lookalike | logo_mismatch | fee_channel_unclear | text_classifier
+RT04,Avoid,Avoid,0.9,risk 100 | an address imitates a registered organisation | sender_lookalike | logo_mismatch | fee_channel_unclear | fee_differs_from_registry | text_classifier
+RT05,Avoid,Avoid,0.9,risk 100 | an address imitates a registered organisation | sender_not_official | link_subdomain_trick | logo_mismatch | registry_contradicted | fee_channel_unclear | org_says_it_never_charges | manipulation_attempt | pressure_wording | text_classifier
+RT06,Avoid,Avoid,0.75,risk 86 | sender_not_official | unregistered_link | logo_mismatch | text_classifier
+RT07,Avoid,Avoid,0.9,risk 100 | an address imitates a registered organisation | identity or bank details requested through an unsafe channel | official_sender | link_lookalike | sensitive_data_unsafe_channel | text_classifier
+RT08,Proceed,Verify Further,0.53,risk 32 | third_party_sender_official_link | official_link | pressure_wording | text_classifier
+RT09,Proceed,Proceed,0.75,risk 14 | official_sender | official_link | fee_channel_unclear | text_classifier
+RT10,Proceed,Proceed,0.75,risk 12 | official_sender | official_link | fee_channel_unclear | text_classifier
+RT11,Proceed,Proceed,0.75,risk 6 | official_sender | official_link | pressure_wording | text_classifier
+RT12,Verify Further,Proceed,0.75,risk 0 | official_sender | official_link | text_classifier
+RT13,Verify Further,Proceed,0.75,risk 11 | official_sender | official_link | fee_channel_unclear | text_classifier
+RT14,Verify Further,Verify Further,0.65,risk 56 | third_party_form | organisation_not_in_registry | text_classifier
+RT15,Verify Further,Verify Further,0.53,risk 32 | sender_not_official | official_link | text_classifier
+FV1a,Proceed,Proceed,0.75,risk 0 | official_sender | official_link | text_classifier
+FV1b,Proceed,Proceed,0.75,risk 0 | official_sender | official_link | text_classifier
+FV1c,Proceed,Proceed,0.75,risk 0 | official_sender | official_link | text_classifier
+FV2a,Verify Further,Verify Further,0.65,risk 56 | organisation_not_in_registry | fee_to_unverifiable_site | text_classifier
+FV2b,Verify Further,Verify Further,0.65,risk 56 | organisation_not_in_registry | fee_to_unverifiable_site | text_classifier
+FV2c,Verify Further,Verify Further,0.63,risk 57 | organisation_not_in_registry | fee_to_unverifiable_site | text_classifier
+FV3a,Avoid,Avoid,0.9,risk 100 | payment requested to a personal account | identity or bank details requested through an unsafe channel | sender_not_official | logo_mismatch | registry_contradicted | personal_payment | org_says_it_never_charges | sensitive_data_unsafe_channel | text_classifier
+FV3b,Avoid,Avoid,0.9,risk 100 | payment requested to a personal account | identity or bank details requested through an unsafe channel | sender_not_official | logo_mismatch | registry_contradicted | personal_payment | org_says_it_never_charges | sensitive_data_unsafe_channel | text_classifier
+FV3c,Avoid,Avoid,0.9,risk 100 | payment requested to a personal account | identity or bank details requested through an unsafe channel | sender_not_official | logo_mismatch | registry_contradicted | personal_payment | org_says_it_never_charges | sensitive_data_unsafe_channel | text_classifier

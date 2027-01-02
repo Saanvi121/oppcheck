@@ -343,10 +343,22 @@ def build_case(channel: str, sender_name: str, sender_address: str, subject: str
     if not message:
         return None, notes, ("Paste the text of the offer, or add a screenshot of it. "
                              "Without a message there is nothing to investigate.")
+    def part_of_address(src, m):   # "mso.coord@okicici" or "hr@nexora.in" is an address, not a link (audit A12)
+        a, b = m.start(), m.end()
+        while a > 0 and not src[a - 1].isspace():
+            a -= 1
+        while b < len(src) and not src[b].isspace():
+            b += 1
+        return "@" in src[a:b]
     found = [m.group(0).rstrip("./") for src in [message] + [a.text for a in attachments] for m in LINK_RE.finditer(src)
-             if "@" not in src[max(0, m.start() - 1):m.start()]]
+             if not part_of_address(src, m)]
     given = [l.strip() for l in (links or "").split(",") if l.strip()]
-    all_links = list(dict.fromkeys(given + found))
+    norm = lambda l: re.sub(r"^(?:https?://)?(?:www\.)?", "", l.strip().lower()).rstrip("/")  # noqa: E731 (audit A13)
+    seen, all_links = set(), []
+    for l in given + found:
+        if norm(l) not in seen:
+            seen.add(norm(l))
+            all_links.append(l)
     first = message.splitlines()[0].strip()
     case = Case(id="CUSTOM", channel=channel or "other", received=received or date.today(),
                 sender=Sender(name=(sender_name or "").strip() or "Unknown sender",

@@ -167,3 +167,13 @@ def test_upi_finding_cites_the_upi_line():
 ])
 def test_verified_sender_content_concerns_are_not_proceed(name, addr, msg, links):
     assert verdict(msg, name, addr, links=links).label == "Verify Further"
+
+
+# --- J8: judge constraints that should change the Fit Check ---------------------------------------------------
+def test_fit_checks_class_and_closed_notice():
+    from oppcheck.agents.fit import StudentContext, check_fit
+    c = demo.brief_inbox()[0][2]
+    r = investigate(c, CFG, None)
+    assert "Class 9" in check_fit(r, StudentContext(student_class=9)).summary
+    u = demo.with_attachment(c, "notice.txt", "Aster notice: applications for the Lab Immersion are now closed.")
+    assert "closed" in check_fit(investigate(u, CFG, None), StudentContext()).summary

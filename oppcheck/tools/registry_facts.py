@@ -61,6 +61,36 @@ def _money_near_income(line: str) -> list[float]:
     return out
 
 
+CHANNEL_NAMES = {"whatsapp": "WhatsApp", "telegram": "Telegram", "gmail": "a personal Gmail account",
+                 "google_forms": "Google Forms"}
+
+
+def channel_used(channel: str, sender_address: str, links: list[str]) -> set[str]:
+    """Which 'never' channels this case actually arrived through or points to."""
+    used = set()
+    if channel in ("whatsapp", "telegram"):
+        used.add(channel)
+    addr = (sender_address or "").lower()
+    if addr.endswith("@gmail.com"):
+        used.add("gmail")
+    if any("forms.gle" in l or "docs.google.com/forms" in l for l in links):
+        used.add("google_forms")
+    return used
+
+
+def check_channel(org: Org, channel: str, sender_address: str, links: list[str]) -> FactCheck | None:
+    """v7 (audit A11): the record says the organisation never uses this channel, and the case uses it."""
+    nc = (org.facts or {}).get("never_channels")
+    if not nc:
+        return None
+    hit = [c for c in nc["channels"] if c in channel_used(channel, sender_address, links)]
+    if not hit:
+        return None
+    return FactCheck("channel", 0, "meta", _reg_line(org, nc["line"]),
+                     f"{org.name}'s official record says it never uses {CHANNEL_NAMES[hit[0]]} for this, "
+                     f"but this message came through it")
+
+
 def check(org: Org, documents: dict[str, str]) -> list[FactCheck]:
     facts = org.facts or {}
     out: list[FactCheck] = []

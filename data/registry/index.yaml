@@ -18,6 +18,7 @@ organisations:
     facts:   # checked by oppcheck/tools/registry_facts.py; "line" is text on nexora.md used to cite the line
       stipend: {amount: 8000, per: "per month", line: "Stipend:"}
       selection: {steps: "an online coding test, then a video interview", line: "Selection:"}
+      never_channels: {channels: [whatsapp, telegram, gmail], line: "never recruits through"}
 
   - slug: brightpath
     name: Brightpath Foundation
@@ -45,6 +46,7 @@ organisations:
     payment_channels: []
     page: dyi.md
     facts:
+      never_channels: {channels: [whatsapp, telegram, google_forms], line: "never accepted through"}
       stipend: {amount: 25000, per: "per team", line: "Grant:"}
 
   - slug: meridian
