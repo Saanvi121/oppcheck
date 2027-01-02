@@ -15,6 +15,9 @@ organisations:
     payment_channels: []          # never charges applicants
     page: nexora.md
     documents: [documents/nexora_internship_terms.md]
+    facts:   # checked by oppcheck/tools/registry_facts.py; "line" is text on nexora.md used to cite the line
+      stipend: {amount: 8000, per: "per month", line: "Stipend:"}
+      selection: {steps: "an online coding test, then a video interview", line: "Selection:"}
 
   - slug: brightpath
     name: Brightpath Foundation
@@ -27,6 +30,9 @@ organisations:
     payment_channels: []
     page: brightpath.md
     documents: [documents/brightpath_application_guide.md]
+    facts:
+      stipend: {amount: 50000, per: "per year", line: "Amount:"}
+      selection: {steps: "a shortlist, then an online interview", line: "Selection:"}
 
   - slug: dyi
     name: Department of Youth Innovation
@@ -38,6 +44,8 @@ organisations:
     logo_id: dyi-emblem
     payment_channels: []
     page: dyi.md
+    facts:
+      stipend: {amount: 25000, per: "per team", line: "Grant:"}
 
   - slug: meridian
     name: Meridian Science Trust
@@ -61,6 +69,9 @@ organisations:
     logo_id: veridian-tower-navy
     payment_channels: [apply.veridian.ac.in]
     page: veridian.md
+    facts:
+      selection: {steps: "an online application with a 500-word essay", line: "Selection:"}
+      no_guarantee: {topics: [publication, award, admission], line: "does not guarantee"}
 
   - slug: codespark
     name: CodeSpark Learning Pvt Ltd
@@ -72,6 +83,8 @@ organisations:
     logo_id: codespark-yellow-bolt
     payment_channels: [codespark.in/checkout]
     page: codespark.md
+    facts:
+      no_guarantee: {topics: [job], line: "no job guarantees"}
 
   - slug: horizonbank
     name: Horizon Bank Ltd
@@ -94,6 +107,9 @@ organisations:
     logo_id: greenleaf-leaf-green
     payment_channels: []
     page: greenleaf.md
+    facts:
+      stipend: {amount: 3000, per: "for the 4 weeks", line: "Stipend:"}
+      selection: {steps: "a short writing sample, then a phone call with the HR team", line: "Selection:"}
 
   - slug: aster
     name: Aster Life Sciences Pvt Ltd
@@ -128,6 +144,9 @@ organisations:
     logo_id: pinnacle-peak-grey
     payment_channels: [pinnaclejys.org/apc]
     page: pinnacle.md
+    facts:
+      indexed: {value: false, line: "not indexed"}
+      no_guarantee: {topics: [], line: ""}
 
   - slug: shikshasetu
     name: Shiksha Setu Trust
@@ -139,3 +158,6 @@ organisations:
     logo_id: shikshasetu-bridge-red
     payment_channels: []
     page: shikshasetu.md
+    facts:
+      stipend: {amount: 20000, per: "for one year", line: "Amount:"}
+      selection: {steps: "marks, a short statement and family income", line: "Selection is based"}

@@ -288,7 +288,11 @@ def build_case(channel: str, sender_name: str, sender_address: str, subject: str
         files = files[:MAX_FILES]
     reader = reader or read_upload
     for name, data in files:
-        text, conf, note = reader(name, data)
+        try:
+            text, conf, note = reader(name, data)
+        except Exception as exc:   # v7 (audit A5): a damaged or disguised file is skipped, never a crash
+            text, conf, note = "", None, (f"{name}: couldn't be read ({type(exc).__name__}), so it was skipped. "
+                                          "If it's a screenshot, try saving it again as PNG or JPG.")
         notes.append(note)
         text = text.strip()[:MAX_TEXT]
         if not text:

@@ -25,6 +25,7 @@ class Org:
     payment_channels: tuple[str, ...] = ()
     page: str = ""
     documents: tuple[str, ...] = ()
+    facts: dict = field(hash=False, compare=False, default_factory=dict)  # machine-checkable facts (registry_facts.py)
 
 
 @lru_cache(maxsize=1)
@@ -35,7 +36,7 @@ def load_registry(registry_dir: Path = REGISTRY_DIR) -> tuple[Org, ...]:
         orgs.append(Org(
             slug=o["slug"], name=o["name"], aliases=tuple(o.get("aliases", [])), type=o["type"],
             domains=tuple(o["domains"]), email_domains=tuple(o["email_domains"]),
-            social=o.get("social", {}), logo_id=o.get("logo_id", ""),
+            social=o.get("social", {}), logo_id=o.get("logo_id", ""), facts=o.get("facts", {}) or {},
             payment_channels=tuple(o.get("payment_channels", [])), page=o["page"],
             documents=tuple(o.get("documents", [])),
         ))

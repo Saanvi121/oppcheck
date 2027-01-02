@@ -45,6 +45,70 @@ def mentioned_orgs(text: str) -> list[Org]:
     return found
 
 
+AFFILIATION_BEFORE = re.compile(
+    r"(in (?:association|partnership|collaboration|alliance) with|partner(?:ed|ing)? with|affiliated (?:to|with)|"
+    r"certified by|certificates? (?:from|by|issued by|signed by)|endorsed by|approved by|recogni[sz]ed by|accredited by|backed by|supported by|sponsored by|"
+    r"mentors? (?:from|at)|faculty (?:from|of)|professors? (?:from|at)|in tie-?up with|powered by|"
+    r"official partner of|a partner of|associated with)\s+(?:the\s+)?$", re.I)
+INCIDENTAL_BEFORE = re.compile(r"(\b(?:at|near|opposite|beside|inside|outside|hosted at|held at|venue:?|"
+                               r"visit to|trip to|talk by someone from)\s+(?:the\s+)?)$", re.I)
+INCIDENTAL_AFTER = re.compile(r"^\s*(?:'s)?\s*(office|offices|campus|auditorium|building|premises|hall|centre|"
+                              r"center|headquarters|hq|lab|labs)\b", re.I)
+ROLE_RANK = {"identity": 3, "affiliation": 2, "incidental": 1}
+
+
+def org_mentions(text: str) -> dict[str, tuple[Org, str]]:
+    """Registry organisations named in the text, with the role of the strongest mention:
+    identity (the offer presents itself as the organisation), affiliation (claims a partnership or endorsement)
+    or incidental (named only as a venue or reference). Audit finding J2: a mention is not a claim to be it."""
+    out: dict[str, tuple[Org, str]] = {}
+    for o in mentioned_orgs(text):
+        names = sorted(set(o.aliases) | {o.name}, key=len, reverse=True)
+        best = None
+        for alias in names:
+            for m in re.finditer(rf"(?<![\w-]){re.escape(alias)}(?![\w-])", text, re.I):
+                before, after = text[max(0, m.start() - 60):m.start()], text[m.end():m.end() + 30]
+                if AFFILIATION_BEFORE.search(before):
+                    role = "affiliation"
+                elif INCIDENTAL_BEFORE.search(before) or INCIDENTAL_AFTER.search(after):
+                    role = "incidental"
+                else:
+                    role = "identity"
+                if best is None or ROLE_RANK[role] > ROLE_RANK[best]:
+                    best = role
+        out[o.slug] = (o, best or "identity")
+    return out
+
+
+def _alias_tokens(o: Org) -> set[str]:
+    toks = set()
+    for a in set(o.aliases) | {o.name}:
+        t = re.sub(r"[^a-z]", "", a.lower())
+        if len(t) >= 5:
+            toks.add(t)
+        first = re.sub(r"[^a-z]", "", a.split()[0].lower()) if a.split() else ""
+        if len(first) >= 5:
+            toks.add(first)
+    return toks
+
+
+def claims_identity_personally(case, o: Org) -> bool:
+    """The sender presents themself as the organisation (name or address, "I am from X", "X HR", a signature),
+    so an official link in the message does not make it a harmless forward (audit finding J3)."""
+    who = re.sub(r"[^a-z]", "", (case.sender.name + " " + case.sender.address).lower())
+    if any(t in who for t in _alias_tokens(o)):
+        return True
+    text = " ".join([case.subject] + list(case.documents().values()))
+    for a in sorted(set(o.aliases) | {o.name}, key=len, reverse=True):
+        al = re.escape(a)
+        if re.search(rf"((i am|i'm|we are|this is|writing)\s+(?:\w+\s+){{0,3}}(?:from|with|at|on behalf of)\s+(?:the\s+)?{al}|"
+                     rf"{al}\s+(hr|team|recruitment|careers|admissions|hiring)\b|"
+                     rf"(hr|recruitment|admissions|hiring)\s+(team|department|desk|cell)?\s*(of|at|,|-)\s*{al}|"
+                     rf"(regards|sincerely|thanks)[,!]?\s*(?:\n|\s)+.{{0,40}}{al})", text, re.I):
+            return True
+    return False
+
+
 def run(state: RunState, llm: LLM | None = None, focus: list[str] | None = None) -> RunState:
     case = state.case
     if focus is None:
@@ -80,8 +144,10 @@ def _deterministic(state: RunState) -> list[Evidence]:
         if o:
             claimed[o.slug] = o
     text = " ".join([case.sender.name, case.subject] + list(case.documents().values()))
-    for o in mentioned_orgs(text):
-        claimed[o.slug] = o
+    roles = org_mentions(text)
+    for slug, (o, role) in roles.items():
+        if role == "identity":
+            claimed[slug] = o
     for c in state.claims:
         if c.kind == "org_identity":
             for o in mentioned_orgs(c.text + " " + c.quote):
@@ -101,13 +167,18 @@ def _deterministic(state: RunState) -> list[Evidence]:
                            registry_ref=sender.org.page if sender.org else ""))
     else:
         has_official_link = bool(official_link_orgs)
-        if claimed and not has_official_link:
+        impersonates = any(claims_identity_personally(case, o) for o in claimed.values())
+        if claimed and (not has_official_link or impersonates):
             risk, ind = (30, "personal_email_claims_org") if sender.status == "free_mail" else (20, "sender_not_official")
+            if has_official_link:
+                risk -= 5   # it may be real staff on the wrong channel; the sender still has to be checked
             orgs = ", ".join(o.name for o in claimed.values())
             ev.append(Evidence(claim_id=cid, claim=s_src, source="meta", status="contradicted", risk=risk,
                                indicator=ind, agent="verifier",
                                explanation=f"{sender.detail}; the message presents itself as {orgs}, "
-                                           f"whose official contacts differ"))
+                                           f"whose official contacts differ"
+                                           + ("; an official link in the message doesn't change who sent it"
+                                              if has_official_link else "")))
         elif claimed:
             ev.append(Evidence(claim_id=cid, claim=s_src, source="meta", status="info", risk=5,
                                indicator="third_party_sender_official_link", agent="verifier",
@@ -163,6 +234,29 @@ def _deterministic(state: RunState) -> list[Evidence]:
                                explanation="claims to be a government scheme but uses no .gov.in or .nic.in address; "
                                            "real schemes are run from official government websites"))
 
+    # Claimed partnerships and incidental mentions (J2): named, but not presented as the sender
+    for slug, (o, role) in roles.items():
+        if slug in claimed:
+            continue
+        if role == "affiliation":
+            ev.append(Evidence(claim_id=cid, claim=f"affiliation with {o.name}", source="meta", status="unverified",
+                               risk=15, indicator="unverified_affiliation", agent="verifier", registry_ref=o.page,
+                               explanation=f"says it is linked with {o.name}, but this message doesn't come from "
+                                           f"{o.name} and its official record can't confirm the link"))
+        else:
+            ev.append(Evidence(claim_id=cid, claim=f"mentions {o.name}", source="meta", status="info", risk=0,
+                               indicator="organisation_mentioned", agent="verifier",
+                               explanation=f"mentions {o.name} only as a place or reference, not as the sender"))
+
+    # The offer's checkable facts against the official record, with no AI needed (A1/J1)
+    from ..tools.registry_facts import check as check_facts
+    for o in claimed.values():
+        for f in check_facts(o, case.documents()):
+            ev.append(Evidence(claim_id=cid, claim=f"{f.topic} claim", source=f"{f.source} L{f.msg_line}",
+                               status="contradicted", risk=30, indicator="registry_contradicted", agent="verifier",
+                               registry_ref=f"{o.page}:L{f.reg_line}" if f.reg_line else o.page,
+                               explanation=f"{f.explanation} (checked by a deterministic tool)"))
+
     # Organisation not in the registry at all
     if not claimed:
         ev.append(Evidence(claim_id=cid, claim="organisation", source="meta", status="unverified", risk=15,
@@ -183,7 +277,7 @@ def _llm_checks(state: RunState, llm: LLM | None, focus: list[str] | None) -> li
     if focus:
         prompt += ("\n\nNOTE: an earlier answer for these claims cited registry lines that did not contain the "
                    "quoted words. Copy registry_quote exactly from the cited line, or answer not_covered.")
-    out = llm_json(llm, prompt, tier="fast", tag="verifier" + ("-recheck" if focus else ""))
+    out = llm_json(llm, prompt, tier="fast", tag="verifier" + ("-recheck" if focus else ""), state=state)
     ev, pos = [], 0
     by_id = {c.id: c for c in claims}
     for chk in out.get("checks", []) if isinstance(out, dict) else []:

@@ -44,8 +44,10 @@ def _has_official_link(state: RunState) -> bool:
     return any(check_domain(l).status == "official" for l in state.case.links)
 
 
-GUARANTEE_RE = re.compile(r"(\bguarantee[ds]?\b|गारंटी|100% (?:job|placement|selection)|no interview|"
-                          r"direct(?:ly)? selected|direct selection|selected without)", re.I)
+GUARANTEE_RE = re.compile(r"(\bg\s?u\s?a\s?r\s?a\s?n\s?t\s?e\s?e\s?[ds]?\b|\bg[ua]{1,2}r[ae]?n?t[ei]{1,2}[ds]?\b|"
+                          r"\bgaurant\w*|\bguarnt\w*|गारंटी|100% (?:job|placement|selection|publication|admission)|"
+                          r"\bassured (?:selection|placement|job|publication|admission|seat)|\bsure[- ]shot\b|"
+                          r"no interview|direct(?:ly)? selected|direct selection|selected without|selection without)", re.I)
 NEGATED_RE = re.compile(r"\b(no|not|never|does not|doesn't|without any)\b[^.]{0,25}$", re.I)
 
 DISCOUNT_RE = re.compile(r"\b(\d{1,2})% off\b|discount", re.I)
@@ -71,6 +73,8 @@ def run(state: RunState, llm: LLM | None = None, focus: list[str] | None = None)
         # the LLM re-assesses all terms, so its earlier indicators are replaced
         state.evidence = [e for e in state.evidence if not (e.agent == "fees" and e.indicator.startswith("terms_"))]
     state.evidence += new
+    if focus is None:
+        state.evidence += _post_checks(state)   # v7 tool checks, added after the AI step so its prompt is unchanged
     state.log("fees", f"{sum(1 for c in state.claims if c.kind == 'fee')} payment requests, "
               f"{sum(1 for c in state.claims if c.kind == 'data_request')} data requests, "
               f"{len(new)} terms indicators from the LLM")
@@ -177,6 +181,17 @@ def _deterministic(state: RunState) -> list[Evidence]:
     return ev
 
 
+def _post_checks(state: RunState) -> list[Evidence]:
+    from ..tools.data_requests import find_personal_requests
+    ev = []
+    for src, text in state.case.documents().items():
+        for r in find_personal_requests(text):
+            ev.append(Evidence(claim_id=f"{src}:L{r.line}", claim=r.text[:120], source=f"{src} L{r.line}",
+                               status="unverified", risk=12, indicator="personal_details_by_chat", agent="fees",
+                               explanation=f"asks for personal details ({r.item.replace('_', ' ')}) by reply or chat"))
+    return ev
+
+
 def _llm_indicators(state: RunState, llm: LLM | None, focus: list[str] | None) -> list[Evidence]:
     if llm is None:
         return []
@@ -186,7 +201,7 @@ def _llm_indicators(state: RunState, llm: LLM | None, focus: list[str] | None) -
     if focus:
         prompt += ("\n\nNOTE: an earlier answer quoted words that were not on the cited lines. "
                    "Copy each quote exactly from its line, or leave the indicator out.")
-    out = llm_json(llm, prompt, tier="fast", tag="fees" + ("-recheck" if focus else ""))
+    out = llm_json(llm, prompt, tier="fast", tag="fees" + ("-recheck" if focus else ""), state=state)
     ev, up, down = [], 0, 0
     for k, ind in enumerate(out.get("indicators", []) if isinstance(out, dict) else []):
         typ = ind.get("type")

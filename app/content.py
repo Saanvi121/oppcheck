@@ -111,9 +111,14 @@ CATEGORIES = [
      "warning": ["A claim the registry directly rules out (+30 each, up to +60)",
                  "A limitation the offer hides, such as a journal that isn't indexed (+15)",
                  "Two supplied documents giving different dates (+15, and a person reviews it)",
-                 "An organisation that isn't in the registry at all, so nothing can be checked (+15)"],
-     "counts": "A checked contradiction is a concrete red flag. Not being in the registry leads to Verify Further, not Avoid.",
-     "indicators": ["registry_supported", "registry_contradicted", "registry_caution", "organisation_not_in_registry", "sources_disagree"]},
+                 "An organisation that isn't in the registry at all, so nothing can be checked (+15, counted once, not again for the sender and link)",
+                 "A claimed partner, certifier or sponsor that can't be confirmed from the partner's own record (+15)"],
+     "counts": "A checked contradiction is a concrete red flag, and it stops a Proceed even from a verified address. "
+               "Stipend, selection, guarantee and indexing claims are also checked by a plain-code tool against the "
+               "record. An organisation that is only mentioned (\u201chosted at\u201d, \u201clike\u201d) is noted, not treated as the sender. "
+               "Not being in the registry leads to Verify Further, not Avoid.",
+     "indicators": ["registry_supported", "registry_contradicted", "registry_caution", "organisation_not_in_registry",
+                    "sources_disagree", "unverified_affiliation", "organisation_mentioned"]},
     {"id": "branding", "title": "Logos and branding",
      "summary": "Is a real organisation's logo being used by someone else?",
      "examines": "The logos shown in the message or poster, compared with who actually sent it.",
@@ -141,9 +146,12 @@ CATEGORIES = [
      "positive": ["Documents requested only through the organisation's official portal (shown as verified, 0 points)",
                   "No personal documents requested before an official application process"],
      "warning": ["ID or bank details requested by reply, chat or form (+50, always Avoid)",
-                 "ID or bank details requested with no clear channel (+20)"],
-     "counts": "Asking for ID or bank details over chat or a form is a hard rule.",
-     "indicators": ["documents_via_official_portal", "sensitive_data_requested", "sensitive_data_unsafe_channel"]},
+                 "ID or bank details requested with no clear channel (+20)",
+                 "School ID, marksheets, photos or parents' numbers asked for by reply or chat (+12)"],
+     "counts": "Asking for ID or bank details over chat or a form is a hard rule. Other personal details add less, "
+               "because schools and real programmes do sometimes need them, through an official route.",
+     "indicators": ["documents_via_official_portal", "sensitive_data_requested", "sensitive_data_unsafe_channel",
+                    "personal_details_by_chat"]},
     {"id": "promises", "title": "Promises and pressure",
      "summary": "Is it promising outcomes no genuine programme can, or rushing you?",
      "examines": "Guarantees, prizes you never applied for, promises out of proportion to the work, and urgency wording. Terms are judged by an AI agent that has to quote the line it relies on.",

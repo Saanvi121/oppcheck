@@ -34,10 +34,16 @@ def _prepare(img: Image.Image) -> Image.Image:
     return img.filter(ImageFilter.SHARPEN)
 
 
+MAX_PIXELS = 40_000_000
+Image.MAX_IMAGE_PIXELS = MAX_PIXELS
+
+
 def read_image(data: bytes | str, lang: str = "eng+hin") -> OcrResult:
     import pytesseract
 
     img = Image.open(io.BytesIO(data) if isinstance(data, bytes) else data)
+    if img.width * img.height > MAX_PIXELS:   # v7 (audit A5): refuse decompression bombs before decoding
+        raise ValueError(f"image is {img.width}x{img.height}, larger than the {MAX_PIXELS // 1_000_000} MP limit")
     prep = _prepare(img)
     d = pytesseract.image_to_data(prep, lang=lang, config="--psm 6", output_type=pytesseract.Output.DICT)
     lines: dict[tuple, list[str]] = {}

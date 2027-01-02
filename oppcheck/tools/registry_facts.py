@@ -1,0 +1,105 @@
+"""Deterministic checks of an offer's claims against facts in the registry (audit findings A1/J1).
+
+Before this, only the AI verifier compared claims such as the stipend or selection process with the registry,
+so without a working AI step a verified sender could advertise anything. These checks need no AI: each fact has
+a machine-readable value in data/registry/index.yaml (`facts:`) and a `line` hint so the evidence can cite the
+exact registry line.
+"""
+
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass
+
+from .payments import AMOUNT_RE, parse_amount
+from .registry import REGISTRY_DIR, Org
+
+INCOME_NEAR = re.compile(r"(stipend|salary|pay(?:ment)? of|earn|grant|scholarship|award|prize|amount)", re.I)
+NO_SELECTION = re.compile(r"(no (?:test|exam|interview)s?\b|without (?:any )?(?:test|exam|interview|selection)|"
+                          r"direct(?:ly)? (?:selected|selection|admission)|no selection process|"
+                          r"selected without|skip the (?:test|interview))", re.I)
+GUARANTEE_WORDS = r"(guarantee[ds]?|guarnteed|gaurant\w*|assured|assure[sd]?|sure[- ]shot|100%|confirmed|promised)"
+GUARANTEE_TOPICS = {
+    "publication": r"(publish\w*|publication|paper|journal|co-?author\w*)",
+    "admission": r"(admission|admit|universit\w*|college|ivy)",
+    "award": r"(award|prize|medal)",
+    "job": r"(job|placement|employment|pre-placement|ppo)",
+}
+INDEXED = re.compile(r"(indexed in|scopus|web of science|\bwos\b|ugc[- ]care|pubmed)", re.I)
+NEGATION = re.compile(r"\b(not|no|never|isn't|is not|does not|doesn't|without)\b", re.I)
+
+
+@dataclass
+class FactCheck:
+    topic: str          # stipend | selection | guarantee | indexing
+    msg_line: int       # 1-based line in the message / document
+    source: str         # "message" or attachment name
+    reg_line: int       # 1-based line on the organisation's registry page (0 if not found)
+    explanation: str
+
+
+def _reg_line(org: Org, hint: str) -> int:
+    try:
+        for i, line in enumerate((REGISTRY_DIR / org.page).read_text(encoding="utf-8").splitlines(), 1):
+            if hint.lower() in line.lower():
+                return i
+    except OSError:
+        pass
+    return 0
+
+
+def _money_near_income(line: str) -> list[float]:
+    out = []
+    for m in AMOUNT_RE.finditer(line):
+        raw = m.group(1) or m.group(2)
+        if raw and raw.strip(",") and INCOME_NEAR.search(line[max(0, m.start() - 40):m.start()]):
+            out.append(parse_amount(raw))
+    return out
+
+
+def check(org: Org, documents: dict[str, str]) -> list[FactCheck]:
+    facts = org.facts or {}
+    out: list[FactCheck] = []
+    for src, text in documents.items():
+        for i, line in enumerate(text.splitlines(), 1):
+            low = line.lower()
+            # 1. stipend / award amount far from the official one
+            st = facts.get("stipend")
+            if st:
+                for amt in _money_near_income(line):
+                    if amt >= 1.5 * st["amount"] or amt <= 0.5 * st["amount"]:
+                        out.append(FactCheck("stipend", i, src, _reg_line(org, st["line"]),
+                                             f"the message promises Rs {amt:,.0f}, but {org.name}'s official record "
+                                             f"gives Rs {st['amount']:,.0f} ({st.get('per', 'total')})"))
+                        break
+            # 2. "no test / no interview / direct selection" when the official process has steps
+            sel = facts.get("selection")
+            if sel and NO_SELECTION.search(line):
+                out.append(FactCheck("selection", i, src, _reg_line(org, sel["line"]),
+                                     f"the message says selection needs no test or interview, but {org.name}'s "
+                                     f"official selection is: {sel['steps']}"))
+            # 3. a guarantee the organisation explicitly does not give
+            for topic in facts.get("no_guarantee", {}).get("topics", []):
+                pat = GUARANTEE_TOPICS.get(topic)
+                m = re.search(GUARANTEE_WORDS, line, re.I)
+                if pat and m and re.search(pat, line, re.I) and not NEGATION.search(line[max(0, m.start() - 20):m.start()]):
+                    out.append(FactCheck("guarantee", i, src, _reg_line(org, facts["no_guarantee"]["line"]),
+                                         f"the message promises a guaranteed {topic}, but {org.name}'s official record "
+                                         f"says it does not guarantee this"))
+                    break
+            # 4. claimed indexing when the journal is not indexed
+            ix = facts.get("indexed")
+            if ix is not None and not ix.get("value", True):
+                m = INDEXED.search(line)
+                if m and not NEGATION.search(low[max(0, m.start() - 25):m.start()]):
+                    out.append(FactCheck("indexing", i, src, _reg_line(org, ix["line"]),
+                                         f"the message says the journal is indexed ({m.group(0)}), but "
+                                         f"{org.name}'s official record says it is not indexed in major databases"))
+    # one row per topic and line
+    seen, uniq = set(), []
+    for f in out:
+        k = (f.topic, f.source, f.msg_line)
+        if k not in seen:
+            seen.add(k)
+            uniq.append(f)
+    return uniq

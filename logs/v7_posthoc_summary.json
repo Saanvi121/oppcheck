@@ -1,0 +1,72 @@
+{
+  "dev/tools": {
+    "macro_f1": 0.798,
+    "accuracy": 0.85,
+    "n": 20,
+    "ai_missed": null,
+    "run": "20270102-162037_v7-posthoc-tools-only_dev"
+  },
+  "dev/agents": {
+    "macro_f1": 1.0,
+    "accuracy": 1.0,
+    "n": 20,
+    "ai_missed": 1,
+    "run": "20270102-162038_v7-posthoc-agents-cached_dev"
+  },
+  "test/tools": {
+    "macro_f1": 0.891,
+    "accuracy": 0.9,
+    "n": 40,
+    "ai_missed": null,
+    "run": "20270102-162038_v7-posthoc-tools-only_test"
+  },
+  "test/agents": {
+    "macro_f1": 0.944,
+    "accuracy": 0.95,
+    "n": 40,
+    "ai_missed": 2,
+    "run": "20270102-162038_v7-posthoc-agents-cached_test"
+  },
+  "redteam/tools": {
+    "macro_f1": 0.856,
+    "accuracy": 0.875,
+    "n": 24,
+    "ai_missed": null,
+    "run": "20270102-162038_v7-posthoc-tools-only_redteam"
+  },
+  "redteam/agents": {
+    "macro_f1": 0.905,
+    "accuracy": 0.917,
+    "n": 24,
+    "ai_missed": 0,
+    "run": "20270102-162039_v7-posthoc-agents-cached_redteam"
+  },
+  "realworld/tools": {
+    "macro_f1": 0.621,
+    "accuracy": 0.958,
+    "n": 24,
+    "ai_missed": null,
+    "run": "20270102-162039_v7-posthoc-tools-only_realworld"
+  },
+  "realworld/agents": {
+    "macro_f1": 0.667,
+    "accuracy": 1.0,
+    "n": 24,
+    "ai_missed": 0,
+    "run": "20270102-162039_v7-posthoc-agents-cached_realworld"
+  },
+  "posters/tools": {
+    "macro_f1": 1.0,
+    "accuracy": 1.0,
+    "n": 6,
+    "ai_missed": null,
+    "run": "20270102-162040_v7-posthoc-tools-only_posters"
+  },
+  "posters/agents": {
+    "macro_f1": 1.0,
+    "accuracy": 1.0,
+    "n": 6,
+    "ai_missed": 1,
+    "run": "20270102-162042_v7-posthoc-agents-cached_posters"
+  }
+}

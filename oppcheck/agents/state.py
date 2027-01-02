@@ -52,6 +52,7 @@ class Verdict(BaseModel):
     human_review: bool
     human_review_reasons: list[str] = Field(default_factory=list)
     hard_rules: list[str] = Field(default_factory=list)
+    confidence_notes: list[str] = Field(default_factory=list)   # why confidence was lowered (v7)
 
 
 class RunState(BaseModel):
@@ -65,6 +66,7 @@ class RunState(BaseModel):
     verdict: Verdict | None = None
     trace: list[str] = Field(default_factory=list)          # human-readable log of hand-offs
     scam_probability: float | None = None
+    ai_steps_missed: int = 0       # AI steps that returned nothing (no saved answer, model unavailable or no model)
 
     def log(self, who: str, msg: str):
         self.trace.append(f"[{who}] {msg}")

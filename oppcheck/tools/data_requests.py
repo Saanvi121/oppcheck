@@ -53,3 +53,27 @@ def find_data_requests(text: str) -> list[DataRequest]:
                 channel = "unclear"
             out.append(DataRequest(item, i, channel, line.strip()))
     return out
+
+
+# v7 (audit J3): personal details a student might be asked for. Lower stakes than ID or bank details, but a
+# stranger collecting them by chat is still a warning sign; an official portal or the school is the safe route.
+PERSONAL = {
+    "school_id": re.compile(r"\b(school|student) id(?: card)?\b", re.I),
+    "marksheet": re.compile(r"\b(mark ?sheets?|report cards?|grade cards?)\b", re.I),
+    "photo": re.compile(r"\b(passport[- ]size photo|photographs?|selfie|your photo)\b", re.I),
+    "parent_contact": re.compile(r"\b(parents?'?s?|father'?s?|mother'?s?|guardian'?s?) (?:phone|mobile|contact|whatsapp|number)", re.I),
+    "home_address": re.compile(r"\b(home|residential) address\b", re.I),
+    "date_of_birth": re.compile(r"\b(date of birth|dob)\b", re.I),
+}
+PERSONAL_UNSAFE_RE = re.compile(r"\b(reply|send|share|whatsapp|dm|message|forms\.gle|docs\.google|email (?:us|it|them|to))\b", re.I)
+
+
+def find_personal_requests(text: str) -> list[DataRequest]:
+    out = []
+    for i, line in enumerate(text.splitlines(), start=1):
+        if NEGATION_RE.search(line) or re.search(r"\bnever\b", line, re.I) or PORTAL_RE.search(line):
+            continue
+        items = [k for k, rx in PERSONAL.items() if rx.search(line)]
+        if items and PERSONAL_UNSAFE_RE.search(line):
+            out.append(DataRequest(", ".join(items), i, "unsafe", line.strip()))
+    return out

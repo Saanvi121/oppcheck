@@ -77,7 +77,8 @@ def check_domain(text: str) -> DomainCheck:
             if sk == od or sk.endswith("." + od):
                 return DomainCheck(domain, "homoglyph", org,
                                    f"uses non-Latin characters to imitate {od}")
-        return DomainCheck(domain, "homoglyph", None, "contains non-Latin characters")
+        # v7 (audit A6): an international domain that imitates nothing in the registry is just unknown.
+        return DomainCheck(domain, "unknown", None, "uses non-Latin characters and isn't an official domain in the registry")
 
     # 3. official name used as a subdomain of someone else's domain
     reg = registrable(domain)
@@ -95,4 +96,11 @@ def check_domain(text: str) -> DomainCheck:
         if (0 < dist <= 2 and len(b) >= 5) or same_name_other_ending:
             return DomainCheck(domain, "lookalike", org,
                                f"{reg} differs from official {od_reg} by {dist} character(s)")
+    # 5. v7 (audit A4): the official name plus extra words ("nexoratech-careers.in", "nexoratechjobs.com")
+    label = reg.split(".")[0].replace("-", "")
+    for od, org in official.items():
+        b = registrable(od).split(".")[0].replace("-", "")
+        if len(b) >= 6 and b in label and label != b:
+            return DomainCheck(domain, "lookalike", org,
+                               f"{reg} adds words to the official name {registrable(od)}")
     return DomainCheck(domain, "unknown", None, "not an official domain in the registry")

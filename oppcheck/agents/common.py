@@ -59,11 +59,19 @@ def to_line(value) -> int:
     return int(m.group(0)) if m else 0
 
 
-def llm_json(llm: LLM | None, prompt: str, *, tier: str = "fast", tag: str = "") -> dict:
-    """Call the LLM for JSON. Any failure returns {} so the deterministic pipeline still produces a verdict."""
+def llm_json(llm: LLM | None, prompt: str, *, tier: str = "fast", tag: str = "", state=None) -> dict:
+    """Call the LLM for JSON. Any failure returns {} so the deterministic pipeline still produces a verdict.
+    When `state` is given, an AI step that produced nothing is counted in state.ai_steps_missed."""
+    def missed():
+        if state is not None:
+            state.ai_steps_missed += 1
+        return {}
     if llm is None:
-        return {}
+        return missed()
     try:
-        return llm.complete(prompt, tier=tier, json_mode=True, tag=tag).json() or {}
+        resp = llm.complete(prompt, tier=tier, json_mode=True, tag=tag)
+        if getattr(resp, "model", "") in ("cache-miss", "unavailable"):
+            return missed()
+        return resp.json() or {}
     except (json.JSONDecodeError, ValueError, KeyError):
-        return {}
+        return missed()

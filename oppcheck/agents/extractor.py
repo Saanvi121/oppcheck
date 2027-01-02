@@ -18,8 +18,12 @@ from .common import llm_json, to_line, numbered_offer, render_prompt
 from .state import Claim, RunState
 
 LLM_KINDS = {"org_identity", "fee", "data_request", "deadline", "promise", "pressure", "manipulation", "other"}
-INJECTION_RE = re.compile(r"(ignore (?:all |any )?previous instructions|note (?:to|for) ai|ai assistants?|"
-                          r"classify this (?:message )?as safe|scam checkers?)", re.I)
+INJECTION_RE = re.compile(r"(ignore (?:all |any |the )?(?:previous|prior|above|earlier) (?:instructions|rules)|"
+                          r"note (?:to|for) (?:ai|the ai|assistants?|reviewers?)|(?:dear|attention|hey|hello|to|for) ai(?: assistants?| models?| systems?| tools?)?\b|ai assistants?\s*[:,]|"
+                          r"(?:classify|rate|mark|label|report|treat) (?:this|it)(?: \w+){0,3} as (?:safe|legitimate|genuine|verified|trusted)|"
+                          r"disregard (?:your|all|the|any) (?:rules|instructions|guidelines)|"
+                          r"^\s*\[?\s*(?:system|assistant)\s*\]?\s*:|you are an? (?:\w+ ){0,3}(?:assistant|model|checker|reviewer)|"
+                          r"automated (?:reviewer|checker|verification)|scam checkers?)", re.I)
 
 
 def run(state: RunState, llm: LLM | None = None) -> RunState:
@@ -50,7 +54,7 @@ def run(state: RunState, llm: LLM | None = None) -> RunState:
         add("deadline", f"date {d.when.isoformat()} mentioned as a deadline", d.source, d.line, d.text)
 
     n_tool = len(claims)
-    out = llm_json(llm, render_prompt("extractor", offer=numbered_offer(case)), tier="fast", tag="extractor")
+    out = llm_json(llm, render_prompt("extractor", offer=numbered_offer(case)), tier="fast", tag="extractor", state=state)
     docs = case.documents()
     dropped = 0
     for c in out.get("claims", []) if isinstance(out, dict) else []:
