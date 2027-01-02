@@ -46,7 +46,15 @@ else:
         decision = st.radio("Reviewer decision", ["Agree with Veriscope", "Change to Proceed",
                                                    "Change to Verify Further", "Change to Avoid"], horizontal=True)
         note = st.text_area("Note (no personal details)")
-        if st.button("Save review", type="primary"):
+        saved = st.session_state.get("human_review_for") == st.session_state.get("case_key")
+        if st.button("Save review", type="primary", disabled=saved):
             demo.save_review(c.id, v.label, decision, done, note)
-            st.success(f"Review saved. {done} of {len(demo.ESCALATION_CHECKLIST)} checklist items done.")
+            final = v.label if decision == "Agree with Veriscope" else decision.removeprefix("Change to ")
+            st.session_state.update(human_review_for=st.session_state.get("case_key"), human_label=final,
+                                    human_checklist=done)
+            st.rerun()
+        if saved:
+            st.success(f"Review saved: a person decided **{st.session_state['human_label']}** "
+                       f"({st.session_state['human_checklist']} of {len(demo.ESCALATION_CHECKLIST)} checklist items "
+                       "done). The check page now shows this decision above Veriscope's.")
 common.footer()

@@ -233,6 +233,12 @@ with right:
         st.markdown(style.empty_state(live), unsafe_allow_html=True)
     else:
         v = r.verdict
+        if st.session_state.get("human_review_for") == st.session_state.get("case_key"):
+            st.markdown(f"<div class='vs-review'>Reviewed by a person: <b>{style.esc(st.session_state['human_label'])}</b>. "
+                        "Their decision takes priority over the automatic assessment below.</div>", unsafe_allow_html=True)
+        elif v.human_review:
+            st.caption("This result is waiting for a person to review it (Send to human review, below). "
+                       "Don't act on it until then.")
         st.markdown(style.stamp(v, 30 - strict, 65 - strict), unsafe_allow_html=True)
         used = st.session_state.get("ai_used") or {}
         if used.get("failed"):
