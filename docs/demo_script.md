@@ -52,8 +52,9 @@ Aster case:
 - Default set: **Frozen test set (40)**, run once as v3. "The tools alone beat the agents, 0.82 to 0.73 macro-F1. We
   published that, found three faults and fixed them." Point at *Verify Further found*: keyword 0/9, single prompt
   1/9.
-- Switch to **Independent red team (24)**: 24 hard cases written by someone who hadn't seen the code, after v3. The
-  current agents score 0.905 macro-F1 (6 of 7 Verify Further); the single prompt scores 0.65.
+- Switch to **Independent red team (24)**: 24 hard cases written by a reviewer who hadn't seen the code, after v3.
+  v4 was checked on them cold (0.91 macro-F1 for the agents). The current v7 agents score 0.95, but that's post-hoc:
+  say so. The single prompt scores 0.65 and finds 1 of 7 Verify Further cases.
 - **Real fakes, PIB Fact Check (24)**: reconstructions of publicly debunked fakes; none waved through.
 - Later test-set runs are in the "post-hoc" expander and are never presented as a fair test.
 

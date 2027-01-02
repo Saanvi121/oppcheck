@@ -108,6 +108,33 @@ Brief guideline 6 asks for normal, disruption and adversarial tests. 15 scripted
 
 Optimistic, because v4 was designed from v3's test errors. Remaining errors: C019 (genuine principal's circular) → Verify Further; C059 (SMS "typing job" with a ₹450 fee) → Verify Further instead of Avoid. C059 is the cost of rule 5: with no concrete red flag in the text, the fairness rule caps it at Verify Further. The student is still told not to pay and to check first.
 
+## v7: the audit pass (post-hoc, 2 Jan 2027)
+
+An audit by four independent reviewer agents (judge, adversarial tester, QA/security, UX/presenter) found that a
+verified sender could launder a false programme (stipend, selection, guarantee or indexing claims), that mentioning
+an organisation was treated as claiming to be it, and that several payment and guarantee wordings slipped through.
+v7 adds record checks that need no AI, identity vs mention, rules 6–8 and coverage-aware confidence
+(`docs/risk_rubric.md`, `docs/audit_report.md`). Every split was re-run with saved AI answers only
+(`scripts/eval_v7.py`, run folders `*_v7-posthoc-*`). **All v7 numbers are post-hoc**: the fixes were designed from
+the audit probes, and some touch red-team cases (RT12), so none of these is a new fair test.
+
+| Set | Tools only v6 → v7 | Agents v6 → v7 | Verify Further found (agents v7) |
+| --- | --- | --- | --- |
+| Test (40), post-hoc | 0.89 → 0.92 | 0.94 → 0.94 | 9 of 9 |
+| Red team (24), post-hoc | 0.81 → 0.91 | 0.91 → 0.95 | 7 of 7 |
+| Development (20) | 0.80 → 0.80 | 0.94 → 1.00 | 5 of 5 |
+| PIB real fakes (24), accuracy | 0.96 → 0.96 | 1.00 → 1.00 | 4 of 4 |
+| Posters (6), accuracy | 0.83 → 1.00 | 1.00 → 1.00 | 1 of 1 |
+| Disruption (15), tools only | 15/15 → 15/15 | | |
+
+No genuine offer was rejected on any set (false alarms 0%), and every fake stayed out of Proceed. The agents' AI
+steps are replayed from saved answers; where v7 changed an AI step's input, that step had no saved answer and the
+tools decided it. That happened for 1 case on dev, 2 on test, 3 on red team, 1 on PIB and 2 on posters, and those
+verdicts carry a lower confidence that says so. Re-running the reviewers' own probes: the adversarial set went from
+36 to 51 of 52 expected verdicts; the judge's 26 probes no longer include a verified sender whose false claims are
+rated Proceed. The one remaining disagreement (cash handed to "my assistant" at a school gate: the tester expected
+Verify Further, v7 says Avoid) is deliberate: money to a person is a concrete warning sign.
+
 ## Real fakes debunked by PIB Fact Check (v6)
 
 24 reconstructions: 20 real student-targeted fakes, written in our own words from the fact-check coverage, plus 4 genuine-style government controls. 5 of the fakes were held out: written and hashed before a single run, then run once. Agents 24/24 (held-out 5/5). Tools only 23/24 (held-out 4/5). Single LLM 20/24: it called all 4 controls Proceed without being able to check them. Keyword baseline 13/24, waving 7 fakes through. v6 adds the government-claim rule and Devanagari Hindi detection. Dev, test, red-team, poster and disruption results are unchanged after v6. Full write-up: `docs/real_world.md`.

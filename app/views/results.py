@@ -38,8 +38,8 @@ else:
         "test": "Run once, frozen, as v3: the plain-code tools beat the agents (0.82 vs 0.73 macro-F1) and the single "
                 "prompt found few Verify Further cases. We published that, found three faults, and fixed them; later "
                 "versions are checked on the red team and the other sets, not re-scored here as if fair.",
-        "redteam": "24 hard cases written by someone who hadn't seen the code, after v3. It tests whether the fixes hold "
-                   "on cases nobody tuned on.",
+        "redteam": "24 hard cases written by a reviewer who hadn't seen the code, after v3. v4 was checked on them "
+                   "cold. Later versions (up to v7) have seen their errors, so read the v7 score as post-hoc.",
         "realworld": "Reconstructions of fakes that India's PIB Fact Check publicly debunked. None is a genuine offer, so only "
                      "accuracy applies.",
         "dev": "The development set the rules were built on: good for spotting regressions, not a test of accuracy.",
