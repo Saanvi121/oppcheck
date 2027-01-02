@@ -62,6 +62,8 @@ INSTITUTION_CLAIM_RE = re.compile(
     r"(?:\s+(?:of\s+)?[A-Z][\w.-]*){0,3})")
 SHORTENERS = {"bit.ly", "tinyurl.com", "t.ly", "cutt.ly", "rb.gy", "is.gd", "shorturl.at", "tiny.cc", "goo.gl",
               "rebrand.ly", "linktr.ee", "ow.ly", "s.id"}
+OTHER_INSTITUTION_AFTER = re.compile(r"^\s+(?:[A-Za-z]+\s+){0,2}(?:[Ss]chool|[Vv]idyalaya|[Cc]ollege|[Kk]indergarten|"
+                                     r"Academy|Tuitions?|Tutorials|Classes|Coaching|Institute|Centre|Center)\b")
 ROLE_RANK = {"identity": 3, "affiliation": 2, "incidental": 1}
 
 
@@ -73,9 +75,17 @@ def org_mentions(text: str, sender_name: str = "") -> dict[str, tuple[Org, str]]
     for o in mentioned_orgs(text):
         names = sorted(set(o.aliases) | {o.name}, key=len, reverse=True)
         found: set[str] = set()
+        skipped = False
         for alias in names:
             for m in re.finditer(rf"(?<![\w-]){re.escape(alias)}(?![\w-])", text, re.I):
                 before, after = text[max(0, m.start() - 60):m.start()], text[m.end():m.end() + 30]
+                # "Aster Public School" is a different institution that shares a word with the organisation
+                oi = OTHER_INSTITUTION_AFTER.match(after)
+                phrase = (m.group(0) + oi.group(0)).lower().split() if oi else []
+                own = [n.lower().split() for n in names]
+                if oi and not any(phrase == n[:len(phrase)] for n in own):
+                    skipped = True
+                    continue
                 if AFFILIATION_BEFORE.search(before):
                     role = "affiliation"
                 elif INCIDENTAL_BEFORE.search(before) or INCIDENTAL_AFTER.search(after):
@@ -93,6 +103,8 @@ def org_mentions(text: str, sender_name: str = "") -> dict[str, tuple[Org, str]]
             best = "identity"
         else:
             best = "incidental" if found else "identity"
+        if skipped and not found:
+            continue          # only a different institution with a similar name was mentioned
         out[o.slug] = (o, best)
     return out
 

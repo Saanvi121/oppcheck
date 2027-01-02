@@ -371,6 +371,10 @@ def build_case(channel: str, sender_name: str, sender_address: str, subject: str
         if norm(l) not in seen:
             seen.add(norm(l))
             all_links.append(l)
+    if not channel or channel == "auto":      # infer from the sender (final review: email senders showed as WhatsApp)
+        a = (sender_address or "").strip()
+        channel = ("email" if re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", a) else "instagram" if a.startswith("@")
+                   else "whatsapp" if re.fullmatch(r"\+?[\d\s-]{8,}", a) else "other")
     first = message.splitlines()[0].strip()
     case = Case(id="CUSTOM", channel=channel or "other", received=received or date.today(),
                 sender=Sender(name=(sender_name or "").strip() or "Unknown sender",

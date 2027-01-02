@@ -24,6 +24,8 @@ PAYEE_RISK = {
     "personal_upi": (45, "contradicted", "personal_payment", "money goes to a personal UPI ID, not an organisation"),
     "qr_code": (45, "contradicted", "personal_payment", "money goes to a QR code shared on chat, not an organisation"),
     "bank_transfer": (40, "contradicted", "personal_payment", "money goes to a bank account shared in the message"),
+    "untraceable": (45, "contradicted", "personal_payment", "money is asked for as a gift card, voucher or "
+                    "cryptocurrency, which can't be traced or refunded"),
     "person": (30, "contradicted", "fee_to_a_person", "money handed or sent to a person, not the organisation"),
     "unofficial_link": (35, "contradicted", "fee_to_unofficial_site", "payment page is not an official domain"),
     "unspecified": (15, "unverified", "fee_channel_unclear", "a payment is requested but the channel is unclear"),
@@ -45,12 +47,15 @@ def _has_official_link(state: RunState) -> bool:
     return any(check_domain(l).status == "official" for l in state.case.links)
 
 
-GUARANTEE_RE = re.compile(r"(\bg\s?u\s?a\s?r\s?a\s?n\s?t\s?e\s?e\s?[ds]?\b|\bg[ua]{1,2}r[ae]?n?t[ei]{1,2}[ds]?\b|"
-                          r"\bgaurant\w*|\bguarnt\w*|गारंटी|100% (?:job|placement|selection|publication|admission)|"
+GUARANTEE_RE = re.compile(r"(\bg[\W_]?u[\W_]?a[\W_]?r[\W_]?[ae]?[\W_]?n[\W_]?t[\W_]?[ei][\W_]?e?[\W_]?[ds]?\b|"
+                          r"\bg[ua]{1,2}r[ae]?n?t[ei]{1,2}[ds]?\b|\bgaurant\w*|\bguarnt\w*|गारंटी|"
+                          r"100 ?(?:%|percent) (?:job|placement|selection|publication|admission)|"
                           r"\bassured (?:selection|placement|job|publication|admission|seat)|\bsure[- ]shot\b|"
+                          r"\bpakk[ae] (?:selection|job|placement|admission)|\bdefinitely (?:be )?(?:selected|placed|admitted|published)|"
                           r"no interview|direct(?:ly)? selected|direct selection|selected without|selection without|"
                           r"ensures? (?:your )?(?:admission|selection|placement)|guaranteed admission|"
-                          r"(?:all|every) (?:\w+ ){0,2}(?:will be|get) (?:published|selected|admitted|placed))", re.I)
+                          r"(?:all|every) (?:\w+ ){0,2}(?:will be|get) (?:published|selected|admitted|placed)|"
+                          r"(?:all|every) (?:\w+ ){0,2}(?:gets?|will get|receives?) (?:a |an )?(?:job|placement|admission|publication))", re.I)
 NEGATED_RE = re.compile(r"\b(no|not|never|does not|doesn't|without any)\b[^.]{0,25}$", re.I)
 
 DISCOUNT_RE = re.compile(r"\b(\d{1,2})% off\b|discount", re.I)

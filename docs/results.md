@@ -1,6 +1,6 @@
 # Results
 
-**Every Veriscope version beat both baselines and caught every fake, on every set, and the final version re-plans correctly in all 15 disruption scenarios.** On 40 test cases frozen before the agents were built, the official v3 pipeline scored macro-F1 0.73 against 0.66 for a single LLM prompt and 0.32 for a keyword filter, which rejected 77% of genuine offers. v3's faults were then fixed as v4, which reached **0.91 on 24 independently written red-team cases** (v3: 0.76, single prompt: 0.65) and gave the same, correct verdict for the same offer written in formal English, informal English and Hinglish.
+**The agents beat both baselines on every set, no version rejected a genuine offer on the reported sets, and the final version re-plans correctly in all 15 disruption scenarios.** (Not every configuration did: on the red team, the v3 tools-only pipeline scored 0.53 against 0.65 for a single LLM prompt.) On 40 test cases frozen before the agents were built, the official v3 pipeline scored macro-F1 0.73 against 0.66 for a single LLM prompt and 0.32 for a keyword filter, which rejected 77% of genuine offers. v3's faults were then fixed as v4, which reached **0.91 on 24 independently written red-team cases** (v3: 0.76, single prompt: 0.65) and gave the same, correct verdict for the same offer written in formal English, informal English and Hinglish. v7 (the audit pass) is reported separately below and is post-hoc throughout.
 
 ![Frozen test results](figures/results_test.png)
 

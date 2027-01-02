@@ -37,7 +37,8 @@ def intake(key: str, expanded_details: bool = False):
                                       "the agents can cite, for example an offer letter, brochure or payment page. "
                                       "Nothing is saved.")
     with b:
-        channel = st.selectbox("Where you received it", CHANNELS, key=f"{key}_ch")
+        channel = st.selectbox("Where you received it", ["auto"] + CHANNELS, key=f"{key}_ch",
+                               format_func=lambda c: "Work it out from the sender" if c == "auto" else c)
         sender_addr = st.text_input("Sender (email, number or @handle)", key=f"{key}_from",
                                     placeholder="e.g. hr@company.in or +91 98…")
         with st.expander("More details", expanded=expanded_details):

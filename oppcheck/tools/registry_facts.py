@@ -19,7 +19,8 @@ NO_SELECTION = re.compile(r"(no (?:test|exam|interview)s?\b|without (?:any )?(?:
                           r"direct(?:ly)? (?:selected|selection|admission)|no selection process|"
                           r"selected without|skip the (?:test|interview))", re.I)
 GUARANTEE_WORDS = (r"(guarantee[ds]?|guarnteed|gaurant\w*|assured|assure[sd]?|sure[- ]shot|100%|confirmed|promised|"
-                   r"ensures?|(?:all|every)\s+(?:\w+\s+){0,2}(?:will\s+be|are|get)\s+(?=published|selected|admitted|placed))")
+                   r"ensures?|pakk[ae]|definitely|(?:all|every)\s+(?:\w+\s+){0,2}(?:will\s+be|are|get)\s+(?=published|selected|admitted|placed)|"
+                   r"(?:all|every)\s+(?:\w+\s+){0,2}(?:gets?|will\s+get|receives?)\s+(?=(?:a\s+|an\s+)?(?:job|placement|admission|publication)))")
 BENEFIT_RE = re.compile(r"(strengthen\w*|boost\w*|improve\w*|help\w*|stand out|impress\w*)\W+(?:\w+\W+){0,4}?"
                         r"(college|universit\w*|admission\w*|applications?)", re.I)
 PUBLISH_RE = re.compile(r"(publish\w*|publication|paper|journal)", re.I)

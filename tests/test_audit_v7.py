@@ -228,3 +228,47 @@ def test_damaged_cache_entry_is_a_miss(tmp_path):
 def test_review_notes_are_scrubbed():
     out = demo.scrub("My phone 9876543210, mail test@kid.in. Fee Rs 2,000.")
     assert "9876543210" not in out and "test@kid.in" not in out and "Rs 2,000" in out
+
+
+# --- final independent review ---------------------------------------------------------------------------------
+@pytest.mark.parametrize("text", ["Summer Research Scholars 2027 begins in May.", "Top writers 16 and toppers 10 win.",
+                                  "Volunteers 25 needed; no fee."])
+def test_words_ending_in_rs_are_not_rupees(text):
+    assert find_payments(text) == []
+
+
+def test_monthly_fee_and_untraceable_payments():
+    assert [p.payee_type for p in find_payments("Fee Rs 500 per month payable to coach@okaxis")] == ["personal_upi"]
+    assert [p.payee_type for p in find_payments("Pay Rs 999 with an Amazon gift card")] == ["untraceable"]
+    assert find_payments("Stipend Rs 8,000 per month") == []
+
+
+def test_verified_sender_with_job_promise_the_record_rules_out():
+    v = verdict("CodeSpark bootcamp: every learner gets a job offer after the course.", "CodeSpark",
+                "hello@codespark.in", links="codespark.in")
+    assert v.label != "Proceed"
+
+
+def test_similar_school_name_is_not_the_organisation():
+    from oppcheck.agents.verifier import org_mentions
+    assert "aster" not in org_mentions("Aster Public School invites parents to its annual day.")
+
+
+def test_channel_is_inferred_from_the_sender():
+    case, _, _ = demo.build_case("auto", "HR", "hr@example.org", "", "An internship offer for you.", "", [], [])
+    assert case.channel == "email"
+
+
+def test_split_and_hidden_upi_ids_and_other_institutions():
+    assert [p.payee_type for p in find_payments("Pay the Rs 900 fee to internship.desk\n@okhdfcbank")] == ["personal_upi"]
+    assert [p.payee_type for p in find_payments("Fee Rs 700 to intern\u200bhelp@ybl")] == ["personal_upi"]
+    from oppcheck.agents.verifier import org_mentions
+    assert org_mentions("Meridian Maths Academy: tuition Rs 500 a month") == {}
+    assert "meridian" in org_mentions("Meridian Science Olympiad 2027 registration is open")
+
+
+def test_free_scholarship_with_award_amount_is_proceed():
+    v = verdict("The Brightpath Merit Scholarship 2027 is free to apply: Rs 0 application fee. Rs 50,000 per year "
+                "for two years.\nApply online at brightpathfoundation.org/apply by 1 March 2027.",
+                "Brightpath Foundation", "scholarships@brightpathfoundation.org", links="brightpathfoundation.org/apply")
+    assert v.label == "Proceed"

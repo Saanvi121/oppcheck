@@ -72,3 +72,14 @@ Never put the key in the repository. Delete the secret (and the key in AI Studio
 ## Demo dry run
 
 `pytest -q tests/test_demo_flow.py` clicks through the whole demo script against the real app in cached mode (14 checks, about 10 seconds). Run it before every rehearsal.
+
+## Runtime data (v7)
+- New AI answers produced while people use the app are written to `logs/runtime_cache/` (git-ignored), not to the
+  committed `logs/cache/`, so fragments of students' own messages never end up in the repository. Evaluation runs
+  still write to `logs/cache/`.
+- `logs/reviews.jsonl` and `.streamlit/secrets.toml` are git-ignored. Review notes are stored with phone numbers and
+  email addresses removed.
+- `.streamlit/config.toml` caps uploads at 8 MB and hides server tracebacks (`showErrorDetails = "type"`).
+- After a failed live AI call, new checks skip the live model for 5 minutes (circuit breaker) instead of retrying.
+- The demo passcode (`DEMO_PASSCODE`) is still optional. Setting it on the public deployment stops anyone using up
+  the daily AI allowance; that's the owner's choice.

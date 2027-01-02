@@ -258,8 +258,11 @@ with right:
         elif used.get("misses") and getattr(r, "carried_over", 0):
             pass   # explained under "What changed after the new evidence"
         elif used.get("misses"):
-            st.caption(f"{used['misses']} AI step(s) had no saved answer and the live model wasn't used, so the "
-                       "deterministic tool checks decided those parts. The verdict is still complete.")
+            checks = r.ai_steps_missed
+            expl = max(0, used["misses"] - checks)
+            st.caption((f"{checks} AI checking step(s)" if checks else "No AI checking step")
+                       + (f" and the AI explanation" if expl else "") + " had no saved answer and the live model wasn't "
+                       "used, so the deterministic tool checks decided those parts. The verdict is still complete.")
         elif used.get("live"):
             st.caption(f"All four agents ran live on this message ({used['live']} AI calls).")
         st.markdown("##### Why")
