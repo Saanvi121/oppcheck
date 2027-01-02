@@ -61,7 +61,7 @@ def test_personal_details_by_chat_are_flagged():
     ("Send the Rs 999 to UPI ID: intern dot desk at ybl", "personal_upi"),
     ("Pay on Paytm/PhonePe number 98888 77777", "personal_upi"),
     ("Scan the Q.R. code to pay Rs 500", "qr_code"),
-    ("A small contribution of Rs 3,500 sent to our coordinator Ravi", "bank_transfer"),
+    ("A small contribution of Rs 3,500 sent to our coordinator Ravi", "person"),
 ])
 def test_obfuscated_payments_are_caught(text, kind):
     assert [p.payee_type for p in find_payments(text)] == [kind]

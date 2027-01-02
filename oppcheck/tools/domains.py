@@ -59,6 +59,10 @@ class DomainCheck:
     detail: str = ""
 
 
+RECRUIT_WORDS = re.compile(r"(?:careers?|jobs?|hr|hiring|intern(?:ship)?s?|offers?|apply|recruit(?:ment)?|verify|"
+                           r"verification|pay(?:ment)?s?|portal|official|team|india|global)+")
+
+
 def check_domain(text: str) -> DomainCheck:
     domain = extract_domain(text)
     if not domain:
@@ -103,4 +107,14 @@ def check_domain(text: str) -> DomainCheck:
         if len(b) >= 6 and b in label and label != b:
             return DomainCheck(domain, "lookalike", org,
                                f"{reg} adds words to the official name {registrable(od)}")
+    # 6. an organisation's short name plus recruitment words ("nexora-careers.online")
+    for o in {id(v): v for v in official.values()}.values():
+        for a in o.aliases:
+            tok = re.sub(r"[^a-z]", "", a.lower())
+            if " " in a.strip() or len(tok) < 6 or tok not in label:
+                continue
+            rest = label.replace(tok, "", 1)
+            if rest and RECRUIT_WORDS.fullmatch(rest):
+                return DomainCheck(domain, "lookalike", o,
+                                   f"{reg} combines the name {a} with \u201c{rest}\u201d but isn't its official domain")
     return DomainCheck(domain, "unknown", None, "not an official domain in the registry")

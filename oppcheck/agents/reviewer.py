@@ -17,7 +17,7 @@ from .common import llm_json, render_prompt
 from .state import Evidence, RunState, SendBack, Verdict
 
 BASE_RISK = 25
-CONCRETE = {"personal_payment", "sensitive_data_unsafe_channel", "org_says_it_never_charges", "logo_mismatch",
+CONCRETE = {"personal_payment", "fee_to_a_person", "sensitive_data_unsafe_channel", "org_says_it_never_charges", "logo_mismatch",
             "manipulation_attempt", "personal_email_claims_org", "fee_to_unofficial_site",
             "sender_lookalike", "sender_homoglyph", "sender_subdomain_trick",
             "link_lookalike", "link_homoglyph", "link_subdomain_trick",
@@ -29,6 +29,7 @@ IMITATION = {"sender_lookalike", "sender_homoglyph", "sender_subdomain_trick",
 
 # Plain-language wording for the fallback explanation (used when the LLM explanation is unavailable).
 PLAIN = {
+    "fee_to_a_person": "money is to be handed or sent to a person, not paid to the organisation",
     "link_shortener": "the link is shortened, so you can't see where it really goes",
     "unverified_affiliation": "it claims a partner or certifier that can't be confirmed from that organisation's record",
     "personal_details_by_chat": "it asks for personal details such as a school ID, marksheets or parents' numbers by chat",
@@ -174,7 +175,7 @@ THIN_WORDS = 10
 OFFER_KINDS = {"fee", "data_request", "deadline", "promise", "pressure"}
 
 
-V7_ROWS = {"link_shortener", "unverified_affiliation", "organisation_mentioned", "personal_details_by_chat"}
+V7_ROWS = {"fee_to_a_person", "link_shortener", "unverified_affiliation", "organisation_mentioned", "personal_details_by_chat"}
 
 
 def _v7_row(e) -> bool:
@@ -209,6 +210,13 @@ def decide(state: RunState, config: dict, llm: LLM | None = None) -> Verdict:
     elif label == "Avoid" and sender_official and not any(e.status == "contradicted" for e in counted):
         label = "Verify Further"
         hard.append("a verified organisation cannot be rated Avoid on fees or tone alone")
+    elif label == "Avoid" and sender_official and not any(e.status == "contradicted" and e.citation_ok is not None
+                                                          for e in counted):
+        # v7 (audit D1/J6): the real address sent claims its own record contradicts. That needs checking with the
+        # organisation (a mistake, or a misused account), not an Avoid from plain-code checks alone.
+        label = "Verify Further"
+        hard.append("the organisation's own address sent claims its official record contradicts: check with it "
+                    "through its official website")
     elif label == "Avoid" and not (inds & CONCRETE) and not any(
             e.indicator == "registry_contradicted" and e.risk > 0 for e in counted):
         # v4: unknown or informal is at most Verify Further unless there is a concrete red flag
@@ -344,6 +352,7 @@ STEP_FOR = {
     "sources_disagree": "The documents give different dates: check the current date on the official page.",
     "organisation_not_in_registry": "Search for the organisation yourself: an official website, a named team, and past "
                                     "participants a teacher can vouch for.",
+    "fee_to_a_person": "Don't hand or send money to a person: pay only through the organisation's own portal or your school office, with a receipt.",
     "link_shortener": "Don't open the shortened link; search for the programme on the organisation's own website.",
     "third_party_form": "Don't fill in the form until you find the same programme on an official website.",
     "logo_mismatch": "The logo belongs to a different organisation from the sender: check with that organisation "

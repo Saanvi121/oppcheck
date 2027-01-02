@@ -54,6 +54,9 @@ def payable_amounts(line: str) -> list[float]:
         if INCOME_WORDS.search(before) and not FEE_WORDS.search(before.split(",")[-1]):
             continue
         amt = parse_amount(raw)
+        after = line[m.end():m.end() + 25]
+        if re.match(r"\s*(?:/-)?\s*(?:per (?:year|month|annum)|a (?:year|month)|scholarship|stipend|prize|grant|award)", after, re.I):
+            continue                     # an amount the student receives, not pays
         if amt > 0:                      # "Rs 0" is not a payment (audit A8)
             out.append(amt)
     return out
@@ -112,7 +115,7 @@ def find_payments(text: str) -> list[Payment]:
         elif BANK_RE.search(line) or BANK_RE.search(nxt) or "bank transfer" in line.lower():
             out.append(Payment(amount, "bank_transfer", "pay by bank transfer to an account", i))
         elif PERSON_PAYEE_RE.search(line) or (nxt and PERSON_PAYEE_RE.search(nxt)):
-            out.append(Payment(amount, "bank_transfer", "money handed or sent to a person, not the organisation", i))
+            out.append(Payment(amount, "person", "money handed or sent to a person, not the organisation", i))
         elif SCHOOL_PAY_RE.search(line) or (nxt and not FEE_WORDS.search(nxt) and SCHOOL_PAY_RE.search(nxt)):
             out.append(Payment(amount, "school", "paid through the school", i))
         else:

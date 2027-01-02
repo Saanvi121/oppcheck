@@ -24,6 +24,7 @@ PAYEE_RISK = {
     "personal_upi": (45, "contradicted", "personal_payment", "money goes to a personal UPI ID, not an organisation"),
     "qr_code": (45, "contradicted", "personal_payment", "money goes to a QR code shared on chat, not an organisation"),
     "bank_transfer": (40, "contradicted", "personal_payment", "money goes to a bank account shared in the message"),
+    "person": (30, "contradicted", "fee_to_a_person", "money handed or sent to a person, not the organisation"),
     "unofficial_link": (35, "contradicted", "fee_to_unofficial_site", "payment page is not an official domain"),
     "unspecified": (15, "unverified", "fee_channel_unclear", "a payment is requested but the channel is unclear"),
     "school": (0, "info", "fee_via_school", "fee collected by the school"),

@@ -57,7 +57,9 @@ def _money_near_income(line: str) -> list[float]:
     for m in AMOUNT_RE.finditer(line):
         raw = m.group(1) or m.group(2)
         if raw and raw.strip(",") and INCOME_NEAR.search(line[max(0, m.start() - 40):m.start()]):
-            out.append(parse_amount(raw))
+            amt = parse_amount(raw)
+            if amt > 0 and not re.match(r"\s*(?:application |registration )?fee", line[m.end():m.end() + 20], re.I):
+                out.append(amt)
     return out
 
 
