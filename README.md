@@ -43,14 +43,14 @@ Four agents with deterministic tools, coordinated as a state machine:
 
 ## Run the demo
 
-**Live demo:** https://oppcheck.streamlit.app (cached mode, fictional sandbox data only).
+**Live demo:** https://oppcheck.streamlit.app (the four agents run live on Gemini; fictional sandbox data only).
 
 
 ```bash
 streamlit run app/streamlit_app.py
 ```
 
-Live AI calls are off by default: the app replays saved Gemini answers from `logs/cache/`, so it works with no internet or key. The demo script is in `docs/demo_script.md`, and prepared evidence for live re-planning is in `data/demo/`.
+With **AI agents: Automatic** (the default) the app reuses saved Gemini answers from `logs/cache/` and calls the model live for anything new when a key is set (`docs/RUNNING.md`). Without a key, or with **Saved answers only**, it works offline: the deterministic tools give a complete verdict for new messages. The demo script is in `docs/demo_script.md`, and prepared evidence for live re-planning is in `data/demo/`.
 
 ## Setup
 

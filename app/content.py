@@ -200,7 +200,7 @@ HERO_CLAIMS = [
      "quote": "In association with Northbridge University",
      "why": "Putting an institution's name on an advert does not establish an official relationship. The institution itself has to confirm it.",
      "evidence": "A page on the university's own website naming the programme, or a confirmation from its official address.",
-     "veriscope": "Claims are compared with the organisation's official record. Unconfirmed means Verify Further."},
+     "veriscope": "A partnership the institution's own record can't confirm is flagged as a point to check (+15). It is not treated as fraud."},
     {"id": "urgency", "n": "03", "title": "Limited-time offer", "status": "verify",
      "quote": "Only 12 seats left · offer closes in 48 hours",
      "why": "Urgency can discourage careful checking. Genuine programmes have deadlines too, so this alone proves nothing.",
@@ -215,7 +215,7 @@ HERO_CLAIMS = [
      "quote": "Certificate that strengthens university admissions",
      "why": "Universities decide what they value. A programme can't promise an admissions benefit on their behalf.",
      "evidence": "Nothing the programme says can prove this. Only universities' own admissions guidance can.",
-     "veriscope": "Outcomes beyond what a programme controls are judged as a promise, with a cited line."},
+     "veriscope": "A guaranteed admission is a red flag (+15). A softer claim is flagged when the official record contradicts it; otherwise the AI agent judges it and has to cite the line."},
     {"id": "contact", "n": "06", "title": "Website and contact", "status": "verify",
      "quote": "halvorsen-fellowship.in · WhatsApp +91 9xxxx 10427",
      "why": "A new domain and a chat number are common for small genuine programmes too, but neither can be tied to a known organisation yet.",
@@ -225,7 +225,7 @@ HERO_CLAIMS = [
      "quote": "14 June – 8 August 2027 · online, 8 weeks",
      "why": "Specific, checkable and consistent with the programme schedule the student was given. Nothing here is a concern.",
      "evidence": "Already supported in this example: the brochure the student received gives the same dates.",
-     "veriscope": "Claims that match a source are shown as verified, so a report never shows only negatives."},
+     "veriscope": "Claims that match the official record are shown as verified, so a report shows what checks out as well as what doesn't."},
 ]
 
 HERO_STATUS = {"concern": ("Notable concern", "var(--vs-orange)"),

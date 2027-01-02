@@ -4,69 +4,69 @@
     "accuracy": 0.85,
     "n": 20,
     "ai_missed": null,
-    "run": "20270102-162441_v7-posthoc-tools-only_dev"
+    "run": "20270102-162916_v7-posthoc-tools-only_dev"
   },
   "dev/agents": {
     "macro_f1": 1.0,
     "accuracy": 1.0,
     "n": 20,
     "ai_missed": 1,
-    "run": "20270102-162442_v7-posthoc-agents-cached_dev"
+    "run": "20270102-162917_v7-posthoc-agents-cached_dev"
   },
   "test/tools": {
     "macro_f1": 0.891,
     "accuracy": 0.9,
     "n": 40,
     "ai_missed": null,
-    "run": "20270102-162442_v7-posthoc-tools-only_test"
+    "run": "20270102-162917_v7-posthoc-tools-only_test"
   },
   "test/agents": {
     "macro_f1": 0.944,
     "accuracy": 0.95,
     "n": 40,
     "ai_missed": 2,
-    "run": "20270102-162442_v7-posthoc-agents-cached_test"
+    "run": "20270102-162918_v7-posthoc-agents-cached_test"
   },
   "redteam/tools": {
     "macro_f1": 0.856,
     "accuracy": 0.875,
     "n": 24,
     "ai_missed": null,
-    "run": "20270102-162442_v7-posthoc-tools-only_redteam"
+    "run": "20270102-162918_v7-posthoc-tools-only_redteam"
   },
   "redteam/agents": {
     "macro_f1": 0.905,
     "accuracy": 0.917,
     "n": 24,
     "ai_missed": 3,
-    "run": "20270102-162442_v7-posthoc-agents-cached_redteam"
+    "run": "20270102-162918_v7-posthoc-agents-cached_redteam"
   },
   "realworld/tools": {
     "macro_f1": 0.621,
     "accuracy": 0.958,
     "n": 24,
     "ai_missed": null,
-    "run": "20270102-162442_v7-posthoc-tools-only_realworld"
+    "run": "20270102-162918_v7-posthoc-tools-only_realworld"
   },
   "realworld/agents": {
     "macro_f1": 0.667,
     "accuracy": 1.0,
     "n": 24,
     "ai_missed": 1,
-    "run": "20270102-162443_v7-posthoc-agents-cached_realworld"
+    "run": "20270102-162919_v7-posthoc-agents-cached_realworld"
   },
   "posters/tools": {
     "macro_f1": 1.0,
     "accuracy": 1.0,
     "n": 6,
     "ai_missed": null,
-    "run": "20270102-162444_v7-posthoc-tools-only_posters"
+    "run": "20270102-162920_v7-posthoc-tools-only_posters"
   },
   "posters/agents": {
     "macro_f1": 1.0,
     "accuracy": 1.0,
     "n": 6,
     "ai_missed": 2,
-    "run": "20270102-162446_v7-posthoc-agents-cached_posters"
+    "run": "20270102-162922_v7-posthoc-agents-cached_posters"
   }
 }

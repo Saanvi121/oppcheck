@@ -18,7 +18,11 @@ INCOME_NEAR = re.compile(r"(stipend|salary|pay(?:ment)? of|earn|grant|scholarshi
 NO_SELECTION = re.compile(r"(no (?:test|exam|interview)s?\b|without (?:any )?(?:test|exam|interview|selection)|"
                           r"direct(?:ly)? (?:selected|selection|admission)|no selection process|"
                           r"selected without|skip the (?:test|interview))", re.I)
-GUARANTEE_WORDS = r"(guarantee[ds]?|guarnteed|gaurant\w*|assured|assure[sd]?|sure[- ]shot|100%|confirmed|promised)"
+GUARANTEE_WORDS = (r"(guarantee[ds]?|guarnteed|gaurant\w*|assured|assure[sd]?|sure[- ]shot|100%|confirmed|promised|"
+                   r"ensures?|(?:all|every)\s+(?:\w+\s+){0,2}(?:will\s+be|are|get)\s+(?=published|selected|admitted|placed))")
+BENEFIT_RE = re.compile(r"(strengthen\w*|boost\w*|improve\w*|help\w*|stand out|impress\w*)\W+(?:\w+\W+){0,4}?"
+                        r"(college|universit\w*|admission\w*|applications?)", re.I)
+PUBLISH_RE = re.compile(r"(publish\w*|publication|paper|journal)", re.I)
 GUARANTEE_TOPICS = {
     "publication": r"(publish\w*|publication|paper|journal|co-?author\w*)",
     "admission": r"(admission|admit|universit\w*|college|ivy)",
@@ -31,7 +35,7 @@ NEGATION = re.compile(r"\b(not|no|never|isn't|is not|does not|doesn't|without)\b
 
 @dataclass
 class FactCheck:
-    topic: str          # stipend | selection | guarantee | indexing
+    topic: str          # stipend | selection | guarantee | indexing | caution
     msg_line: int       # 1-based line in the message / document
     source: str         # "message" or attachment name
     reg_line: int       # 1-based line on the organisation's registry page (0 if not found)
@@ -95,6 +99,17 @@ def check(org: Org, documents: dict[str, str]) -> list[FactCheck]:
                     out.append(FactCheck("indexing", i, src, _reg_line(org, ix["line"]),
                                          f"the message says the journal is indexed ({m.group(0)}), but "
                                          f"{org.name}'s official record says it is not indexed in major databases"))
+        # 5. a pay-to-publish journal sold as an admissions advantage, when the record says it isn't indexed
+        ix = facts.get("indexed")
+        if ix is not None and not ix.get("value", True):
+            whole = " ".join(text.splitlines())
+            m = BENEFIT_RE.search(whole)
+            if m and PUBLISH_RE.search(whole):
+                line_no = next((i for i, l in enumerate(text.splitlines(), 1) if BENEFIT_RE.search(l)), 1)
+                out.append(FactCheck("caution", line_no, src, _reg_line(org, ix["line"]),
+                                     f"the message sells publication as a help with applications, but {org.name}'s "
+                                     f"official record says the journal isn't indexed in major databases, which the "
+                                     f"message doesn't mention"))
     # one row per topic and line
     seen, uniq = set(), []
     for f in out:

@@ -219,8 +219,10 @@ def decide(state: RunState, config: dict, llm: LLM | None = None) -> Verdict:
     rule_changed = bool(hard) and not (inds & PERSONAL_PAY or inds & IMITATION or "sensitive_data_unsafe_channel" in inds)
     # Only deterministic findings can block a Proceed: an AI contradiction still adds points, but a rule that
     # overrides the score must rest on something plain code can show (the same standard as the Avoid hard rules).
-    concrete = bool(inds & CONCRETE) or any(e.indicator == "registry_contradicted" and e.risk > 0 and _v7_row(e)
-                                            for e in counted)
+    concrete = bool(inds & CONCRETE) or any(
+        e.risk > 0 and (e.indicator == "fee_differs_from_registry" or
+                        (e.indicator in ("registry_contradicted", "registry_caution") and _v7_row(e)))
+        for e in counted)
     if label == "Proceed" and concrete:
         # v7 (audit A1/J1): a verified sender doesn't cancel a concrete warning sign about the programme itself.
         label = "Verify Further"

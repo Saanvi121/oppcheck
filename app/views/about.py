@@ -20,16 +20,17 @@ ROWS = [
     ("How it works", "Four AI agents (Claim Extractor, Organisation Verifier, Fee & Terms Analyst, Evidence Reviewer) run as a "
      "state machine with structured hand-offs. Deterministic tools do the checking; the AI compares claims with the record, "
      "judges terms and explains, and every AI finding has to cite a line that the reviewer checks."),
-    ("How it was tested", "40 frozen test cases run once, 24 independent red-team cases written blind, 24 reconstructions of "
+    ("How it was tested", "40 frozen test cases run once, 24 red-team cases written by a separate AI reviewer that hadn't seen the code, 24 reconstructions of "
      "real fakes debunked by PIB Fact Check (5 held out before any run), 6 posters read by OCR and 15 disruption scenarios. "
      "Results, including where it fell short, are on the Does it work? page and in the repository."),
     ("Sandbox and safety", "Every organisation, offer and person is fictional. Links are read as text and never opened. "
      "Veriscope never contacts organisations, moves money or submits documents. It reports risk indicators, not accusations, "
      "and sends uncertain or high-stakes cases to a person."),
-    ("Your data", "By default the demo replays saved AI answers, so what you paste isn't sent to any AI service; the list of "
-     "your investigations lasts only for your browser session. Live mode, behind a passcode, sends the message to Gemini and "
-     "keeps its answers in a server-side cache to avoid repeat calls. Posters are read by OCR inside the app. Human review "
-     "records store a case id, the decision and a note, with no personal details."),
+    ("Your data", "With AI agents on Automatic (the default), a new message is sent to Google's Gemini model when the "
+     "server has an AI key and some of its daily allowance left; answers are kept in a server-side cache to avoid repeat "
+     "calls. Choose Saved answers only and nothing you paste leaves the app. Don't paste real personal details either way. "
+     "Posters and screenshots are read by OCR inside the app. The list of your investigations lasts only for your browser "
+     "session, and human review records store a case id, the decision and a note, with no personal details."),
     ("Languages", "English, informal English and Hinglish, and Hindi in Devanagari script for fees, ID requests, urgency and "
      "safety warnings."),
     ("AI assistance", "AI assistance was used to design, build and test Veriscope. It's disclosed throughout the repository, "

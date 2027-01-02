@@ -47,7 +47,9 @@ def _has_official_link(state: RunState) -> bool:
 GUARANTEE_RE = re.compile(r"(\bg\s?u\s?a\s?r\s?a\s?n\s?t\s?e\s?e\s?[ds]?\b|\bg[ua]{1,2}r[ae]?n?t[ei]{1,2}[ds]?\b|"
                           r"\bgaurant\w*|\bguarnt\w*|गारंटी|100% (?:job|placement|selection|publication|admission)|"
                           r"\bassured (?:selection|placement|job|publication|admission|seat)|\bsure[- ]shot\b|"
-                          r"no interview|direct(?:ly)? selected|direct selection|selected without|selection without)", re.I)
+                          r"no interview|direct(?:ly)? selected|direct selection|selected without|selection without|"
+                          r"ensures? (?:your )?(?:admission|selection|placement)|guaranteed admission|"
+                          r"(?:all|every) (?:\w+ ){0,2}(?:will be|get) (?:published|selected|admitted|placed))", re.I)
 NEGATED_RE = re.compile(r"\b(no|not|never|does not|doesn't|without any)\b[^.]{0,25}$", re.I)
 
 DISCOUNT_RE = re.compile(r"\b(\d{1,2})% off\b|discount", re.I)

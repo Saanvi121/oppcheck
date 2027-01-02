@@ -154,3 +154,16 @@ def test_avoid_with_money_gives_a_reporting_route():
 def test_upi_finding_cites_the_upi_line():
     text = "Registration fee: Rs 4,999 (limited seats)\nPay to researchpath.official@ybl"
     assert [p.line for p in find_payments(text)] == [2]
+
+
+# --- J1 (second pass): content concerns from a verified sender ------------------------------------------------
+@pytest.mark.parametrize("name,addr,msg,links", [
+    ("Pinnacle", "editor@pinnaclejys.org", "Publish your paper in the Pinnacle Journal of Young Scholars. Publication "
+     "will strengthen your college applications to top universities. APC Rs 6,500.", "pinnaclejys.org"),
+    ("Veridian", "outreach@veridian.ac.in", "All scholars will be published, with a recommendation letter.",
+     "apply.veridian.ac.in"),
+    ("Aster", "outreach@asterlifesciences.com", "Please pay Rs 2,000 for your lab kit on the portal "
+     "apply.asterlifesciences.com.", "apply.asterlifesciences.com"),
+])
+def test_verified_sender_content_concerns_are_not_proceed(name, addr, msg, links):
+    assert verdict(msg, name, addr, links=links).label == "Verify Further"

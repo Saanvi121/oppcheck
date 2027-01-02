@@ -74,7 +74,7 @@ The brief asks for a teacher-approved dataset. **Status: approved by the NAIO me
 
 - **Small and synthetic.** 60 cases cannot represent the real variety of scams; the results show the method works, not real-world accuracy.
 - **Written by the builder.** The same person designed the system and the cases. The frozen test pack, blind labels and red-team cases reduce but do not remove this bias.
-- **Text only.** Logos are ids, not images; posters and screenshots are not yet included.
+- **Mostly text.** Logos are ids, not images. Six posters (`data/posters/`) are read by OCR; there are no real screenshots.
 - **Mostly English.** Two Hinglish cases; no other Indian languages yet.
 - **Clean registry.** Real verification sources are messier, incomplete and sometimes wrong.
 - **Label boundaries.** Proceed vs Verify Further is a judgement call for some cases; the guide says to choose the more cautious label when unsure.

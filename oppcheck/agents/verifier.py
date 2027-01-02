@@ -279,8 +279,10 @@ def _deterministic(state: RunState) -> list[Evidence]:
     from ..tools.registry_facts import check as check_facts
     for o in claimed.values():
         for f in check_facts(o, case.documents()):
+            caution = f.topic == "caution"
             ev.append(Evidence(claim_id=cid, claim=f"{f.topic} claim", source=f"{f.source} L{f.msg_line}",
-                               status="contradicted", risk=30, indicator="registry_contradicted", agent="verifier",
+                               status="unverified" if caution else "contradicted", risk=15 if caution else 30,
+                               indicator="registry_caution" if caution else "registry_contradicted", agent="verifier",
                                registry_ref=f"{o.page}:L{f.reg_line}" if f.reg_line else o.page,
                                explanation=f"{f.explanation} (checked by a deterministic tool)"))
 
