@@ -227,3 +227,176 @@ def run_summaries() -> list[dict]:
                                       f"{sum(m['confusion']['Verify Further'].values())}",
         })
     return out
+
+
+# --------------------------------------------------------------------------- everything a student has, as one case
+MAX_FILES, MAX_BYTES, MAX_TEXT = 6, 8_000_000, 20_000
+IMAGE_EXT = {".png", ".jpg", ".jpeg", ".webp", ".gif", ".bmp"}
+TEXT_EXT = {".txt", ".md", ".eml", ".csv", ".html", ".htm"}
+LINK_RE = re.compile(r"\b(?:https?://)?(?:[\w\-]+\.)+(?:in|com|org|io|co|online|net|edu|gov|info|xyz|site|app|ac\.in|org\.in|co\.in)"
+                     r"(?:/[\w\-./?=&%]*)?", re.I)
+
+
+def read_upload(name: str, data: bytes) -> tuple[str, float | None, str]:
+    """Text from one uploaded file: (text, ocr_confidence or None, note for the student)."""
+    ext = Path(name).suffix.lower()
+    if len(data) > MAX_BYTES:
+        return "", None, f"{name}: larger than {MAX_BYTES // 1_000_000} MB, so it was skipped."
+    if ext in IMAGE_EXT:
+        from .tools.ocr import read_image
+        r = read_image(data)
+        return r.text, r.confidence, f"{name}: text read from the image by OCR (confidence {r.confidence:.0f}/100)."
+    if ext == ".pdf":
+        import io
+        from pypdf import PdfReader
+        reader = PdfReader(io.BytesIO(data))
+        text = "\n".join((p.extract_text() or "") for p in reader.pages[:20]).strip()
+        if len(text) >= 20:
+            return text, None, f"{name}: text read from {len(reader.pages)} PDF page(s)."
+        # a scanned PDF has no text layer: render the pages and read them with OCR
+        import pypdfium2 as pdfium
+        from .tools.ocr import read_image
+        pdf, texts, confs = pdfium.PdfDocument(data), [], []
+        for i in range(min(len(pdf), 5)):
+            buf = io.BytesIO()
+            pdf[i].render(scale=2).to_pil().save(buf, format="PNG")
+            r = read_image(buf.getvalue())
+            texts.append(r.text)
+            confs.append(r.confidence)
+        conf = min(confs) if confs else 0.0
+        return "\n".join(texts).strip(), conf, f"{name}: scanned PDF, read by OCR (confidence {conf:.0f}/100)."
+    if ext in TEXT_EXT or not ext:
+        text = data.decode("utf-8", errors="replace")
+        if ext in (".html", ".htm"):
+            text = re.sub(r"<[^>]+>", " ", text)
+        return text, None, f"{name}: read as text."
+    return "", None, f"{name}: this file type can't be read, so it was skipped (use an image, PDF or text file)."
+
+
+def build_case(channel: str, sender_name: str, sender_address: str, subject: str, message: str, links: str,
+               logos: list[str], files: list[tuple[str, bytes]] | None = None,
+               received: date | None = None, reader=None) -> tuple[Case | None, list[str], str | None]:
+    """Build one case from everything the student supplies. Returns (case, notes, error).
+
+    The message can be typed, or read from the first screenshot if nothing is typed. Every other file becomes a
+    supplied document that the agents read and cite. Links written in the message or documents are picked up too."""
+    notes, attachments, ocr_conf = [], [], None
+    message = (message or "").strip()
+    files = list(files or [])
+    if len(files) > MAX_FILES:
+        notes.append(f"Only the first {MAX_FILES} files were read.")
+        files = files[:MAX_FILES]
+    reader = reader or read_upload
+    for name, data in files:
+        text, conf, note = reader(name, data)
+        notes.append(note)
+        text = text.strip()[:MAX_TEXT]
+        if not text:
+            continue
+        if not message and conf is not None:       # a screenshot of the offer itself
+            message, ocr_conf = text, conf
+            notes[-1] += " Used as the message."
+            continue
+        if conf is not None:
+            ocr_conf = conf if ocr_conf is None else min(ocr_conf, conf)
+        attachments.append(Attachment(name=Path(name).name, text=text))
+    if not message:
+        return None, notes, ("Paste the text of the offer, or add a screenshot of it. "
+                             "Without a message there is nothing to investigate.")
+    found = [m.group(0).rstrip("./") for src in [message] + [a.text for a in attachments] for m in LINK_RE.finditer(src)
+             if "@" not in src[max(0, m.start() - 1):m.start()]]
+    given = [l.strip() for l in (links or "").split(",") if l.strip()]
+    all_links = list(dict.fromkeys(given + found))
+    first = message.splitlines()[0].strip()
+    case = Case(id="CUSTOM", channel=channel or "other", received=received or date.today(),
+                sender=Sender(name=(sender_name or "").strip() or "Unknown sender",
+                              address=(sender_address or "").strip() or "unknown"),
+                subject=(subject or "").strip() or (first[:90] if channel == "email" else ""),
+                message=message[:MAX_TEXT], links=all_links, logos=list(logos or []),
+                attachments=attachments, ocr_confidence=ocr_conf)
+    return case, notes, None
+
+
+# --------------------------------------------------------------------------- AI availability and progress
+DAILY_LIVE_BUDGET = int(os.environ.get("VERISCOPE_DAILY_AI_CALLS", "350"))  # Gemini free tier: 500 requests/day
+_USAGE = ROOT / "logs" / "usage"
+
+
+def _used_today() -> int:
+    f = _USAGE / f"{date.today().isoformat()}.json"
+    try:
+        return int(json.loads(f.read_text())["calls"])
+    except Exception:
+        return 0
+
+
+def _count_live_call() -> None:
+    _USAGE.mkdir(parents=True, exist_ok=True)
+    f = _USAGE / f"{date.today().isoformat()}.json"
+    f.write_text(json.dumps({"calls": _used_today() + 1}))
+
+
+class AutoLLM(DemoLLM):
+    """Saved answers first; new messages go to the live model when it's available, within a daily budget.
+    If the model can't be reached, that step gets no AI input and the deterministic tools decide it."""
+
+    def __init__(self, config: dict, allow_live: bool = True):
+        self.can_go_live = allow_live and bool(os.environ.get("GEMINI_API_KEY", "").strip())
+        try:
+            super().__init__(config, live=self.can_go_live)
+        except Exception:               # key present but SDK missing, etc.
+            self.can_go_live = False
+            super().__init__(config, live=False)
+        self.live_calls = 0
+        self.failed = 0
+
+    def complete(self, prompt, **kw):
+        model = self.models[kw.get("tier", "fast")]
+        key = self._key(model, kw.get("system", ""), prompt, kw.get("json_mode", True))
+        cached = (self.cache_dir / f"{key}.json").exists()
+        if not cached and (not self.can_go_live or _used_today() >= DAILY_LIVE_BUDGET):
+            self.misses += 1
+            return LLMResponse("{}", self.backend.name, "cache-miss", True, 0.0)
+        try:
+            resp = super().complete(prompt, **kw)
+        except Exception:
+            self.failed += 1
+            self.misses += 1
+            return LLMResponse("{}", self.backend.name, "unavailable", True, 0.0)
+        if not resp.cached:
+            self.live_calls += 1
+            _count_live_call()
+        return resp
+
+
+def ai_status() -> dict:
+    """What the AI agents can do right now on this server, in plain words."""
+    key = bool(os.environ.get("GEMINI_API_KEY", "").strip())
+    left = max(0, DAILY_LIVE_BUDGET - _used_today())
+    if key and left:
+        return {"live": True, "text": "AI agents are live: new messages are read by all four agents."}
+    if key:
+        return {"live": False, "text": "Today's AI budget is used up: saved answers are reused, and the tool checks "
+                                       "decide anything new."}
+    return {"live": False, "text": "AI agents are offline on this server: saved answers are reused for known cases, "
+                                   "and the deterministic tool checks decide anything new."}
+
+
+STAGE = {"extract": ("Claim Extractor", "pulling out every claim and where it is"),
+         "verify": ("Organisation Verifier", "checking the sender, links, logos and claims against the official record"),
+         "fees": ("Fee & Terms Analyst", "checking fees, payees, data requests and terms"),
+         "review": ("Evidence Reviewer", "checking citations, applying the safety rules and scoring"),
+         "verify_again": ("Organisation Verifier", "re-checking after the reviewer sent work back"),
+         "fees_again": ("Fee & Terms Analyst", "re-checking after the reviewer sent work back")}
+
+
+def investigate_steps(case: Case, config: dict, llm):
+    """Run the real pipeline, yielding (node, state) after each agent finishes; the last state is the result."""
+    from .agents.graph import build
+    from .agents.state import RunState
+    app = build(config, llm)
+    state = None
+    for update in app.stream({"run": RunState(case=case)}, {"recursion_limit": 25}, stream_mode="updates"):
+        for node, val in update.items():
+            state = val["run"] if isinstance(val, dict) and "run" in val else state
+            yield node, state

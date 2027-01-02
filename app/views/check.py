@@ -13,6 +13,7 @@ import common  # noqa: E402
 import pandas as pd  # noqa: E402
 import streamlit as st  # noqa: E402
 
+import intake  # noqa: E402
 import style  # noqa: E402
 from oppcheck import demo  # noqa: E402
 from oppcheck.agents.fit import StudentContext, check_fit  # noqa: E402
@@ -24,8 +25,9 @@ from oppcheck.tools.registry import load_registry  # noqa: E402
 common.bootstrap("Check an opportunity")
 
 # ------------------------------------------------------------------ sidebar: what to investigate
-SOURCES = ["Ananya's inbox (brief scenario)", "Poster / screenshot", "Dataset case", "Red-team case",
-           "Real fake (PIB-debunked)", "Paste your own"]
+OWN = "Your own offer"
+SOURCES = [OWN, "Ananya's inbox (brief scenario)", "Poster / screenshot", "Dataset case", "Red-team case",
+           "Real fake (PIB-debunked)"]
 PENDING = "Sent from the home page"
 pending = st.session_state.get("pending_case")
 options = ([PENDING] if pending is not None else []) + SOURCES
@@ -77,29 +79,29 @@ def pick_case():
         return demo.load_real_world(cid)
     if source == "Red-team case":
         return demo.load_redteam(st.sidebar.selectbox("Case", demo.redteam_ids()))
-    # Plain widgets (no form): whatever is typed is what gets investigated, with no extra button to forget.
-    channel = st.sidebar.selectbox("Channel", ["email", "whatsapp", "instagram", "telegram", "sms", "linkedin"])
-    sname = st.sidebar.text_input("Sender name", "Internship Team")
-    saddr = st.sidebar.text_input("Sender email / phone / @handle", "hr@example.org")
-    subject = st.sidebar.text_input("Subject", "")
-    message = st.sidebar.text_area("Message", "Paste the offer text here.", height=160)
-    links = st.sidebar.text_input("Links (comma separated)", "")
-    logos = st.sidebar.multiselect("Logos shown", [o.logo_id for o in load_registry()])
-    return demo.custom_case(channel, sname, saddr, subject, message, links, logos)
+    st.sidebar.caption("Fill in what you have in the panel on the page: the message, the sender, links, "
+                       "screenshots and documents.")
+    return None  # built from the intake form on the page
 
 
 case = pick_case()
 
 st.sidebar.markdown("##### Settings")
-live = st.sidebar.toggle("Live AI calls", value=False,
-                         help="Off: replay saved AI answers (no internet needed). On: call Gemini for new offers.")
-if live:
-    ok, why = demo.live_allowed(st.sidebar.text_input("Demo passcode", type="password")
-                                if demo.passcode_required() else None,
-                                st.session_state.get("live_calls", 0))
-    if not ok:
-        st.sidebar.warning(why)
-        live = False
+ai_mode = st.sidebar.radio("AI agents", ["Automatic", "Saved answers only"], horizontal=True,
+                           help="Automatic: saved answers for known messages, the live model for new ones when it is "
+                                "available. Saved answers only: never calls the model (works offline).")
+status = demo.ai_status()
+live = ai_mode == "Automatic" and status["live"]
+if live and demo.passcode_required():
+    live, why = demo.live_allowed(st.sidebar.text_input("Demo passcode", type="password"),
+                                  st.session_state.get("live_calls", 0))
+    if why:
+        st.sidebar.caption(why)
+elif live and st.session_state.get("live_calls", 0) >= demo.LIVE_LIMIT_PER_SESSION:
+    live = False
+    st.sidebar.caption(f"Live limit of {demo.LIVE_LIMIT_PER_SESSION} new investigations reached for this session.")
+st.sidebar.caption(status["text"] if ai_mode == "Automatic" else
+                   "Saved answers only: the tool checks decide anything the saved answers don't cover.")
 strict = st.sidebar.slider("Strictness", -10, 10, 0, step=5,
                            help="Shifts both thresholds. Positive = stricter (more offers sent to Verify Further or Avoid).")
 with st.sidebar.expander("Student's situation"):
@@ -111,40 +113,64 @@ with st.sidebar.expander("Student's situation"):
     can_travel = st.checkbox("Can travel to an in-person programme", value=True)
 st.sidebar.markdown(style.safety_note(), unsafe_allow_html=True)
 
+# ------------------------------------------------------------------ intake for the student's own offer
+st.markdown("<h1 style='margin:0 0 1rem'>Investigation file</h1>", unsafe_allow_html=True)
+notes, intake_error = [], None
+if source == OWN:
+    with st.container(border=True, key="vs-intake"):
+        st.markdown("#### Everything you have about the offer")
+        st.caption("The more you add, the more Veriscope can check: the sender is compared with the official record, links "
+                   "letter by letter, fees and payees, and every attached document is read and cited.")
+        case, notes, intake_error = intake.intake("check")
+        for n in notes:
+            st.caption(n)
+
 # ------------------------------------------------------------------ state
-if "result" not in st.session_state or st.session_state.get("case_key") != (case.id, case.message):
-    st.session_state.update(result=None, before=None, case_key=(case.id, case.message), active_case=case)
+key_now = (case.id, case.message, tuple(a.text for a in case.attachments), case.sender.address, tuple(case.links),
+           tuple(case.logos)) if case is not None else None
+if "result" not in st.session_state or st.session_state.get("case_key") != key_now:
+    st.session_state.update(result=None, before=None, case_key=key_now, active_case=case)
 
 
-def run(c):
-    llm = demo.make_llm(live)
-    if live:
-        st.session_state["live_calls"] = st.session_state.get("live_calls", 0) + 1
+def run(c, progress=None):
     cfg = load_config()
+    llm = demo.AutoLLM(cfg, allow_live=live) if ai_mode == "Automatic" else demo.DemoLLM(cfg, live=False)
     cfg["scoring"]["proceed_below"] -= strict
     cfg["scoring"]["avoid_above"] -= strict
-    r = investigate(c, cfg, llm)
+    r = None
+    for node, state in demo.investigate_steps(c, cfg, llm):
+        r = state
+        if progress is not None and node in demo.STAGE:
+            who, what = demo.STAGE[node]
+            progress.write(f"**{who}** finished {what}: {state.trace[-1].split('] ', 1)[-1] if state.trace else ''}")
+    if getattr(llm, "live_calls", 0):
+        st.session_state["live_calls"] = st.session_state.get("live_calls", 0) + 1
     hist = st.session_state.setdefault("history", [])
     hist.insert(0, {"Time": _dt.datetime.now().strftime("%H:%M"), "Opportunity": c.subject or c.message.splitlines()[0][:60],
                     "Sender": c.sender.name, "Verdict": r.verdict.label, "Risk": r.verdict.risk_score})
-    return r, (llm.misses if llm else None)
+    st.session_state["ai_used"] = {"live": getattr(llm, "live_calls", 0), "misses": llm.misses}
+    return r, llm.misses
 
 
 def do_investigate(c):
-    with st.status("Investigating: four agents are reading the offer and checking it against the official record…",
-                   expanded=False) as s:
-        r, misses = run(c)
-        s.update(label=f"Investigation complete: {len(r.trace)} agent steps ran", state="complete")
+    label = ("Investigating: the agents are calling the AI model, which can take up to a minute…" if live
+             else "Investigating…")
+    with st.status(label, expanded=True) as s:
+        r, misses = run(c, progress=s)
+        s.update(label=f"Investigation complete: {len(r.trace)} agent steps ran", state="complete", expanded=False)
     st.session_state.result, st.session_state.misses, st.session_state.before = r, misses, None
 
 
-if st.session_state.pop("autorun", False):
+if st.session_state.pop("autorun", False) and st.session_state.active_case is not None:
     do_investigate(st.session_state.active_case)
 
 # ------------------------------------------------------------------ page
 c = st.session_state.active_case
 r = st.session_state.result
-st.markdown("<h1 style='margin:0 0 1rem'>Investigation file</h1>", unsafe_allow_html=True)
+if c is None:
+    st.markdown(f"<div class='oc-empty'>{style.esc(intake_error)}</div>", unsafe_allow_html=True)
+    common.footer()
+    st.stop()
 st.markdown(style.file_header(c, r), unsafe_allow_html=True)
 
 inv = st.container(key="inv-done" if r is not None else "inv")
@@ -186,8 +212,12 @@ with right:
     else:
         v = r.verdict
         st.markdown(style.stamp(v), unsafe_allow_html=True)
-        if st.session_state.get("misses"):
-            st.caption(f"Cached mode: {st.session_state.misses} AI step(s) had no saved answer, so the tools decided those parts.")
+        used = st.session_state.get("ai_used") or {}
+        if used.get("misses"):
+            st.caption(f"{used['misses']} AI step(s) had no saved answer and the live model wasn't used, so the "
+                       "deterministic tool checks decided those parts. The verdict is still complete.")
+        elif used.get("live"):
+            st.caption(f"All four agents ran live on this message ({used['live']} AI calls).")
         st.markdown("##### Why")
         st.markdown("\n".join(f"- {reason}" for reason in v.reasons))
         if v.hard_rules:

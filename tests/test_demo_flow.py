@@ -12,13 +12,15 @@ ROOT = Path(__file__).resolve().parent.parent
 APP = str(ROOT / "app" / "streamlit_app.py")
 
 
-def app(page="views/check.py"):
-    """The real multipage app, switched to a page (default: Check an opportunity)."""
+def app(page="views/check.py", source="Ananya's inbox (brief scenario)"):
+    """The real multipage app, switched to a page (default: Check an opportunity, on the brief's inbox)."""
     at = AppTest.from_file(APP, default_timeout=180)
     at.run()
     assert not at.exception
     at.switch_page(page).run()
     assert not at.exception
+    if page.endswith("check.py") and source:
+        by_label(at.sidebar.radio, "Offer to check").set_value(source).run()
     return at
 
 
@@ -87,10 +89,9 @@ def test_strictness_slider_runs():
 
 
 def test_paste_your_own_offer():
-    at = app()
-    by_label(at.sidebar.radio, "Offer to check").set_value("Paste your own").run()
-    by_label(at.sidebar.text_input, "Sender email / phone / @handle").input("hr.team.jobs@gmail.com").run()
-    by_label(at.sidebar.text_area, "Message").input(
+    at = app(source="Your own offer")
+    by_label(at.text_input, "Sender (email, number or @handle)").input("hr.team.jobs@gmail.com").run()
+    by_label(at.text_area, "The message").input(
         "Congratulations! You are selected for a paid internship. Pay Rs 799 registration to UPI jobs.hr@ybl today.").run()
     text = investigate(at)
     assert "Avoid</div>" in text

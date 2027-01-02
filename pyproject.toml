@@ -16,6 +16,8 @@ dependencies = [
     "streamlit>=1.38",
     "pillow>=10",
     "pytesseract>=0.3",
+    "pypdf>=5",
+    "pypdfium2>=4",
 ]
 
 [project.optional-dependencies]

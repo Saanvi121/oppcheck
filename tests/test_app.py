@@ -11,7 +11,8 @@ def test_app_loads_and_investigates_brief_inbox():
     at = AppTest.from_file(APP, default_timeout=120)
     at.run()
     assert not at.exception
-    at.button[0].click().run()          # "Investigate"
+    next(r for r in at.sidebar.radio if r.label == "Offer to check").set_value("Ananya's inbox (brief scenario)").run()
+    next(b for b in at.button if b.label == "Investigate").click().run()
     assert not at.exception
     text = " ".join(m.value for m in at.markdown)
     assert any(lbl in text for lbl in ("Proceed", "Verify Further", "Avoid"))

@@ -11,7 +11,7 @@ from pydantic import BaseModel, Field
 
 Label = Literal["Proceed", "Verify Further", "Avoid"]
 LABELS: tuple[Label, ...] = ("Proceed", "Verify Further", "Avoid")
-Channel = Literal["email", "whatsapp", "instagram", "telegram", "sms", "linkedin"]
+Channel = Literal["email", "whatsapp", "instagram", "telegram", "sms", "linkedin", "website", "other"]
 
 
 class Sender(BaseModel):

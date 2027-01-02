@@ -46,19 +46,24 @@ Then tell me in chat. I will read the predictions and the raw LLM answers, fix t
 
 **Do not run `--split test`.** The test split is frozen for the single final evaluation in Phase 4.
 
-## Live AI on the public demo (optional)
+## AI agents on the public site
 
-By default https://oppcheck.streamlit.app replays saved answers: brand-new pasted offers are then judged by the tools only. To let judges' new offers get the full agent analysis:
+Without an API key the site still gives a complete verdict for any message: known cases replay saved AI answers, and for
+anything new the deterministic tool checks decide the AI steps (the page says so). To have all four agents read new
+messages, add the key once:
 
-1. In Streamlit Community Cloud, open the app → **Settings → Secrets**, and paste (with your own values):
+1. In Streamlit Community Cloud, open the app → **Settings → Secrets** and paste:
    ```toml
-   GEMINI_API_KEY = "your-key"
-   DEMO_PASSCODE = "a-word-only-you-know"
+   GEMINI_API_KEY = "your key from Google AI Studio"
    ```
-2. Save. The app restarts in about a minute.
-3. In the app, switch on **Live AI calls** and type the passcode. Each browser session is capped at 15 live investigations to protect the free quota.
+2. Save. The app restarts and the **AI agents: Automatic** setting on Check an opportunity now calls the model for new
+   messages, showing each agent's step as it finishes (a new message takes up to about a minute on the free tier).
 
-Never put the key in the repository. Remove both secrets (and delete the key in AI Studio) after the competition.
+Quota protection is automatic: a daily budget of 350 model calls (Gemini's free tier allows 500 a day; change it with
+`VERISCOPE_DAILY_AI_CALLS`) and 15 new investigations per browser session. When either runs out the site falls back to
+the tool checks and says so. Optional: also set `DEMO_PASSCODE = "..."` to require a passcode before any live call.
+
+Never put the key in the repository. Delete the secret (and the key in AI Studio) after the competition.
 
 ## Demo dry run
 

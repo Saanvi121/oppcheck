@@ -68,7 +68,7 @@ def test_landing_checker_starts_a_real_investigation():
     at.run()
     assert not at.exception
     next(b for b in at.button if b.label == "Investigate").click().run()
-    assert any("Paste the text of the offer first" in e.value for e in at.error)  # empty message: an error, not a crash
+    assert any("Paste the text of the offer" in e.value for e in at.error)  # empty message: an error, not a crash
     next(t for t in at.text_area if t.label == "The message").input(
         "Congratulations! Pay Rs 999 to UPI intern.desk@ybl to confirm your internship seat today.").run()
     next(b for b in at.button if b.label == "Investigate").click().run()
@@ -112,3 +112,130 @@ def test_report_uses_light_palette_and_escapes():
     c = demo.brief_inbox()[2][2].model_copy(update={"subject": "<img src=x onerror=alert(1)>"})
     page = style.report(c, investigate(c, load_config(), demo.make_llm(False)), "2 January 2027")
     assert "<img src=x" not in page and "--vs-text:#15171A" in page and "Veriscope" in page
+
+
+# ---------------------------------------------------------------- intake: everything the student has
+def _pdf(text: str) -> bytes:
+    """A one-page PDF with a real text layer (no extra dependencies)."""
+    body = f"BT /F1 11 Tf 40 760 Td ({text}) Tj ET".encode()
+    objs = [b"<< /Type /Catalog /Pages 2 0 R >>", b"<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+            b"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>",
+            b"<< /Length %d >>\nstream\n" % len(body) + body + b"\nendstream",
+            b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>"]
+    out, offs = b"%PDF-1.4\n", []
+    for i, o in enumerate(objs, 1):
+        offs.append(len(out))
+        out += b"%d 0 obj\n" % i + o + b"\nendobj\n"
+    xref = len(out)
+    out += b"xref\n0 %d\n0000000000 65535 f \n" % (len(objs) + 1) + b"".join(b"%010d 00000 n \n" % x for x in offs)
+    return out + b"trailer\n<< /Size %d /Root 1 0 R >>\nstartxref\n%d\n%%%%EOF" % (len(objs) + 1, xref)
+
+
+def test_build_case_uses_every_input():
+    from oppcheck import demo
+    poster = (ROOT / "data" / "posters" / "P01.png").read_bytes()
+    pdf = _pdf("Offer letter. Pay the kit fee of Rs 1499 to UPI nexorahr@okaxis before joining.")
+    case, notes, err = demo.build_case("whatsapp", "Nexora HR", "+91 98xxx 11111", "", "", "extra-site.in",
+                                       ["nexora-blue-hexagon"], [("poster.png", poster), ("offer_letter.pdf", pdf),
+                                                                 ("notes.txt", b"Register at apply.nexoratech-careers.in")])
+    assert err is None
+    assert "UPI" in case.message and case.ocr_confidence and case.ocr_confidence > 60      # screenshot became the message
+    names = [a.name for a in case.attachments]
+    assert names == ["offer_letter.pdf", "notes.txt"]
+    assert "nexorahr@okaxis" in case.attachments[0].text                                    # PDF text layer read
+    assert "extra-site.in" in case.links and any("nexoratech-careers.in" in l for l in case.links)  # given + found
+    assert case.logos == ["nexora-blue-hexagon"] and case.sender.address.startswith("+91")
+    assert any("PDF" in n for n in notes)
+
+
+def test_build_case_needs_something_to_investigate():
+    from oppcheck import demo
+    case, notes, err = demo.build_case("email", "", "", "", "   ", "", [], [])
+    assert case is None and "Paste the text of the offer" in err
+    case, notes, err = demo.build_case("email", "", "", "", "", "", [], [("a.zip", b"PK")])
+    assert case is None and any("can't be read" in n for n in notes)
+
+
+def test_uploaded_documents_are_investigated_and_cited():
+    """A clean-looking message, with the payment demand only in the attached offer letter: the agents must use it."""
+    from oppcheck import demo
+    from oppcheck.config import load_config
+    cfg = load_config()
+    msg = "Dear student, congratulations on your selection for the Nexora Technologies internship. Details attached."
+    clean, _, _ = demo.build_case("email", "Nexora HR", "careers.nexora@gmail.com", "Selected", msg, "", [], [])
+    withdoc, _, _ = demo.build_case("email", "Nexora HR", "careers.nexora@gmail.com", "Selected", msg, "", [],
+                                    [("offer_letter.pdf", _pdf("To confirm your seat pay Rs 1499 to UPI nexorahr@okaxis today."))])
+    r0 = list(demo.investigate_steps(clean, cfg, demo.DemoLLM(cfg, live=False)))[-1][1]
+    r1 = list(demo.investigate_steps(withdoc, cfg, demo.DemoLLM(cfg, live=False)))[-1][1]
+    assert any(e.indicator == "personal_payment" for e in r1.evidence)
+    assert not any(e.indicator == "personal_payment" for e in r0.evidence)
+    assert r1.verdict.label == "Avoid"
+
+
+def test_streamed_steps_match_a_normal_run():
+    from oppcheck import demo
+    from oppcheck.agents.graph import investigate
+    from oppcheck.config import load_config
+    cfg = load_config()
+    c = demo.load_redteam("RT13")
+    steps = list(demo.investigate_steps(c, cfg, demo.DemoLLM(cfg, live=False)))
+    ref = investigate(c, cfg, demo.DemoLLM(cfg, live=False))
+    assert [n for n, _ in steps][:4] == ["extract", "verify", "fees", "review"]
+    assert "fees_again" in [n for n, _ in steps]                                   # the reviewer's send-back is real
+    assert steps[-1][1].verdict.model_dump() == ref.verdict.model_dump()
+
+
+def test_auto_mode_without_a_key_falls_back_honestly(monkeypatch):
+    from oppcheck import demo
+    from oppcheck.config import load_config
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    assert demo.ai_status()["live"] is False
+    llm = demo.AutoLLM(load_config())
+    c, _, _ = demo.build_case("whatsapp", "", "+91 90000 00000", "", "A brand new message nobody has seen before 8472.",
+                              "", [], [])
+    r = list(demo.investigate_steps(c, load_config(), llm))[-1][1]
+    assert r.verdict is not None and llm.live_calls == 0 and llm.misses > 0
+
+
+@pytest.mark.parametrize("channel", ["whatsapp", "email", "instagram", "telegram", "sms", "linkedin", "website", "other"])
+def test_every_intake_channel_is_investigated(channel):
+    from oppcheck import demo
+    from oppcheck.config import load_config
+    import intake
+    assert channel in intake.CHANNELS
+    cfg = load_config()
+    c, _, err = demo.build_case(channel, "X", "someone@example.org", "", "Pay Rs 500 to UPI desk.fee@ybl to confirm.", "", [], [])
+    assert err is None
+    r = list(demo.investigate_steps(c, cfg, demo.DemoLLM(cfg, live=False)))[-1][1]
+    assert r.verdict.label == "Avoid"
+
+
+def test_auto_mode_goes_live_for_new_messages_within_budget(monkeypatch, tmp_path):
+    """With a key, new messages are sent to the model; the daily budget is counted and respected."""
+    import oppcheck.llm as llm_mod
+    from oppcheck import demo
+    from oppcheck.config import load_config
+
+    class FakeGemini:
+        name = "gemini"
+        calls = 0
+
+        def generate(self, **kw):
+            FakeGemini.calls += 1
+            return "{}"
+
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+    monkeypatch.setattr(llm_mod, "GeminiBackend", FakeGemini)
+    monkeypatch.setattr(demo, "_USAGE", tmp_path)
+    cfg = load_config()
+    cfg["llm"] = {**cfg["llm"], "cache_dir": str(tmp_path / "cache"), "requests_per_minute": 6000}
+    c, _, _ = demo.build_case("email", "X", "a@b.org", "", "Completely new offer text 91827 for the live path.", "", [], [])
+    llm = demo.AutoLLM(cfg)
+    list(demo.investigate_steps(c, cfg, llm))
+    assert llm.live_calls > 0 and FakeGemini.calls == llm.live_calls and demo._used_today() == llm.live_calls
+    monkeypatch.setattr(demo, "DAILY_LIVE_BUDGET", demo._used_today())          # budget now used up
+    c2, _, _ = demo.build_case("email", "X", "a@b.org", "", "Another new offer 55512.", "", [], [])
+    llm2 = demo.AutoLLM(cfg)
+    list(demo.investigate_steps(c2, cfg, llm2))
+    assert llm2.live_calls == 0 and llm2.misses > 0
+    assert demo.ai_status()["live"] is False

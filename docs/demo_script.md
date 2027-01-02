@@ -25,7 +25,7 @@ Take their constraint, or use one of the prepared files (`data/demo/README.md` l
 - "The student already paid" → `already_paid.txt` → next steps switch to damage limitation.
 - "Make it stricter" → **Strictness** slider → re-investigate.
 - "She can't pay anything" / "her parents won't let her travel" / "say today is 1 March" → **Student's situation** panel: the Fit Check updates instantly (safety verdict unchanged; it says *why* the offer no longer fits, and points out waivers).
-- A brand-new offer → **Paste your own**.
+- A brand-new offer → **Your own offer** (message, sender, links, screenshots and documents).
 
 ## 4:30–5:45 · Evidence it works (**Does it work?** page, set = frozen test)
 - "40 test cases frozen before we built the agents, run once."

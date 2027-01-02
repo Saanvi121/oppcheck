@@ -11,6 +11,7 @@ import common  # noqa: E402
 import streamlit as st  # noqa: E402
 
 import components  # noqa: E402
+import intake  # noqa: E402
 import style  # noqa: E402
 from oppcheck import demo  # noqa: E402
 from oppcheck.agents.graph import investigate  # noqa: E402
@@ -26,31 +27,23 @@ components.hero()
 # ------------------------------------------------------------------ 01 the real checker
 st.markdown("<div id='vs-check' class='vs-section'></div>" + kicker("01", "Check a message you received")
             + "<h2 class='vs-h2'>Paste it in. See what holds up.</h2>"
-            "<p class='vs-lede'>An email, a WhatsApp forward, an Instagram caption: paste the text of the offer. "
-            "Veriscope reads it, checks every claim it can against the official record, and shows you where each "
+            "<p class='vs-lede'>Paste the offer, add screenshots, the offer letter or the payment page, and say who sent it. "
+            "Veriscope reads all of it, checks every claim it can against the official record, and shows you where each "
             "finding came from.</p>", unsafe_allow_html=True)
 
 with st.container(key="vs-checker", border=True):
-    a, b = st.columns([3, 2], gap="large")
-    with a:
-        message = st.text_area("The message", height=210, key="home_msg",
-                               placeholder="e.g. Congratulations! You are selected for the Global Research Internship. "
-                                           "Pay Rs 999 registration to UPI intern.desk@ybl to confirm your seat…")
-    with b:
-        channel = st.selectbox("Where you received it", ["whatsapp", "email", "instagram", "telegram", "sms", "linkedin"])
-        sender = st.text_input("Sender (email, number or @handle)", placeholder="optional")
-        links = st.text_input("Links in the message", placeholder="optional, comma separated. Never opened.")
-        go = st.button("Investigate", type="primary", width="stretch", key="home_go")
+    case, notes, error = intake.intake("home")
+    for n in notes:
+        st.caption(n)
+    go = st.button("Investigate", type="primary", key="home_go")
     if go:
-        if not message.strip():
-            st.error("Paste the text of the offer first. Without a message there is nothing to investigate.")
+        if error:
+            st.error(error)
         else:
-            first = message.strip().splitlines()[0][:80]
-            common.start_check(demo.custom_case(channel, "Sender", sender or "unknown", first, message.strip(), links, []))
+            common.start_check(case)
             st.success("Message ready. Open **Check an opportunity** to see the investigation.")
-
-    st.caption("Sandbox demo: the registry of organisations is fictional, so real organisations show as unverified. "
-               "Don't paste real personal details. Posters and screenshots can be checked on the Check an opportunity page.")
+    st.caption("Sandbox demo: the registry of organisations is fictional, so real organisations show as not verifiable. "
+               "Don't paste or upload real personal documents.")
 
 st.markdown("<p style='margin:1.2rem 0 .5rem;color:var(--vs-muted);font-size:.9rem'>Or open a sample from the brief scenario:</p>",
             unsafe_allow_html=True)
