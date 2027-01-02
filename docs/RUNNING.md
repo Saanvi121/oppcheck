@@ -56,6 +56,8 @@ messages, add the key once:
    ```toml
    GEMINI_API_KEY = "your key from Google AI Studio"
    ```
+   (`GOOGLE_API_KEY` or a `[gemini]` section with `api_key` also work.) If the key is wrong, the first check says
+   "the Gemini key was rejected" and the tool checks give the verdict meanwhile; nothing waits or breaks.
 2. Save. The app restarts and the **AI agents: Automatic** setting on Check an opportunity now calls the model for new
    messages, showing each agent's step as it finishes (a new message takes up to about a minute on the free tier).
 

@@ -336,6 +336,20 @@ def _count_live_call() -> None:
     f.write_text(json.dumps({"calls": _used_today() + 1}))
 
 
+LAST_AI_ERROR: dict = {}   # most recent live-model failure on this server, shown to the user in plain words
+
+
+def explain_ai_error(exc: Exception) -> str:
+    t = f"{type(exc).__name__} {exc}".lower()
+    if any(k in t for k in ("api key", "api_key", "unauthenticated", "401", "permission_denied", "403")):
+        return "the Gemini key was rejected. Check that the key in the app's secrets is complete and still active."
+    if any(k in t for k in ("429", "quota", "resource_exhausted", "rate")):
+        return "Gemini's free quota or rate limit was reached. It resets daily; meanwhile the tool checks decide."
+    if any(k in t for k in ("not found", "404")):
+        return "the AI model named in config.yaml isn't available to this key."
+    return "the AI service couldn't be reached just now."
+
+
 class AutoLLM(DemoLLM):
     """Saved answers first; new messages go to the live model when it's available, within a daily budget.
     If the model can't be reached, that step gets no AI input and the deterministic tools decide it."""
@@ -359,13 +373,16 @@ class AutoLLM(DemoLLM):
             return LLMResponse("{}", self.backend.name, "cache-miss", True, 0.0)
         try:
             resp = super().complete(prompt, **kw)
-        except Exception:
+        except Exception as exc:
             self.failed += 1
             self.misses += 1
+            self.can_go_live = False            # don't keep a student waiting on a service that just failed
+            LAST_AI_ERROR.update(time=datetime.now().isoformat(timespec="seconds"), why=explain_ai_error(exc))
             return LLMResponse("{}", self.backend.name, "unavailable", True, 0.0)
         if not resp.cached:
             self.live_calls += 1
             _count_live_call()
+            LAST_AI_ERROR.clear()
         return resp
 
 
@@ -373,6 +390,8 @@ def ai_status() -> dict:
     """What the AI agents can do right now on this server, in plain words."""
     key = bool(os.environ.get("GEMINI_API_KEY", "").strip())
     left = max(0, DAILY_LIVE_BUDGET - _used_today())
+    if key and left and LAST_AI_ERROR:
+        return {"live": True, "text": f"AI agents are set up, but the last attempt failed: {LAST_AI_ERROR['why']}"}
     if key and left:
         return {"live": True, "text": "AI agents are live: new messages are read by all four agents."}
     if key:

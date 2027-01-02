@@ -20,7 +20,36 @@ ICON = str(APP / "assets" / "icon.svg")
 LOGO = str(APP / "assets" / "logo.svg")
 
 
+KEY_NAMES = ("GEMINI_API_KEY", "GOOGLE_API_KEY", "GEMINI_KEY", "API_KEY", "gemini_api_key", "google_api_key")
+
+
+def load_secrets() -> None:
+    """Copy the Gemini key (and optional settings) from Streamlit secrets into the environment the pipeline reads.
+    Accepts the usual names, and a [gemini] section with api_key, so a key pasted under a slightly different name works."""
+    import os
+    try:
+        sec = st.secrets
+        flat = {k: sec[k] for k in sec.keys()}
+    except Exception:          # no secrets file (local runs use .env)
+        return
+    for section in ("gemini", "google", "GEMINI"):
+        if isinstance(flat.get(section), dict) or hasattr(flat.get(section), "keys"):
+            for k in ("api_key", "API_KEY", "key"):
+                if k in flat[section]:
+                    flat.setdefault("GEMINI_API_KEY", flat[section][k])
+    if not os.environ.get("GEMINI_API_KEY", "").strip():
+        for name in KEY_NAMES:
+            v = flat.get(name)
+            if isinstance(v, str) and v.strip().strip('"').strip("'"):
+                os.environ["GEMINI_API_KEY"] = v.strip().strip('"').strip("'")
+                break
+    for name in ("DEMO_PASSCODE", "VERISCOPE_DAILY_AI_CALLS"):
+        if name in flat and not os.environ.get(name):
+            os.environ[name] = str(flat[name])
+
+
 def bootstrap(title: str) -> None:
+    load_secrets()
     st.set_page_config(page_title=f"{title} · Veriscope", page_icon=ICON, layout="wide")
     st.markdown(style.CSS, unsafe_allow_html=True)
 

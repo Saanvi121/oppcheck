@@ -239,3 +239,80 @@ def test_auto_mode_goes_live_for_new_messages_within_budget(monkeypatch, tmp_pat
     list(demo.investigate_steps(c2, cfg, llm2))
     assert llm2.live_calls == 0 and llm2.misses > 0
     assert demo.ai_status()["live"] is False
+
+
+# ---------------------------------------------------------------- the one manual step: a key in Streamlit secrets
+def _own_offer_run(at, text):
+    next(r for r in at.sidebar.radio if r.label == "Offer to check").set_value("Your own offer").run()
+    next(t for t in at.text_area if t.label == "The message").input(text).run()
+    next(b for b in at.button if b.label == "Investigate").click().run()
+    assert not at.exception
+    return " ".join(m.value for m in at.markdown)
+
+
+def _fresh_env(monkeypatch, tmp_path):
+    import oppcheck.demo as demo
+    for k in ("GEMINI_API_KEY", "GOOGLE_API_KEY", "DEMO_PASSCODE"):
+        monkeypatch.delenv(k, raising=False)
+    monkeypatch.setattr(demo, "_USAGE", tmp_path / "usage")
+    demo.LAST_AI_ERROR.clear()
+
+
+@pytest.mark.parametrize("name", ["GEMINI_API_KEY", "GOOGLE_API_KEY", "gemini_api_key"])
+def test_key_in_streamlit_secrets_turns_the_agents_live(monkeypatch, tmp_path, name):
+    import oppcheck.llm as llm_mod
+
+    class OkGemini:
+        name = "gemini"
+        calls = 0
+
+        def generate(self, **kw):
+            OkGemini.calls += 1
+            return "{}"
+
+    _fresh_env(monkeypatch, tmp_path)
+    monkeypatch.setattr(llm_mod, "GeminiBackend", OkGemini)
+    monkeypatch.setattr(llm_mod.LLM, "_wait_turn", lambda self: None)
+    import oppcheck.llm
+    orig_init = oppcheck.llm.LLM.__init__
+
+    def init(self, config, **kw):           # keep test answers out of the real cache
+        config = {**config, "llm": {**config["llm"], "cache_dir": str(tmp_path / "cache")}}
+        orig_init(self, config, **kw)
+    monkeypatch.setattr(oppcheck.llm.LLM, "__init__", init)
+
+    at = AppTest.from_file(str(APPDIR / "views" / "check.py"), default_timeout=180)
+    at.secrets[name] = "  test-key-123  "
+    at.run()
+    assert not at.exception
+    assert any("AI agents are live" in c.value for c in at.sidebar.caption)
+    text = _own_offer_run(at, f"Brand new internship offer {name} 4471. Pay Rs 500 to UPI fresh.desk@ybl today.")
+    assert OkGemini.calls > 0 and "Avoid</div>" in text
+    assert any("ran live" in c.value for c in at.caption)
+
+
+def test_wrong_key_fails_fast_and_says_why(monkeypatch, tmp_path):
+    import time
+
+    import oppcheck.llm as llm_mod
+
+    class BadKeyGemini:
+        name = "gemini"
+        calls = 0
+
+        def generate(self, **kw):
+            BadKeyGemini.calls += 1
+            raise RuntimeError("400 INVALID_ARGUMENT. API key not valid. Please pass a valid API key.")
+
+    _fresh_env(monkeypatch, tmp_path)
+    monkeypatch.setattr(llm_mod, "GeminiBackend", BadKeyGemini)
+    monkeypatch.setattr(llm_mod.LLM, "_wait_turn", lambda self: None)
+    at = AppTest.from_file(str(APPDIR / "views" / "check.py"), default_timeout=180)
+    at.secrets["GEMINI_API_KEY"] = "wrong"
+    at.run()
+    t0 = time.monotonic()
+    text = _own_offer_run(at, "Another brand new offer 99120. Pay Rs 700 to UPI wrong.key@ybl now.")
+    assert time.monotonic() - t0 < 20                       # no minutes of retries on a bad key
+    assert BadKeyGemini.calls == 1                          # one attempt, then the tools take over
+    assert "Avoid</div>" in text                            # still a complete verdict
+    assert any("key was rejected" in w.value for w in at.warning)

@@ -70,6 +70,13 @@ class MockBackend:
         return self.responder(system, prompt)
 
 
+def is_permanent_error(exc: Exception) -> bool:
+    """A wrong or revoked key, a missing model or no permission: retrying won't help, so fail at once."""
+    text = f"{type(exc).__name__} {exc}".lower()
+    return any(k in text for k in ("api key", "api_key", "permission_denied", "unauthenticated", "401", "403",
+                                   "invalid argument", "not found", "404"))
+
+
 class GeminiBackend:
     name = "gemini"
 
@@ -178,8 +185,8 @@ class LLM:
             try:
                 return self.backend.generate(model=model, system=system, prompt=prompt,
                                              temperature=self.temperature, json_mode=json_mode)
-            except Exception:  # rate limits and transient errors
-                if attempt == self.max_retries:
+            except Exception as exc:  # rate limits and transient errors
+                if attempt == self.max_retries or is_permanent_error(exc):
                     raise
                 time.sleep(delay)
                 delay *= 2

@@ -148,7 +148,8 @@ def run(c, progress=None):
     hist = st.session_state.setdefault("history", [])
     hist.insert(0, {"Time": _dt.datetime.now().strftime("%H:%M"), "Opportunity": c.subject or c.message.splitlines()[0][:60],
                     "Sender": c.sender.name, "Verdict": r.verdict.label, "Risk": r.verdict.risk_score})
-    st.session_state["ai_used"] = {"live": getattr(llm, "live_calls", 0), "misses": llm.misses}
+    st.session_state["ai_used"] = {"live": getattr(llm, "live_calls", 0), "misses": llm.misses,
+                                   "failed": getattr(llm, "failed", 0), "why": demo.LAST_AI_ERROR.get("why", "")}
     return r, llm.misses
 
 
@@ -213,7 +214,10 @@ with right:
         v = r.verdict
         st.markdown(style.stamp(v), unsafe_allow_html=True)
         used = st.session_state.get("ai_used") or {}
-        if used.get("misses"):
+        if used.get("failed"):
+            st.warning(f"The AI model couldn't be used for this message: {used.get('why', '')} "
+                       "The tool checks decided those steps, so the verdict is still complete.")
+        elif used.get("misses"):
             st.caption(f"{used['misses']} AI step(s) had no saved answer and the live model wasn't used, so the "
                        "deterministic tool checks decided those parts. The verdict is still complete.")
         elif used.get("live"):
