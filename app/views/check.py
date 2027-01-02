@@ -34,6 +34,16 @@ options = ([PENDING] if pending is not None else []) + SOURCES
 if pending is not None and st.session_state.pop("select_pending", False):
     st.session_state["offer_source"] = PENDING
 
+# Streamlit forgets a page's widget values when you visit another page. Keep the ones that decide which offer
+# and settings are shown, so coming back from Human review shows the same investigation.
+KEEP = ["offer_source", "inbox_msg", "dataset_case", "redteam_case", "pib_case", "ai_mode", "strict",
+        "today", "can_pay", "max_fee", "can_travel", "student_class"]
+for _k in KEEP:
+    if _k not in st.session_state and f"kept_{_k}" in st.session_state:
+        st.session_state[_k] = st.session_state[f"kept_{_k}"]
+if st.session_state.get("offer_source") not in options:
+    st.session_state.pop("offer_source", None)
+
 source = st.sidebar.radio("Offer to check", options, key="offer_source")
 
 
@@ -51,10 +61,10 @@ def pick_case():
     if source.startswith("Ananya"):
         inbox = demo.brief_inbox()
         labels = [f"{c.channel.title()} · {c.sender.name} · {pattern}" for _, pattern, c in inbox]
-        i = st.sidebar.selectbox("Message", range(len(inbox)), format_func=lambda k: labels[k])
+        i = st.sidebar.selectbox("Message", range(len(inbox)), format_func=lambda k: labels[k], key="inbox_msg")
         return inbox[i][2]
     if source == "Dataset case":
-        return load_case(st.sidebar.selectbox("Case", demo.dataset_ids()))
+        return load_case(st.sidebar.selectbox("Case", demo.dataset_ids(), key="dataset_case"))
     if source == "Poster / screenshot":
         import yaml
         pdir = common.ROOT / "data" / "posters"
@@ -82,7 +92,7 @@ def pick_case():
     st.session_state.pop("poster_image", None)
     if source == "Real fake (PIB-debunked)":
         opts = demo.real_world_options()
-        cid = st.sidebar.selectbox("Case", list(opts), format_func=opts.get)
+        cid = st.sidebar.selectbox("Case", list(opts), format_func=opts.get, key="pib_case")
         debunk, src = demo.real_world_source(cid)
         if debunk:
             st.sidebar.caption(f"Rewritten in our own words from the reported facts. {debunk}. [Fact-check coverage]({src})")
@@ -90,7 +100,7 @@ def pick_case():
             st.sidebar.caption("Control: written to follow how genuine government schemes communicate.")
         return demo.load_real_world(cid)
     if source == "Red-team case":
-        return demo.load_redteam(st.sidebar.selectbox("Case", demo.redteam_ids()))
+        return demo.load_redteam(st.sidebar.selectbox("Case", demo.redteam_ids(), key="redteam_case"))
     st.sidebar.caption("Fill in what you have in the panel on the page: the message, the sender, links, "
                        "screenshots and documents.")
     return None  # built from the intake form on the page
@@ -99,7 +109,7 @@ def pick_case():
 case = pick_case()
 
 st.sidebar.markdown("##### Settings")
-ai_mode = st.sidebar.radio("AI agents", ["Automatic", "Saved answers only"], horizontal=True,
+ai_mode = st.sidebar.radio("AI agents", ["Automatic", "Saved answers only"], horizontal=True, key="ai_mode",
                            help="Automatic: saved answers for known messages, the live model for new ones when it is "
                                 "available. Saved answers only: never calls the model (works offline).")
 status = demo.ai_status()
@@ -114,16 +124,17 @@ elif live and st.session_state.get("live_calls", 0) >= demo.LIVE_LIMIT_PER_SESSI
     st.sidebar.caption(f"Live limit of {demo.LIVE_LIMIT_PER_SESSION} new investigations reached for this session.")
 st.sidebar.caption(status["text"] if ai_mode == "Automatic" else
                    "Saved answers only: the tool checks decide anything the saved answers don't cover.")
-strict = st.sidebar.slider("Strictness", -10, 10, 0, step=5,
+strict = st.sidebar.slider("Strictness", -10, 10, 0, step=5, key="strict",
                            help="Shifts both thresholds. Positive = stricter (more offers sent to Verify Further or Avoid).")
 with st.sidebar.expander("Student's situation"):
-    today = st.date_input("Today's date", _dt.date(2027, 1, 15),
+    today = st.date_input("Today's date", _dt.date(2027, 1, 15), key="today",
                           help="Sandbox date. Move it forward to test what happens after a deadline.")
-    can_pay = st.radio("Fees", ["No limit set", "Can pay up to…", "Cannot pay anything"], index=0)
+    can_pay = st.radio("Fees", ["No limit set", "Can pay up to…", "Cannot pay anything"], index=0, key="can_pay")
     max_fee = None if can_pay == "No limit set" else 0.0 if can_pay == "Cannot pay anything" else \
-        float(st.number_input("Maximum fee (Rs)", min_value=0, value=500, step=100))
-    can_travel = st.checkbox("Can travel to an in-person programme", value=True)
-    cls = st.selectbox("Class", ["Not given", 8, 9, 10, 11, 12], help="Checked against the classes the offer is open to.")
+        float(st.number_input("Maximum fee (Rs)", min_value=0, value=500, step=100, key="max_fee"))
+    can_travel = st.checkbox("Can travel to an in-person programme", value=True, key="can_travel")
+    cls = st.selectbox("Class", ["Not given", 8, 9, 10, 11, 12], key="student_class",
+                       help="Checked against the classes the offer is open to.")
     student_class = None if cls == "Not given" else int(cls)
 st.sidebar.markdown(style.safety_note(), unsafe_allow_html=True)
 
@@ -322,3 +333,7 @@ if hist:
     with st.expander(f"Investigations this session ({len(hist)})"):
         st.caption("Kept only in this browser session. Nothing is saved or sent anywhere.")
         st.dataframe(pd.DataFrame(hist), width="stretch", hide_index=True)
+
+for _k in KEEP:   # remember for the next visit (see KEEP above)
+    if _k in st.session_state:
+        st.session_state[f"kept_{_k}"] = st.session_state[_k]
