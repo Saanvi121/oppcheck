@@ -65,14 +65,14 @@ SHORTENERS = {"bit.ly", "tinyurl.com", "t.ly", "cutt.ly", "rb.gy", "is.gd", "sho
 ROLE_RANK = {"identity": 3, "affiliation": 2, "incidental": 1}
 
 
-def org_mentions(text: str) -> dict[str, tuple[Org, str]]:
+def org_mentions(text: str, sender_name: str = "") -> dict[str, tuple[Org, str]]:
     """Registry organisations named in the text, with the role of the strongest mention:
     identity (the offer presents itself as the organisation), affiliation (claims a partnership or endorsement)
     or incidental (named only as a venue or reference). Audit finding J2: a mention is not a claim to be it."""
     out: dict[str, tuple[Org, str]] = {}
     for o in mentioned_orgs(text):
         names = sorted(set(o.aliases) | {o.name}, key=len, reverse=True)
-        best = None
+        found: set[str] = set()
         for alias in names:
             for m in re.finditer(rf"(?<![\w-]){re.escape(alias)}(?![\w-])", text, re.I):
                 before, after = text[max(0, m.start() - 60):m.start()], text[m.end():m.end() + 30]
@@ -82,9 +82,18 @@ def org_mentions(text: str) -> dict[str, tuple[Org, str]]:
                     role = "incidental"
                 else:
                     role = "identity"
-                if best is None or ROLE_RANK[role] > ROLE_RANK[best]:
-                    best = role
-        out[o.slug] = (o, best or "identity")
+                found.add(role)
+        # A message that frames the organisation as a partner ("in partnership with X … X professors") is claiming
+        # an affiliation, not to be X, unless the sender's own name says it is X.
+        if sender_name and any(re.search(rf"(?<![\w-]){re.escape(a)}(?![\w-])", sender_name, re.I) for a in names):
+            best = "identity"
+        elif "affiliation" in found:
+            best = "affiliation"
+        elif "identity" in found:
+            best = "identity"
+        else:
+            best = "incidental" if found else "identity"
+        out[o.slug] = (o, best)
     return out
 
 
@@ -152,7 +161,7 @@ def _deterministic(state: RunState) -> list[Evidence]:
         if o:
             claimed[o.slug] = o
     text = " ".join([case.sender.name, case.subject] + list(case.documents().values()))
-    roles = org_mentions(text)
+    roles = org_mentions(text, case.sender.name)
     for slug, (o, role) in roles.items():
         if role == "identity":
             claimed[slug] = o
@@ -290,7 +299,7 @@ def _deterministic(state: RunState) -> list[Evidence]:
                                registry_ref=f"{o.page}:L{f.reg_line}" if f.reg_line else o.page,
                                explanation=f"{f.explanation} (checked by a deterministic tool)"))
         for f in check_facts(o, case.documents()):
-            caution = f.topic == "caution"
+            caution = f.topic in ("caution", "deadline")
             ev.append(Evidence(claim_id=cid, claim=f"{f.topic} claim", source=f"{f.source} L{f.msg_line}",
                                status="unverified" if caution else "contradicted", risk=15 if caution else 30,
                                indicator="registry_caution" if caution else "registry_contradicted", agent="verifier",

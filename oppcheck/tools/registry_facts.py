@@ -91,9 +91,56 @@ def check_channel(org: Org, channel: str, sender_address: str, links: list[str])
                      f"but this message came through it")
 
 
+def _is_deadline(t: str) -> bool:
+    t = t.lower()
+    return ("deadline" in t or "close" in t or "last date" in t
+            or bool(re.search(r"\b(apply|register|submit)\b.*\b(by|before)\b", t)))
+
+
+def check_deadline(org: Org, documents: dict[str, str]) -> FactCheck | None:
+    """v7 (audit E1/J8): a deadline in the message that matches none of the official ones. It may be an
+    extension, so it's a caution to check the official page, not a contradiction."""
+    from .conflicts import deadline_lines
+    try:
+        official = {d.when for d in deadline_lines({org.page: (REGISTRY_DIR / org.page).read_text(encoding="utf-8")})
+                    if _is_deadline(d.text)}
+    except OSError:
+        return None
+    if not official:
+        return None
+    from .conflicts import dates_in
+    cue = re.compile(r"\b(?:by|before|deadline:?|last date(?: is| to apply)?:?|closes(?: on)?)\s+", re.I)
+    for d in deadline_lines(documents):
+        if not _is_deadline(d.text):
+            continue
+        # the date right after the deadline cue, not other dates on the line (exam day, results)
+        m = cue.search(d.text)
+        first = dates_in(d.text[m.end():m.end() + 30]) if m else []
+        if not first or first[0] != d.when:
+            continue
+        # an earlier internal deadline (a school collecting nominations) is normal; a later one needs checking
+        if d.when > max(official):
+            when = ", ".join(f"{w:%d %b %Y}" for w in sorted(official))
+            return FactCheck("deadline", d.line, d.source, _reg_line(org, f"{min(official):%Y-%m-%d}"),
+                             f"the message gives the deadline as {d.when:%d %b %Y}, but {org.name}'s official record "
+                             f"says {when}; check the date on the official page")
+    return None
+
+
 def check(org: Org, documents: dict[str, str]) -> list[FactCheck]:
     facts = org.facts or {}
     out: list[FactCheck] = []
+    dl = check_deadline(org, documents)
+    if dl:
+        out.append(dl)
+    for c in facts.get("cautions", []):
+        rx = re.compile(c["cues"], re.I)
+        for src, text in documents.items():
+            hit = next((i for i, l in enumerate(text.splitlines(), 1) if rx.search(l)), None)
+            if hit:
+                out.append(FactCheck("caution", hit, src, _reg_line(org, c["line"]),
+                                     c["note"].format(org=org.name)))
+                break
     for src, text in documents.items():
         for i, line in enumerate(text.splitlines(), 1):
             low = line.lower()

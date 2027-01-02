@@ -135,6 +135,11 @@ organisations:
     logo_id: gyls-globe-gold
     payment_channels: [gyls-summit.org/pay]
     page: gyls.md
+    facts:
+      cautions:
+        - cues: "(nominat\\w*|prestigious|honou?r|exclusive|selected|recogni[sz]ed by|admissions? (?:officers?|advantage)|ivy league)"
+          line: "most applicants who pay are accepted"
+          note: "the message presents this as selective or prestigious, but {org}'s official record says most applicants who pay are accepted and it isn't affiliated with any university"
 
   - slug: pinnacle
     name: Pinnacle Academic Press (Pinnacle Journal of Young Scholars)
