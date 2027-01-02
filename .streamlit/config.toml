@@ -5,23 +5,26 @@ gatherUsageStats = false
 [client]
 toolbarMode = "minimal"
 
+# Veriscope design tokens (mirrored in app/theme.py, the single source for custom CSS).
 [theme]
-base = "light"
-primaryColor = "#24408E"
-backgroundColor = "#F3F5F8"
-secondaryBackgroundColor = "#E8ECF2"
-textColor = "#1B2236"
-linkColor = "#24408E"
-borderColor = "#D5DBE3"
+base = "dark"
+primaryColor = "#C8F15A"
+backgroundColor = "#0C0D0F"
+secondaryBackgroundColor = "#191B1E"
+textColor = "#F0F0EC"
+linkColor = "#C8F15A"
+borderColor = "#343638"
+dataframeBorderColor = "#343638"
+dataframeHeaderBackgroundColor = "#191B1E"
 showSidebarBorder = true
-baseRadius = "small"
-buttonRadius = "small"
-font = "Public Sans:https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&display=swap"
-headingFont = "Public Sans:https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&display=swap"
-headingFontWeights = [700, 650, 600, 600, 600, 600]
-headingFontSizes = ["2.2rem", "1.6rem", "1.25rem", "1.05rem", "1rem", "0.9rem"]
-chartCategoricalColors = ["#24408E", "#8A94A8", "#1F6F4A", "#9A5B00", "#B3261E"]
+baseRadius = "4px"
+buttonRadius = "4px"
+font = "Inter:https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap"
+headingFont = "Space Grotesk:https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&display=swap"
+headingFontWeights = [600, 600, 600, 600, 500, 500]
+headingFontSizes = ["2.6rem", "1.9rem", "1.35rem", "1.1rem", "1rem", "0.9rem"]
+chartCategoricalColors = ["#C8F15A", "#6F7275", "#8FC79B", "#E58A59", "#F0F0EC"]
 
 [theme.sidebar]
-backgroundColor = "#FFFFFF"
-secondaryBackgroundColor = "#F3F5F8"
+backgroundColor = "#111214"
+secondaryBackgroundColor = "#191B1E"

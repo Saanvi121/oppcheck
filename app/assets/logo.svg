@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 196 40" role="img" aria-label="Veriscope">
+<g fill="none" stroke="#F0F0EC" stroke-width="2"><path d="M4 12V4h8M28 4h8v8M36 28v8h-8M12 36H4v-8"/></g>
+<circle cx="20" cy="20" r="6.5" fill="none" stroke="#F0F0EC" stroke-width="2"/>
+<circle cx="23.5" cy="16.5" r="2.6" fill="#C8F15A"/>
+<text x="48" y="28" fill="#F0F0EC" font-family="Space Grotesk, Inter, sans-serif" font-size="22" font-weight="600" letter-spacing="-0.6">Veriscope</text>
+</svg>

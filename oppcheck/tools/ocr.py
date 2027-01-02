@@ -1,6 +1,6 @@
 """Read text from a poster or screenshot (local Tesseract OCR, English + Hindi).
 
-Most fake offers reach students as WhatsApp images, so OppCheck accepts an image, extracts its text
+Most fake offers reach students as WhatsApp images, so Veriscope accepts an image, extracts its text
 with the app's own Tesseract (never sent to an AI service; when run locally, nothing leaves the computer; on the hosted demo the Streamlit server reads it and does not store it) and investigates that text. If the text is hard to read, the
 case is marked so the reviewer sends it to a person.
 """

@@ -1,6 +1,6 @@
 # Architecture
 
-OppCheck is four agents in a LangGraph state machine. Deterministic tools do the checking; the LLM extracts claims, compares them with the registry, judges terms and explains. Every LLM finding must cite a line that the reviewer can verify.
+Veriscope is four agents in a LangGraph state machine. Deterministic tools do the checking; the LLM extracts claims, compares them with the registry, judges terms and explains. Every LLM finding must cite a line that the reviewer can verify.
 
 ```mermaid
 flowchart TD

@@ -1,6 +1,6 @@
 # Escalation checklist
 
-Used when OppCheck sends a case to human review, and recommended before acting on any Verify Further result. The same list appears in the app's **Human review** tab; the reviewer's decision and the number of items completed are saved to `logs/reviews.jsonl` (no personal data).
+Used when Veriscope sends a case to human review, and recommended before acting on any Verify Further result. The same list appears in the app's **Human review** tab; the reviewer's decision and the number of items completed are saved to `logs/reviews.jsonl` (no personal data).
 
 ## For the student, with a parent, teacher or counsellor
 
@@ -11,12 +11,12 @@ Used when OppCheck sends a case to human review, and recommended before acting o
 - [ ] A parent, teacher or counsellor has looked at the evidence table with me.
 - [ ] If anything is still unclear, I will contact the organisation through its official website, not through the message.
 
-## When OppCheck escalates automatically
+## When Veriscope escalates automatically
 
 | Trigger | Why a person should look |
 | --- | --- |
 | Confidence below 0.6 | The score is close to a threshold; a small change in evidence would change the label. |
-| Avoid on a message from a verified organisation's own address | Either the account is compromised or OppCheck is wrong about a real organisation; both need a person. |
+| Avoid on a message from a verified organisation's own address | Either the account is compromised or Veriscope is wrong about a real organisation; both need a person. |
 | Supplied sources disagree | Only a person can find out which source is current. |
 | Manipulation attempt detected | Someone is targeting checkers; the case is worth a closer look and possibly reporting. |
 

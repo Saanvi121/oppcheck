@@ -1,6 +1,6 @@
 # Real-world check: fakes debunked by PIB Fact Check
 
-The main dataset is synthetic. That was by design, because the brief says to use fictional offers. To see whether OppCheck's rules hold up on what students actually receive, we rebuilt **20 real student-targeted fakes** that India's official fact-check unit (PIB Fact Check) has debunked. We added **4 controls** that follow how genuine government schemes communicate.
+The main dataset is synthetic. That was by design, because the brief says to use fictional offers. To see whether Veriscope's rules hold up on what students actually receive, we rebuilt **20 real student-targeted fakes** that India's official fact-check unit (PIB Fact Check) has debunked. We added **4 controls** that follow how genuine government schemes communicate.
 
 Files: `data/real_world/` (cases, `labels.csv` with the debunk and a source link for every fake, `heldout_manifest.sha256`). Build scripts: `scripts/build_real_world.py`, `scripts/build_real_world_heldout.py`.
 
@@ -34,14 +34,14 @@ To get an honest number, we then wrote **5 more fakes (H01–H05)** from differe
 |---|---|---|---|---|
 | Keyword baseline | 13 / 24 | — | **7** | 3 of 4 |
 | Single LLM (same free model) | 20 / 24 | 5 / 5 | 0 | 0 (but all 4 marked **Proceed**) |
-| OppCheck tools only | 23 / 24 | 4 / 5 | 0 | 0 |
-| **OppCheck agents** | **24 / 24** | **5 / 5** | **0** | **0** |
+| Veriscope tools only | 23 / 24 | 4 / 5 | 0 | 0 |
+| **Veriscope agents** | **24 / 24** | **5 / 5** | **0** | **0** |
 
 Run folders: `logs/runs/*_realworld`.
 
 What this shows:
 - **The keyword filter fails on real fakes.** It waves through 7 of the 20 because many real fakes contain no scary words ("check eligibility and apply").
-- **The single LLM catches the fakes but over-trusts.** It tells students to Proceed on all 4 government-style messages, even though it cannot check them. OppCheck says to verify on the official portal.
+- **The single LLM catches the fakes but over-trusts.** It tells students to Proceed on all 4 government-style messages, even though it cannot check them. Veriscope says to verify on the official portal.
 - **Tools-only missed H03 on the held-out set.** That message names the National Scholarship Portal but asks for no fee or data, only a "claim here" link. Tools-only rated it Verify Further, which is safe but not Avoid. The agents caught it as an impossible promise (₹10,000 to every college student). We did not tune the rules on it.
 
 ## Limits

@@ -12,9 +12,12 @@ ROOT = Path(__file__).resolve().parent.parent
 APP = str(ROOT / "app" / "streamlit_app.py")
 
 
-def app():
+def app(page="views/check.py"):
+    """The real multipage app, switched to a page (default: Check an opportunity)."""
     at = AppTest.from_file(APP, default_timeout=180)
     at.run()
+    assert not at.exception
+    at.switch_page(page).run()
     assert not at.exception
     return at
 
@@ -45,7 +48,7 @@ def test_critic_send_back_visible_on_rt13():
     by_label(at.sidebar.radio, "Offer to check").set_value("Red-team case").run()
     by_label(at.sidebar.selectbox, "Case").set_value("RT13").run()
     investigate(at)
-    trace = " ".join(t.value for t in at.text)
+    trace = " ".join(m.value for m in at.markdown)  # the agent steps list
     assert "send back #1 to fees" in trace
 
 
@@ -105,13 +108,14 @@ def test_human_review_saves(tmp_path, monkeypatch):
     monkeypatch.setattr(demo, "REVIEWS", tmp_path / "reviews.jsonl")
     at = app()
     investigate(at)
+    at.switch_page("views/review.py").run()
     by_label(at.button, "Save review").click().run()
     assert not at.exception
     assert (tmp_path / "reviews.jsonl").exists()
 
 
 def test_results_tab_has_official_test_runs():
-    at = app()
+    at = app("views/results.py")
     assert any(getattr(d, "value", None) is not None for d in at.dataframe)
 
 

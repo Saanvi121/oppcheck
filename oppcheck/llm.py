@@ -1,4 +1,4 @@
-"""One interface for every LLM call in OppCheck.
+"""One interface for every LLM call in Veriscope.
 
 Why this exists:
 - Free tiers are rate-limited, so every call goes through a rate limiter and a disk cache.

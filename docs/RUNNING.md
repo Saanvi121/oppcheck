@@ -1,4 +1,4 @@
-# Running OppCheck with a live LLM
+# Running Veriscope with a live LLM
 
 The build workspace cannot call Gemini, so live runs happen on your machine with your own free key. Every response is cached in `logs/cache/`, so once you push it, anyone can reproduce your exact run offline, and the demo can run without internet.
 

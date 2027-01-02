@@ -1,6 +1,6 @@
 """Baseline B: one LLM prompt, no tools, no reviewer, no send-back loop.
 
-It gets the same offer and the same registry pages as OppCheck. Comparing it with the agent
+It gets the same offer and the same registry pages as Veriscope. Comparing it with the agent
 pipeline shows what the multi-agent design adds over a single chatbot.
 """
 

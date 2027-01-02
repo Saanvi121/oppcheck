@@ -1,4 +1,6 @@
-# OppCheck
+# Veriscope
+
+**See beyond the promise.**
 
 A multi-agent assistant that investigates suspicious internships, scholarships, competitions and courses for school students, and recommends **Proceed**, **Verify Further** or **Avoid**, with a confidence level and a cited evidence table.
 
@@ -8,11 +10,27 @@ Built for the National AI Olympiad (NAIO) 2026 Stage 2, Project 2: Fake Internsh
 
 ## Status
 
-Complete. **Results:** every OppCheck version beat a keyword baseline and a single-LLM baseline and caught every fake. Official frozen test (v3): macro-F1 0.73 vs 0.66 single LLM and 0.32 keyword. Final v4 on 24 independently written red-team cases: 0.91, with identical verdicts across formal English, informal English and Hinglish. On 24 reconstructions of real fakes debunked by PIB Fact Check (including Hindi in Devanagari script), the agents got 24/24, including 5/5 on a batch held out before any run (`docs/real_world.md`). Details and caveats: `docs/results.md`.
+Complete. **Results:** every Veriscope version beat a keyword baseline and a single-LLM baseline and caught every fake. Official frozen test (v3): macro-F1 0.73 vs 0.66 single LLM and 0.32 keyword. Final v4 on 24 independently written red-team cases: 0.91, with identical verdicts across formal English, informal English and Hinglish. On 24 reconstructions of real fakes debunked by PIB Fact Check (including Hindi in Devanagari script), the agents got 24/24, including 5/5 on a batch held out before any run (`docs/real_world.md`). Details and caveats: `docs/results.md`.
 
 ![Results](docs/figures/results_test.png)
 
 **Read next:** `docs/results.md` · `docs/architecture.md` · `docs/risk_rubric.md` · `docs/evidence_report_v3.md` · `docs/demo_script.md` · `logs/experiment_log.md`
+
+## Naming
+
+Veriscope was developed under the working name `oppcheck`. The repository, the Python package (`oppcheck/`), run-folder
+names and the frozen, versioned AI prompts keep that name on purpose: the saved AI answers are keyed on the exact prompt text,
+and the official v3 results were produced with them. Everything a user sees is Veriscope.
+
+## The website
+
+- **Home**: an interactive investigation of a fictional advert (select each claim, break the advert down, compare the
+  before and after), the real checker, how it works, the nine evaluation files and a sample report produced by the system.
+- **Check an opportunity**: the investigation file, with the message marked line by line, the overall assessment, findings by
+  category, verified information, unverified claims, warning signs with their sources, next steps, the agent steps that ran,
+  and a printable report for a parent or teacher.
+- **Behind the verdict**: every check the system runs, with its points, and how findings become a verdict.
+- **Does it work?**, **Human review** and **About**.
 
 ## How it works
 
@@ -59,4 +77,4 @@ tests/         unit and safety tests
 
 ## Responsible use
 
-OppCheck reports **risk indicators**, not accusations. It is a decision aid for students, parents and teachers, not a substitute for checking with a trusted adult before paying or sharing documents. AI assistance was used to build this project and is disclosed throughout.
+Veriscope reports **risk indicators**, not accusations. It is a decision aid for students, parents and teachers, not a substitute for checking with a trusted adult before paying or sharing documents. AI assistance was used to build this project and is disclosed throughout.

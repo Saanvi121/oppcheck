@@ -1,4 +1,4 @@
-# Datasheet: OppCheck sandbox dataset v1
+# Datasheet: Veriscope sandbox dataset v1
 
 _Built 2026-12-24. Frozen for testing at Gate 1._
 

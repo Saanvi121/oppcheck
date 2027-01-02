@@ -1,7 +1,7 @@
 """Baseline: a simple keyword rule, the kind of check a student might do by eye.
 
 If the message mentions money or pressure, say Avoid; otherwise Proceed. It never says
-Verify Further and never looks at who sent the message. OppCheck must beat this.
+Verify Further and never looks at who sent the message. Veriscope must beat this.
 """
 
 from __future__ import annotations

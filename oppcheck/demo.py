@@ -177,10 +177,10 @@ def save_review(case_id: str, verdict_label: str, decision: str, checklist_done:
 FRIENDLY_SYSTEM = {
     "keyword-baseline-v1": "Keyword filter (baseline)",
     "single-llm-gemini": "Single LLM (baseline)",
-    "oppcheck-tools-only": "OppCheck, tools only",
-    "oppcheck-agents-gemini": "OppCheck agents",
-    "oppcheck-agents-gemini-noreview": "OppCheck agents, no reviewer",
-    "oppcheck-agents-gemini-noclassifier": "OppCheck agents, no classifier",
+    "oppcheck-tools-only": "Veriscope, tools only",
+    "oppcheck-agents-gemini": "Veriscope agents",
+    "oppcheck-agents-gemini-noreview": "Veriscope agents, no reviewer",
+    "oppcheck-agents-gemini-noclassifier": "Veriscope agents, no classifier",
 }
 
 

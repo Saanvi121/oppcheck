@@ -20,7 +20,7 @@ Existing scam checkers tend to give a binary answer and flag any offer with a fe
 
 For one offer: **Proceed**, **Verify Further** or **Avoid**, with a confidence level, an evidence table and plain-language reasons.
 
-OppCheck supports the decision; it does not make it. Every Avoid on a verified organisation, every low-confidence result and every unresolved conflict goes to a human reviewer.
+Veriscope supports the decision; it does not make it. Every Avoid on a verified organisation, every low-confidence result and every unresolved conflict goes to a human reviewer.
 
 ## Constraints
 

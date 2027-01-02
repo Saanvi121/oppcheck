@@ -1,6 +1,6 @@
 # Results
 
-**Every OppCheck version beat both baselines and caught every fake, on every set, and the final version re-plans correctly in all 15 disruption scenarios.** On 40 test cases frozen before the agents were built, the official v3 pipeline scored macro-F1 0.73 against 0.66 for a single LLM prompt and 0.32 for a keyword filter, which rejected 77% of genuine offers. v3's faults were then fixed as v4, which reached **0.91 on 24 independently written red-team cases** (v3: 0.76, single prompt: 0.65) and gave the same, correct verdict for the same offer written in formal English, informal English and Hinglish.
+**Every Veriscope version beat both baselines and caught every fake, on every set, and the final version re-plans correctly in all 15 disruption scenarios.** On 40 test cases frozen before the agents were built, the official v3 pipeline scored macro-F1 0.73 against 0.66 for a single LLM prompt and 0.32 for a keyword filter, which rejected 77% of genuine offers. v3's faults were then fixed as v4, which reached **0.91 on 24 independently written red-team cases** (v3: 0.76, single prompt: 0.65) and gave the same, correct verdict for the same offer written in formal English, informal English and Hinglish.
 
 ![Frozen test results](figures/results_test.png)
 
@@ -22,8 +22,8 @@
 | --- | --- | --- | --- | --- | --- |
 | Keyword baseline | 0.50 | 0.32 | 77% | 94% | 0 of 9 |
 | Single LLM prompt (same model) | 0.80 | 0.66 | 0% | 100% | 1 of 9 |
-| OppCheck tools only (v3) | 0.88 | 0.82 | 0% | 100% | 4 of 9 |
-| **OppCheck agents v3** | 0.80 | **0.73** | 8% (1 of 13) | 100% | 3 of 9 |
+| Veriscope tools only (v3) | 0.88 | 0.82 | 0% | 100% | 4 of 9 |
+| **Veriscope agents v3** | 0.80 | **0.73** | 8% (1 of 13) | 100% | 3 of 9 |
 
 "Fakes caught" = fakes not labelled Proceed. Targets set in `docs/problem.md` before building: macro-F1 ≥ 0.80, false alarms ≤ 10%, fakes caught ≥ 95%. v3 agents met the false-alarm and fakes targets and missed macro-F1; tools only met all three.
 

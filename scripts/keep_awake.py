@@ -34,7 +34,7 @@ with sync_playwright() as p:
             btn.click()
             woke = True
             continue
-        if find_in_frames(page, "Offer to check") is not None:
+        if find_in_frames(page, "Investigate an opportunity") is not None:
             print("App is up" + (" (woken)" if woke else ""))
             sys.exit(0)
     print("App did not finish loading in time", file=sys.stderr)
