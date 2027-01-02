@@ -208,7 +208,7 @@ with left:
 with right:
     if r is None:
         st.markdown("#### Assessment")
-        st.markdown(style.empty_state(), unsafe_allow_html=True)
+        st.markdown(style.empty_state(live), unsafe_allow_html=True)
     else:
         v = r.verdict
         st.markdown(style.stamp(v), unsafe_allow_html=True)

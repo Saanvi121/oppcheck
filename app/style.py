@@ -344,10 +344,12 @@ def steps(result) -> str:
     return "<ol class='vs-steps'>" + "".join(items) + "</ol>"
 
 
-def empty_state() -> str:
+def empty_state(ai_live: bool = True) -> str:
+    tail = ("" if ai_live else " The AI model is offline on this server right now, so for a new message the "
+            "deterministic tool checks decide the AI steps, and the result says so.")
     return ("<div class='oc-empty'>Press <b>Investigate</b> to open this file. Four agents read the message, compare it with "
             "the organisation's official record, check the fees and terms, and a reviewer agent checks their work. Every "
-            "finding is marked on the message and cited.</div>")
+            f"finding is marked on the message and cited.{tail}</div>")
 
 
 # --------------------------------------------------------------------------- printable report
